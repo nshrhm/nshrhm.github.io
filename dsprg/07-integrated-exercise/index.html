@@ -1,0 +1,385 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="第7回 前半総合演習のローカル教材"><title>第7回 前半総合演習</title><link rel="stylesheet" href="reveal/reveal.css"><link rel="stylesheet" href="reveal/theme/white.css"><link rel="stylesheet" href="style.css"></head><body><div class="reveal"><div class="slides">
+
+
+<section class="slide level1">
+
+<!-- 1: 第7回　中間課題の進め方 -->
+<div class="slide-body">
+<h2 id="第7回-中間課題の進め方">第7回　中間課題の進め方</h2>
+<p><strong>今日提出するのは、PythonとRのコードが1本ずつです。</strong></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>取り組むこと</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>問1</td>
+<td>学習記録を読み、学習時間と得点を散布図にする</td>
+</tr>
+<tr>
+<td>問2</td>
+<td>12個の値から、母平均の95%信頼区間を求める</td>
+</tr>
+</tbody>
+</table>
+<p>どちらのファイルにも、問1と問2の両方を書きます。</p>
+</div>
+<audio controls src="./voiceovers/slide_01.mp3" type="audio/mpeg" preload="none">
+</audio>
+
+</section>
+<section class="slide level1">
+
+<!-- 2: 準備　lesson07 をフォルダーごと置く -->
+<div class="slide-body">
+<h2 id="準備-lesson07-をフォルダーごと置く">準備　lesson07
+をフォルダーごと置く</h2>
+<p><a href="./downloads/lesson07-student.zip" download="lesson07-student.zip">教材一式ZIP</a>
+／
+<a href="./downloads/lecture_note_07.md" download="lecture_note_07.md">学生ノート</a></p>
+<p>ZIPを展開し、中の <code>lesson07</code> を
+<code>work/exercises/</code> に置きます。VS Codeでいつもの <strong>work
+全体</strong>を開きます。</p>
+<pre class="text"><code>work/exercises/lesson07/
+├─ midterm.csv   ← 問1で読むデータ
+├─ midterm.py    ← Pythonを書く
+└─ midterm.R     ← Rを書く</code></pre>
+</div>
+<audio controls src="./voiceovers/slide_02.mp3" type="audio/mpeg" preload="none">
+</audio>
+
+</section>
+<section class="slide level1">
+
+<!-- 3: 準備　まずCSVを開いてみよう -->
+<div class="slide-body">
+<h2 id="準備-まずcsvを開いてみよう">準備　まずCSVを開いてみよう</h2>
+<ol type="1">
+<li><code>midterm.csv</code> を開き、学習時間の列
+<code>study_minutes</code> を見ます。</li>
+<li><strong>空欄の行</strong>と
+<strong>0分の行</strong>を一つずつ探します。</li>
+<li>それぞれの行で、得点 <code>quiz_score</code>
+も読みます。散布図に点を打てそうですか？</li>
+</ol>
+<p>書き方を思い出したいときは、同じ <code>lesson07</code> の
+<code>review/</code> に各回の主例があります。</p>
+</div>
+<audio controls src="./voiceovers/slide_03.mp3" type="audio/mpeg" preload="none">
+</audio>
+
+</section>
+<section class="slide level1">
+
+<!-- 4: 問1　どの行なら点を打てる？ -->
+<div class="slide-body">
+<h2 id="問1-どの行なら点を打てる">問1　どの行なら点を打てる？</h2>
+<p><strong>学習時間（分）と小テスト得点（点）が両方ある行</strong>を使います。</p>
+<ul>
+<li>学習時間が空欄の行では、点の横の位置が決まりますか？</li>
+<li>学習時間が0分で得点がある行なら、横の位置はどこですか？</li>
+<li>場所だけが空欄の行では、横と縦の位置は決まりますか？</li>
+</ul>
+<p>選ぶ行を予想できたら、両方のひな形の「問1」に進みます。</p>
+</div>
+<audio controls src="./voiceovers/slide_04.mp3" type="audio/mpeg" preload="none">
+</audio>
+
+</section>
+<section class="slide level1">
+
+<!-- 5: 問1　選んだIDと件数を確かめる -->
+<div class="slide-body">
+<h2 id="問1-選んだidと件数を確かめる">問1　選んだIDと件数を確かめる</h2>
+<ol type="1">
+<li><code>midterm.csv</code>
+を読み、時間と得点がそろう行を選びます。</li>
+<li>選んだ行の <strong>IDと件数</strong>を表示します。</li>
+<li>先ほどCSVで見た行のIDを探し、自分の予想と比べます。</li>
+</ol>
+<p><strong>復習</strong>　<code>review/</code> の
+<code>lesson06.py</code>・<code>lesson06.R</code> の A（読込）と
+B（抽出）</p>
+</div>
+<audio controls src="./voiceovers/slide_05.mp3" type="audio/mpeg" preload="none">
+</audio>
+
+</section>
+<section class="slide level1">
+
+<!-- 6: 問1　分を時間に直したら？ -->
+<div class="slide-body">
+<h2 id="問1-分を時間に直したら">問1　分を時間に直したら？</h2>
+<p>選んだ表に、学習時間を「時間」で表す <code>study_hours</code>
+列を作ります。</p>
+<p>例えば90分を換算すると
+<strong>1.5時間</strong>。CSVの別の値を一つ選び、換算を確かめましょう。</p>
+<p>最後に、<strong>換算した列の平均</strong>を表示します。</p>
+<p><strong>復習</strong>　<code>review/</code> の
+<code>lesson03.py</code>・<code>lesson03.R</code> の B（換算）と
+C（平均）</p>
+</div>
+<audio controls src="./voiceovers/slide_06.mp3" type="audio/mpeg" preload="none">
+</audio>
+
+</section>
+<section class="slide level1">
+
+<!-- 7: 問1　横軸と縦軸に何を置く？ -->
+<div class="slide-body">
+<h2 id="問1-横軸と縦軸に何を置く">問1　横軸と縦軸に何を置く？</h2>
+<table>
+<thead>
+<tr>
+<th>横軸</th>
+<th>縦軸</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>study_hours</code>　学習時間（時間）</td>
+<td><code>quiz_score</code>　小テスト得点（点）</td>
+</tr>
+</tbody>
+</table>
+<p>両軸に項目名と単位を付けます。全ての点が見える範囲にして、ひな形の保存行でPNGを保存します。</p>
+<p><strong>復習</strong>　<code>review/</code> の
+<code>lesson04.py</code>・<code>lesson04.R</code> の C（散布図）</p>
+</div>
+<audio controls src="./voiceovers/slide_07.mp3" type="audio/mpeg" preload="none">
+</audio>
+
+</section>
+<section class="slide level1">
+
+<!-- 8: 問1　CSVの1行は図のどの点？ -->
+<div class="slide-body">
+<h2 id="問1-csvの1行は図のどの点">問1　CSVの1行は図のどの点？</h2>
+<p><img src="./images/axes.svg" alt="同じ行の学習時間を横軸、得点を縦軸に取る模式図" class="scientific-figure zoomable-image" /></p>
+<p><code>output/</code>
+の図を開きます。選んだ1行の時間と得点を読み、その位置に点があるか確かめましょう。</p>
+</div>
+<audio controls src="./voiceovers/slide_08.mp3" type="audio/mpeg" preload="none">
+</audio>
+
+</section>
+<section class="slide level1">
+
+<!-- 9: 問2　プログラムで12個の値を作る -->
+<div class="slide-body">
+<h2
+id="問2-プログラムで12個の値を作る">問2　プログラムで12個の値を作る</h2>
+<p>両方のひな形の「問2」へ進みます。ここから使うのは、正規分布から新しく作る標本です。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">seed（乱数の種）</th>
+<th style="text-align: right;">標本サイズ</th>
+<th style="text-align: right;">母平均</th>
+<th style="text-align: right;">母標準偏差</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">2027</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">50</td>
+<td style="text-align: right;">10</td>
+</tr>
+</tbody>
+</table>
+<p><strong>復習</strong>　<code>review/</code> の
+<code>lesson05.py</code>・<code>lesson05.R</code>
+で乱数を生成している行</p>
+</div>
+<audio controls src="./voiceovers/slide_09.mp3" type="audio/mpeg" preload="none">
+</audio>
+
+</section>
+<section class="slide level1">
+
+<!-- 10: 問2　作った標本の平均とばらつきは？ -->
+<div class="slide-body">
+<h2
+id="問2-作った標本の平均とばらつきは">問2　作った標本の平均とばらつきは？</h2>
+<p>作った12個の値を使って、次の二つを表示します。</p>
+<ul>
+<li><strong>標本平均</strong>　12個の値の平均。</li>
+<li><strong>標本標準偏差</strong>　標本のばらつき。分散を計算するときの分母は
+<code>n − 1</code>。</li>
+</ul>
+<p><strong>復習</strong>　第5回の主例で、Pythonは <code>np.std</code>
+の引数、Rは <code>sd</code> を使う行を確認します。</p>
+</div>
+<audio controls src="./voiceovers/slide_10.mp3" type="audio/mpeg" preload="none">
+</audio>
+
+</section>
+<section class="slide level1">
+
+<!-- 11: 問2　母平均の95%信頼区間を求める -->
+<div class="slide-body">
+<h2
+id="問2-母平均の95信頼区間を求める">問2　母平均の95%信頼区間を求める</h2>
+<ol type="1">
+<li>標本標準偏差と標本サイズから
+<strong>標準誤差</strong>を求めます。</li>
+<li>自由度 <code>n − 1</code> の両側95%の
+<strong>t値</strong>を使い、標本平均から区間の端までの距離を求めます。</li>
+<li><strong>下限と上限</strong>を表示します。標本平均はその間にありますか？</li>
+</ol>
+<p><strong>復習</strong>　学生ノート
+§3「生成した標本から区間を作る」</p>
+</div>
+<audio controls src="./voiceovers/slide_11.mp3" type="audio/mpeg" preload="none">
+</audio>
+
+</section>
+<section class="slide level1">
+
+<!-- 12: 確認　問ごとに比べる相手を選ぶ -->
+<div class="slide-body">
+<h2
+id="確認-問ごとに比べる相手を選ぶ">確認　問ごとに比べる相手を選ぶ</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th></th>
+<th>比べる相手</th>
+<th>確かめるもの</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>問1</td>
+<td>Pythonの結果とRの結果</td>
+<td>対象ID・件数・時間単位の平均がそろうか</td>
+</tr>
+<tr>
+<td>問2</td>
+<td>同じ言語の1回目と2回目</td>
+<td>同じseedで標本平均と区間の両端が再現するか</td>
+</tr>
+</tbody>
+</table>
+<p>問2では、同じseedでもPythonとRが作る乱数列は異なります。</p>
+</div>
+<audio controls src="./voiceovers/slide_12.mp3" type="audio/mpeg" preload="none">
+</audio>
+
+</section>
+<section class="slide level1">
+
+<!-- 13: 確認　各言語50点の内訳 -->
+<div class="slide-body">
+<h2 id="確認-各言語50点の内訳">確認　各言語50点の内訳</h2>
+<table>
+<thead>
+<tr>
+<th>問1</th>
+<th style="text-align: right;">点</th>
+<th>問2</th>
+<th style="text-align: right;">点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>読込・抽出・IDと件数の表示</td>
+<td style="text-align: right;">10</td>
+<td>指定条件での乱数生成・個数</td>
+<td style="text-align: right;">6</td>
+</tr>
+<tr>
+<td>時間換算・平均</td>
+<td style="text-align: right;">8</td>
+<td>標本平均・標本標準偏差</td>
+<td style="text-align: right;">6</td>
+</tr>
+<tr>
+<td>散布図・軸と単位</td>
+<td style="text-align: right;">10</td>
+<td>95%信頼区間</td>
+<td style="text-align: right;">10</td>
+</tr>
+</tbody>
+</table>
+<p>Python 50点 ＋ R 50点。できた操作ごとに部分点があります。</p>
+</div>
+<audio controls src="./voiceovers/slide_13.mp3" type="audio/mpeg" preload="none">
+</audio>
+
+</section>
+<section class="slide level1">
+
+<!-- 14: 提出前　保存したコードを最初から実行する -->
+<div class="slide-body">
+<h2
+id="提出前-保存したコードを最初から実行する">提出前　保存したコードを最初から実行する</h2>
+<p>ファイルを開いて
+<strong>Ctrl+S</strong>。［ターミナル］→［タスクの実行］で、そのファイルの授業タスクを選びます。</p>
+<table>
+<thead>
+<tr>
+<th>開くファイル</th>
+<th>選ぶタスク</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>midterm.py</code></td>
+<td>授業: Pythonファイルを実行</td>
+</tr>
+<tr>
+<td><code>midterm.R</code></td>
+<td>授業: Rファイルを実行</td>
+</tr>
+</tbody>
+</table>
+<p>ターミナルで両問の出力を読み、<code>lesson07/output/</code>
+で各言語の図を開きます。</p>
+</div>
+<audio controls src="./voiceovers/slide_14.mp3" type="audio/mpeg" preload="none">
+</audio>
+
+</section>
+<section class="slide level1">
+
+<!-- 15: 提出　Formsの二つの欄に貼り付ける -->
+<div class="slide-body">
+<h2
+id="提出-formsの二つの欄に貼り付ける">提出　Formsの二つの欄に貼り付ける</h2>
+<p>授業で案内されたFormsを開きます。</p>
+<table>
+<thead>
+<tr>
+<th>Formsの欄</th>
+<th>貼り付ける内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Python欄</td>
+<td><code>midterm.py</code> の全文</td>
+</tr>
+<tr>
+<td>R欄</td>
+<td><code>midterm.R</code> の全文</td>
+</tr>
+</tbody>
+</table>
+<p>改行と字下げを確認して送信し、受付画面を確認します。再提出のときも、両方の全文を送ります。</p>
+</div>
+<audio controls src="./voiceovers/slide_15.mp3" type="audio/mpeg" preload="none">
+</audio>
+
+
+
+</section></div></div><script src="reveal/reveal.js"></script><script src="image-zoom.js"></script><script src="handout-download.js"></script><script>Reveal.initialize({width:960,height:700,margin:0.04,center:true,slideNumber:true,transition:'none'});</script></body></html>
