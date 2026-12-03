@@ -1,329 +1,199 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ja">
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <meta name="description" content="第11回 画像認識のオフライン操作教材">
-        <title>画像の数値から特徴と位置を考える</title><style>
-:root{font-family:system-ui,sans-serif;color:#17324d;background:#eef4fa}*{box-sizing:border-box}body{margin:0}header,main,footer{max-width:1120px;margin:auto;padding:1.3rem}h1{font-size:clamp(1.5rem,3vw,2.4rem)}a{color:#0756ad}nav{display:flex;gap:.45rem;flex-wrap:wrap}button,input,select,textarea{font:inherit}button{padding:.65rem;border:1px solid #356ca3;border-radius:.5rem;background:white;color:#17324d;cursor:pointer}button[aria-selected=true]{color:white;background:#175d97}:focus-visible{outline:3px solid #d47200;outline-offset:3px}section{background:white;padding:1.3rem;border-radius:1rem;box-shadow:0 3px 14px #17324d15}section[hidden]{display:none}.controls{display:flex;flex-wrap:wrap;gap:1rem;margin:1rem 0}label{display:block}input:not([type=checkbox]),select{display:block;max-width:100%;padding:.5rem;border:1px solid #788c9f;border-radius:.25rem}input[type=number]{width:8rem}input[type=text]{width:22rem}textarea{width:100%;min-height:4rem;margin:.3rem 0 1rem;padding:.5rem}table{border-collapse:collapse;width:100%;margin:1rem 0}td,th{border:1px solid #bccbd9;padding:.45rem;text-align:left;overflow-wrap:anywhere}th{background:#e9f1f9}td{white-space:nowrap}.scroll{max-width:100%}.scroll{overflow:auto}.result{padding:1rem;background:#f2f7fb;border-left:4px solid #2385b6;overflow-wrap:anywhere}.error{color:#a32121;min-height:1.4rem}.hint{font-size:.95rem;color:#3d5266}svg{display:block;width:100%;max-height:250px}code{overflow-wrap:anywhere}.flow{display:flex;gap:.5rem;flex-wrap:wrap}.flow span{border:1px solid #82a8c6;border-radius:.3rem;padding:.5rem;background:#e8f3ff}@media(max-width:600px){header,main,footer{padding:.65rem}section{padding:.8rem}td,th{padding:.25rem;font-size:.9rem}}
-
-.grids{display:flex;flex-wrap:wrap;gap:1rem}.grids figure{flex:1 1 260px;max-width:440px;margin:0}svg{width:100%;max-height:380px}figcaption{font-weight:bold;margin-bottom:.4rem}text{fill:#142637}input[type=number]{max-width:110px}
-        </style>
-    </head>
-    <body>
-        <header>
-            <p>人工知能概論 ／ 第11回</p>
-            <h1>画像の数値から特徴と位置を考える</h1>
-            <p>予想→操作→結果→説明。人工画像の計算は通信なしで動きます。写真の認識性能を示す実験ではありません。</p>
-            <p><a href="index.html">スライド</a> ／ <a href="interactive-guide.html">操作マニュアル</a> ／ <a href="programs/guide.html">プログラム解説</a> ／ <a href="interactive.html" download>操作HTMLを保存</a></p>
-            <nav role="tablist" aria-label="6つのテーマ">
-                <button type="button"
-                        role="tab"
-                        id="tab-pixels"
-                        data-tab="pixels"
-                        aria-controls="pixels"
-                        aria-selected="false"
-                        tabindex="-1">画素と二値化</button><button type="button"
-        role="tab"
-        id="tab-smooth"
-        data-tab="smooth"
-        aria-controls="smooth"
-        aria-selected="false"
-        tabindex="-1">平均とメディアン</button><button type="button"
-        role="tab"
-        id="tab-edges"
-        data-tab="edges"
-        aria-controls="edges"
-        aria-selected="false"
-        tabindex="-1">符号付きエッジ</button><button type="button"
-        role="tab"
-        id="tab-features"
-        data-tab="features"
-        aria-controls="features"
-        aria-selected="false"
-        tabindex="-1">領域と特徴量</button><button type="button"
-        role="tab"
-        id="tab-ssd"
-        data-tab="ssd"
-        aria-controls="ssd"
-        aria-selected="false"
-        tabindex="-1">テンプレートとSSD</button><button type="button"
-        role="tab"
-        id="tab-zncc"
-        data-tab="zncc"
-        aria-controls="zncc"
-        aria-selected="false"
-        tabindex="-1">明るさと正規化相関</button>
-            </nav>
-        </header>
-        <main>
-            <p>図は計算値から描画。各図の最大絶対値に合わせて表示色を調整します。青は正、橙は負、—は未定義。色の濃さだけで別の図の値を比較せず、数値を見てください。</p>
-            <section id="pixels" role="tabpanel" aria-labelledby="tab-pixels" hidden>
-                <h2>画素と二値化</h2>
-                <p><strong>問い：</strong>しきい値と等しい画素は前景でしょうか。</p>
-                <label>
-                    予想<textarea id="pixels-prediction" placeholder="結果と理由を予想"></textarea>
-                </label>
-                <div class="controls">
-                    <label>
-                        行<input id="pixel-row" type="number" value="2" min="0" max="4" step="1"></label><label>列<input id="pixel-col" type="number" value="2" min="0" max="4" step="1"></label><label>画素値<input id="pixel-value" type="number" value="9" min="0" max="255" step="1"></label><label>しきい値<input id="threshold" type="number" value="1" min="0" max="255" step="1"></label><button type="button" id="pixels-reset">リセット</button>
-                </div>
-                <p id="pixels-error" class="error" role="alert"></p>
-                <div id="pixels-result" aria-live="polite"></div>
-                <label>
-                    説明：予想と結果を数値で比べる<textarea id="pixels-explanation"></textarea>
-                </label>
-            </section>
-            <section id="smooth" role="tabpanel" aria-labelledby="tab-smooth" hidden>
-                <h2>平均とメディアン</h2>
-                <p><strong>問い：</strong>孤立した大きな値を平均と中央値はどう扱うでしょうか。</p>
-                <label>
-                    予想<textarea id="smooth-prediction" placeholder="結果と理由を予想"></textarea>
-                </label>
-                <div class="controls">
-                    <label>
-                        中心の値<input id="spike"
-       type="number"
-       value="9"
-       min="0"
-       max="255"
-       step="1"></label><label>窓の左上の行<input id="smooth-row" type="number" min="0" max="2" step="1" value="1"></label><label>窓の左上の列<input id="smooth-col" type="number" min="0" max="2" step="1" value="1"></label><label>フィルタ<select id="smooth-method">
-                        <option value="mean">平均</option>
-                        <option value="median">メディアン</option>
-                        <option value="range">MAX-MIN</option>
-                        </select></label><button type="button" id="smooth-reset">リセット</button>
-                    </div>
-                    <p id="smooth-error" class="error" role="alert"></p>
-                    <div id="smooth-result" aria-live="polite"></div>
-                    <label>
-                        説明：予想と結果を数値で比べる<textarea id="smooth-explanation"></textarea>
-                    </label>
-                </section>
-                <section id="edges" role="tabpanel" aria-labelledby="tab-edges" hidden>
-                    <h2>符号付きエッジ</h2>
-                    <p><strong>問い：</strong>明暗を反転するとフィルタの応答はどう変わるでしょうか。</p>
-                    <label>
-                        予想<textarea id="edges-prediction" placeholder="結果と理由を予想"></textarea>
-                    </label>
-                    <div class="controls">
-                        <label>
-                            フィルタ<select id="edge-method">
-                            <option value="laplacian">ラプラシアン</option>
-                            <option value="sobel_x">Sobel x</option>
-                        </select></label><label><input id="reverse" type="checkbox">明暗反転（9−画素値）</label><label><input id="absolute" type="checkbox">応答の絶対値を表示</label><button type="button" id="edges-reset">リセット</button>
-                    </div>
-                    <p id="edges-error" class="error" role="alert"></p>
-                    <div id="edges-result" aria-live="polite"></div>
-                    <label>
-                        説明：予想と結果を数値で比べる<textarea id="edges-explanation"></textarea>
-                    </label>
-                </section>
-                <section id="features" role="tabpanel" aria-labelledby="tab-features" hidden>
-                    <h2>領域と特徴量</h2>
-                    <p><strong>問い：</strong>しきい値を上げると面積・重心はどう変わるでしょうか。</p>
-                    <label>
-                        予想<textarea id="features-prediction" placeholder="結果と理由を予想"></textarea>
-                    </label>
-                    <div class="controls">
-                        <label>
-                            しきい値<input id="feature-threshold"
-       type="number"
-       value="1"
-       min="0"
-       max="255"
-       step="1"></label><button type="button" id="features-reset">リセット</button>
-                    </div>
-                    <p id="features-error" class="error" role="alert"></p>
-                    <div id="features-result" aria-live="polite"></div>
-                    <label>
-                        説明：予想と結果を数値で比べる<textarea id="features-explanation"></textarea>
-                    </label>
-                </section>
-                <section id="ssd" role="tabpanel" aria-labelledby="tab-ssd" hidden>
-                    <h2>テンプレートとSSD</h2>
-                    <p><strong>問い：</strong>どの位置の二乗差が最小でしょうか。</p>
-                    <label>
-                        予想<textarea id="ssd-prediction" placeholder="結果と理由を予想"></textarea>
-                    </label>
-                    <div class="controls">
-                        <label>
-                            左上の行<input id="match-row" type="number" value="1" min="0" max="2" step="1"></label><label>左上の列<input id="match-col" type="number" value="2" min="0" max="3" step="1"></label><label>テンプレート<select id="template-mode">
-                            <option value="base">基準</option>
-                            <option value="rotated">90度回転</option>
-                            </select></label><button type="button" id="ssd-prev">前の窓</button><button type="button" id="ssd-next">次の窓</button><button type="button" id="ssd-reset">リセット</button>
-                        </div>
-                        <p id="ssd-error" class="error" role="alert"></p>
-                        <div id="ssd-result" aria-live="polite"></div>
-                        <label>
-                            説明：予想と結果を数値で比べる<textarea id="ssd-explanation"></textarea>
-                        </label>
-                    </section>
-                    <section id="zncc" role="tabpanel" aria-labelledby="tab-zncc" hidden>
-                        <h2>明るさと正規化相関</h2>
-                        <p><strong>問い：</strong>明るさが10増えても同じ場所を選べるでしょうか。</p>
-                        <label>
-                            予想<textarea id="zncc-prediction" placeholder="結果と理由を予想"></textarea>
-                        </label>
-                        <div class="controls">
-                            <label>
-                                明るさ加算<input id="brightness" type="number" value="0" min="0" max="20" step="1"></label><label><input id="constant" type="checkbox">一定値2のテンプレート</label><button type="button" id="zncc-reset">リセット</button>
-                        </div>
-                        <p id="zncc-error" class="error" role="alert"></p>
-                        <div id="zncc-result" aria-live="polite"></div>
-                        <label>
-                            説明：予想と結果を数値で比べる<textarea id="zncc-explanation"></textarea>
-                        </label>
-                    </section>
-                </main>
-                <script id="image-core">
-'use strict';
-const IR=(()=>{
-const IMAGE=[[0,0,0,0,0],[0,2,2,2,0],[0,2,9,2,0],[0,2,2,2,0],[0,0,0,0,0]],SCENE=[[0,0,0,0,0],[0,0,1,2,0],[0,0,3,4,0],[0,0,0,0,0]],TEMPLATE=[[1,2],[3,4]],POOL_IMAGE=[[1,2,3,4],[5,6,7,8],[9,10,11,12],[13,14,15,16]],KERNELS={laplacian:[[0,1,0],[1,-4,1],[0,1,0]],sobel_x:[[-1,0,1],[-2,0,2],[-1,0,1]]};
-const clone=x=>JSON.parse(JSON.stringify(x)),sum=a=>a.reduce((s,x)=>s+x,0);
-function finite(x,low=-1e6,high=1e6){if(typeof x!=='number'||!Number.isFinite(x)||x<low||x>high)throw Error(`有限数 ${low}〜${high} を指定してください`);return x;}
-function matrix(a){if(!Array.isArray(a)||a.length<1||a.length>16||!Array.isArray(a[0])||a[0].length<1||a[0].length>16)throw Error('行列は1〜16行・列の二重リストです');const w=a[0].length;for(const row of a){if(!Array.isArray(row)||row.length!==w)throw Error('各行の列数をそろえてください');row.forEach(x=>finite(x));}return [a.length,w];}
-function tone(a,b=0){matrix(a);finite(b,-255,255);return a.map(row=>row.map(x=>Math.min(255,Math.max(0,finite(x,0,255)+b))));}
-function binary(a,t=1){matrix(a);finite(t,0,255);return a.map(row=>row.map(x=>Number(x>t)));}
-const windowAt=(a,r,c,h,w)=>a.slice(r,r+h).map(row=>row.slice(c,c+w));
-function filtering(a,method='mean'){const [h,w]=matrix(a);if(h<3||w<3)throw Error('3×3以上の画像を指定してください');if(!['mean','median','range',...Object.keys(KERNELS)].includes(method))throw Error('未知のフィルタです');return Array.from({length:h-2},(_,r)=>Array.from({length:w-2},(_,c)=>{const v=windowAt(a,r,c,3,3).flat();if(method==='mean')return sum(v)/9;if(method==='median')return v.sort((a,b)=>a-b)[4];if(method==='range')return Math.max(...v)-Math.min(...v);let s=0;for(let i=0;i<3;i++)for(let j=0;j<3;j++)s+=a[r+i][c+j]*KERNELS[method][i][j];return s;}));}
-function features(a){const [h,w]=matrix(a);if(a.flat().some(x=>x!==0&&x!==1))throw Error('二値マスクの値は0か1です');const area=sum(a.flat());let sy=0,sx=0;for(let r=0;r<h;r++)for(let c=0;c<w;c++){sy+=r*a[r][c];sx+=c*a[r][c];}return {area,centroid:area?[sy/area,sx/area]:null,rows:a.map(sum),columns:Array.from({length:w},(_,c)=>sum(a.map(row=>row[c])))};}
-function pool(a){const [h,w]=matrix(a);if(h%2||w%2)throw Error('2×2プーリングでは行・列を偶数にしてください');return Array.from({length:h/2},(_,r)=>Array.from({length:w/2},(_,c)=>Math.max(...windowAt(a,2*r,2*c,2,2).flat())));}
-function score(p,t,method='ssd'){if(JSON.stringify(matrix(p))!==JSON.stringify(matrix(t)))throw Error('同じ形のパッチとテンプレートを指定してください');let a=p.flat(),b=t.flat();if(method==='ssd')return sum(a.map((x,i)=>(x-b[i])**2));if(method!=='zncc')throw Error('評価方法はssdかznccです');const ma=sum(a)/a.length,mb=sum(b)/b.length;a=a.map(x=>x-ma);b=b.map(x=>x-mb);const den=Math.sqrt(sum(a.map(x=>x*x))*sum(b.map(x=>x*x)));return den===0?null:sum(a.map((x,i)=>x*b[i]))/den;}
-function match(a,t,method='ssd'){const [h,w]=matrix(a),[th,tw]=matrix(t);if(th>h||tw>w)throw Error('テンプレートは画像以下の大きさにしてください');if(!['ssd','zncc'].includes(method))throw Error('評価方法はssdかznccです');const scores=Array.from({length:h-th+1},(_,r)=>Array.from({length:w-tw+1},(_,c)=>score(windowAt(a,r,c,th,tw),t,method))),cand=[];scores.forEach((row,r)=>row.forEach((s,c)=>{if(s!==null)cand.push([s,r,c]);}));if(!cand.length)return {scores,best:null,ties:[]};const value=(method==='ssd'?Math.min:Math.max)(...cand.map(x=>x[0])),ties=cand.filter(x=>Math.abs(x[0]-value)<=1e-12).map(x=>x.slice(1));return {scores,best:{row:ties[0][0],col:ties[0][1],score:value},ties};}
-function rotate(a){const [h,w]=matrix(a);return Array.from({length:w},(_,c)=>Array.from({length:h},(_,r)=>a[h-1-r][c]));}
-const rounded=x=>typeof x==='number'?Math.round(x*1e6)/1e6:Array.isArray(x)?x.map(rounded):x&&typeof x==='object'?Object.fromEntries(Object.entries(x).map(([k,v])=>[k,rounded(v)])):x;
-function demo(){return rounded({binary:binary(IMAGE),mean:filtering(IMAGE),median:filtering(IMAGE,'median'),laplacian:filtering(IMAGE,'laplacian'),sobel_x:filtering(IMAGE,'sobel_x'),features:features(binary(IMAGE)),pool:pool(POOL_IMAGE),ssd:match(SCENE,TEMPLATE),zncc:match(SCENE,TEMPLATE,'zncc'),brightness_pair:{ssd:score(tone(TEMPLATE,10),TEMPLATE),zncc:score(tone(TEMPLATE,10),TEMPLATE,'zncc')},constant_zncc:score([[2,2],[2,2]],TEMPLATE,'zncc')});}
-return {IMAGE,SCENE,TEMPLATE,POOL_IMAGE,KERNELS,clone,finite,matrix,tone,binary,windowAt,filtering,features,pool,score,match,rotate,rounded,demo};})();
-globalThis.IR=IR;
-
-                </script>
-                <script>
-const ids=['pixels','smooth','edges','features','ssd','zncc'],$=id=>document.getElementById(id),fmt=x=>x===null?'未定義':Number.isInteger(x)?String(x):x.toFixed(6),esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
-function num(id,lo,hi,integer=false){const raw=$(id).value;if(raw.trim()==='')throw Error('数値を入力してください');const x=Number(raw);IR.finite(x,lo,hi);if(integer&&!Number.isInteger(x))throw Error('整数を指定してください');return x;}
-function grid(a,title,mark=null){const h=a.length,w=a[0].length,m=Math.max(1,...a.flat().filter(x=>x!==null).map(Math.abs));let body='';for(let r=0;r<h;r++)for(let c=0;c<w;c++){const v=a[r][c],ratio=v===null?0:Math.abs(v)/m,col=v===null?'#eee':v<0?`hsl(25 85% ${96-45*ratio}%)`:`hsl(205 70% ${97-35*ratio}%)`;body+=`<rect x="${c*68+28}" y="${r*48+28}" width="68" height="48" fill="${col}" stroke="${mark&&mark[0]===r&&mark[1]===c?'#d11':'#52687b'}" stroke-width="${mark&&mark[0]===r&&mark[1]===c?4:1}"/><text x="${c*68+62}" y="${r*48+57}" text-anchor="middle" font-size="15">${v===null?'—':Number.isInteger(v)?v:v.toFixed(3)}</text>`;}for(let r=0;r<h;r++)body+=`<text x="7" y="${r*48+57}" font-size="13">${r}</text>`;for(let c=0;c<w;c++)body+=`<text x="${c*68+62}" y="17" text-anchor="middle" font-size="13">${c}</text>`;return `<figure><figcaption>${title}（行・列は0始まり）</figcaption><svg role="img" aria-label="${title}の計算値 ${esc(JSON.stringify(a))}" viewBox="0 0 ${w*68+34} ${h*48+34}">${body}</svg></figure>`;}
-function best(r){return r.best?`最良の左上（行,列）=(${r.best.row},${r.best.col})、値=${fmt(r.best.score)}。同点候補 ${JSON.stringify(r.ties)}`:'有効な候補なし（全位置で未定義）';}
-const defaults=Object.fromEntries(ids.map(id=>[id,[...$(id).querySelectorAll('input,select')].map(e=>({id:e.id,value:e.value,checked:e.checked}))]));
-function render(id){try{let result='';if(id==='pixels'){const a=IR.clone(IR.IMAGE);a[num('pixel-row',0,4,true)][num('pixel-col',0,4,true)]=num('pixel-value',0,255);const t=num('threshold',0,255),b=IR.binary(a,t);result=`<p>条件：画素値 &gt; ${t}。前景画素数 ${IR.features(b).area}</p><div class="grids">${grid(a,'入力画像')}${grid(b,'二値化結果')}</div>`;}
-if(id==='smooth'){const a=IR.clone(IR.IMAGE);a[2][2]=num('spike',0,255);const m=$('smooth-method').value,b=IR.filtering(a,m),sr=num('smooth-row',0,2,true),sc=num('smooth-col',0,2,true);result=`<p>入力の窓の中心 (${sr+1},${sc+1}) に対応する出力 (${sr},${sc}) = ${fmt(b[sr][sc])}。valid・歩幅1、5×5 → 3×3。</p><div class="grids">${grid(a,'入力画像')}${grid(b,'フィルタ出力')}</div>`;}
-if(id==='edges'){const a=IR.clone(IR.IMAGE);if($('reverse').checked)for(const row of a)for(let c=0;c<row.length;c++)row[c]=9-row[c];const m=$('edge-method').value,b=IR.filtering(a,m),display=$('absolute').checked?b.map(row=>row.map(Math.abs)):b;result=`<p>符号付き中心応答 = ${fmt(b[1][1])}。表示は${$('absolute').checked?'絶対値':'符号付き'}。計算値の符号は保持。</p><div class="grids">${grid(IR.KERNELS[m],'固定カーネル')}${grid(display,'応答')}</div>`;}
-if(id==='features'){const b=IR.binary(IR.IMAGE,num('feature-threshold',0,255)),f=IR.features(b);result=`<p>面積=${f.area}、重心（行,列）=${f.centroid?f.centroid.map(fmt).join(','):'未定義'}。</p><p>行投影=${f.rows.join(',')} ／ 列投影=${f.columns.join(',')}</p><div class="grids">${grid(b,'前景マスク')}${grid(IR.pool(IR.POOL_IMAGE),'参考：4×4画像の最大値プーリング')}</div><p>参考入力は1〜16を行順に並べた別画像。重心・面積・投影が一致しても同じ画像とは限りません。</p>`;}
-if(id==='ssd'){const t=$('template-mode').value==='rotated'?IR.rotate(IR.TEMPLATE):IR.clone(IR.TEMPLATE),r=num('match-row',0,2,true),c=num('match-col',0,3,true),p=IR.windowAt(IR.SCENE,r,c,2,2),out=IR.match(IR.SCENE,t);result=`<p>選択位置 (${r},${c}) のSSD=${fmt(IR.score(p,t))}。4画素の差の二乗を合計。小さい方を選択。</p><p>${best(out)}。比較位置は3×4=12件。</p><div class="grids">${grid(IR.SCENE,'探索画像')}${grid(t,'テンプレート')}${grid(p,'選択パッチ')}${grid(out.scores,'SSDマップ',[r,c])}</div>`;}
-if(id==='zncc'){const offset=num('brightness',0,20),scene=IR.tone(IR.SCENE,offset),t=$('constant').checked?[[2,2],[2,2]]:IR.clone(IR.TEMPLATE),a=IR.match(scene,t),b=IR.match(scene,t,'zncc'),p=IR.windowAt(scene,1,2,2,2);result=`<p>元の位置 (1,2)：SSD=${fmt(IR.score(p,t))}、ZNCC=${fmt(IR.score(p,t,'zncc'))}。</p><p>SSD：${best(a)}</p><p>ZNCC：${best(b)}</p><div class="grids">${grid(scene,'明るさ加算後')}${grid(b.scores,'ZNCCマップ')}</div><p>正規化で明るさの加算に対応。ただし回転・拡大・遮蔽への不変性ではありません。値は正解確率ではありません。</p>`;}
-$(id+'-result').innerHTML=result;$(id+'-error').textContent='';}catch(e){$(id+'-error').textContent=e.message;$(id+'-result').textContent='入力を直すかリセットしてください。古い結果は表示していません。';}}
-function show(){const id=ids.includes(location.hash.slice(1))?location.hash.slice(1):ids[0];for(const x of ids){$(x).hidden=x!==id;$('tab-'+x).setAttribute('aria-selected',String(x===id));$('tab-'+x).tabIndex=x===id?0:-1;}}
-for(const id of ids){$('tab-'+id).addEventListener('click',()=>{location.hash=id;show();});$(id).querySelectorAll('input,select').forEach(e=>e.addEventListener('input',()=>render(id)));$(id+'-reset').addEventListener('click',()=>{defaults[id].forEach(d=>{$(d.id).value=d.value;$(d.id).checked=d.checked;});$(id+'-prediction').value='';$(id+'-explanation').value='';render(id);});$('tab-'+id).addEventListener('keydown',e=>{const k=ids.indexOf(id),target=e.key==='Home'?0:e.key==='End'?5:e.key==='ArrowRight'?(k+1)%6:e.key==='ArrowLeft'?(k+5)%6:null;if(target!==null){e.preventDefault();location.hash=ids[target];show();$('tab-'+ids[target]).focus();}});render(id);}
-for(const [id,delta] of [['ssd-prev',-1],['ssd-next',1]])$(id).addEventListener('click',()=>{try{const i=(num('match-row',0,2,true)*4+num('match-col',0,3,true)+delta+12)%12;$('match-row').value=Math.floor(i/4);$('match-col').value=i%4;render('ssd');}catch(e){$('ssd-error').textContent=e.message;}});
-window.addEventListener('hashchange',show);show();
-
-                </script>
-        <!-- teaching-steps:start -->
-<style>.teaching-steps{min-width:0;border:2px solid #246bce;border-radius:8px;padding:18px;margin:18px 0;background:#fff;overflow-wrap:anywhere}.ts-heading{font-weight:700;margin-top:0}.ts-roadmap{display:flex;flex-wrap:wrap;gap:8px;list-style-position:inside;padding:0}.ts-roadmap li{padding:6px 10px;border:1px solid #8296ad;border-radius:4px}.ts-roadmap [aria-current]{border:3px solid #164f82;font-weight:700;text-decoration:underline}.ts-controls{display:flex;align-items:center;flex-wrap:wrap;gap:10px}.ts-body{margin:16px 0;padding:12px;border-left:5px solid #246bce;background:#f4f8fd}.ts-body h3{margin:0 0 12px}.ts-flow{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.ts-card{padding:12px;border:2px solid #536f8d;background:white;border-radius:6px;min-width:100px}.ts-card strong{display:block}.ts-values{display:flex;gap:6px;flex-wrap:wrap}.ts-values span{border:1px solid #536f8d;padding:8px;min-width:44px;text-align:center}.ts-help{font-size:.9em}.ts-details summary{cursor:pointer;min-height:44px;padding:8px;font-weight:700}.ts-details table{min-width:420px}.ts-details{max-width:100%;min-width:0}.ts-details>div{overflow:auto}.ts-mark{outline:3px solid #b86900;outline-offset:-3px;background:#fff3cf}@media(max-width:600px){.teaching-steps{min-width:0;padding:10px}.ts-body{padding:8px}}
-.ts-body{min-width:0}.ts-body .table-wrap,.ts-body .scroll{max-width:100%;overflow:auto}
-</style>
-<script>
-/* Shared step reader, embedded in each offline HTML by sync_teaching_steps.py. */
-function installTeachingSteps(definitions) {
-  for (const definition of definitions) {
-    const section = document.getElementById(definition.id);
-    if (!section) throw Error('Missing teaching section: ' + definition.id);
-    const result = document.getElementById(definition.id + '-result') || section.querySelector('.result');
-    const panel = document.createElement('div');
-    panel.className = 'teaching-steps';
-    panel.setAttribute('aria-label', definition.title + 'を一段ずつ読む');
-    panel.innerHTML = '<p class="ts-heading"></p><ol class="ts-roadmap"></ol><div class="ts-controls"><button type="button" class="ts-prev">前の段階</button><output class="ts-position"></output><button type="button" class="ts-next">次の段階</button><button type="button" class="ts-start">説明を最初へ</button></div><div class="ts-body" aria-live="polite"></div><details class="ts-details"><summary>計算の内訳・確かめること</summary><div></div></details><p class="ts-help">説明の前後移動では値を変更しません。条件は上の操作欄で変更できます。数値も戻すときは、このテーマのリセットを使います。</p>';
-    const columns = result?.closest('.layout, .workspace');
-    if (columns) columns.after(panel);
-    else (result || section.querySelector('.explain') || section.lastElementChild).before(panel);
-    let index = 0;
-    const draw = () => {
-      try {
-      const problem = document.getElementById(definition.id + '-error')?.textContent.trim();
-      if (problem) throw Error(problem);
-      const steps = definition.steps();
-      index = Math.min(index, steps.length - 1);
-      panel.querySelector('.ts-heading').textContent = definition.title;
-      const roadmap = panel.querySelector('.ts-roadmap');
-      roadmap.replaceChildren(...steps.map((step, i) => {
-        const item = document.createElement('li');
-        item.textContent = step.title;
-        if (i === index) item.setAttribute('aria-current', 'step');
-        return item;
-      }));
-      panel.querySelector('.ts-position').textContent = `現在 ${index + 1}／${steps.length}`;
-      panel.querySelector('.ts-prev').disabled = index === 0;
-      panel.querySelector('.ts-next').disabled = index === steps.length - 1;
-      panel.querySelector('.ts-body').innerHTML = `<h3>${index + 1}. ${steps[index].title}</h3>${steps[index].body}`;
-      panel.querySelector('.ts-details > div').innerHTML = definition.details();
-      } catch (error) {
-        panel.querySelector('.ts-body').textContent = '入力を確認するか、このテーマをリセットしてください。' + error.message;
-        panel.querySelector('.ts-details > div').textContent = '';
-        panel.querySelector('.ts-prev').disabled = true;
-        panel.querySelector('.ts-next').disabled = true;
-      }
-    };
-    panel.querySelector('.ts-prev').onclick = () => { index--; draw(); };
-    panel.querySelector('.ts-next').onclick = () => { index++; draw(); };
-    panel.querySelector('.ts-start').onclick = () => { index = 0; draw(); };
-    section.addEventListener('click', event => {
-      if (event.target.closest('button')?.id.includes('reset')) {
-        index = 0;
-        panel.querySelector('details').open = false;
-        queueMicrotask(draw);
-      }
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="教室案内の画像でフィルタ、明るさ、見本探しを試す">
+    <title>教室案内で試す画像認識</title>
+    <style>
+        * { box-sizing: border-box }
+        body { margin: auto; max-width: 960px; padding: 1rem 1.3rem 3rem; font: 1.1rem/1.65 system-ui,sans-serif; color: #183849; background: #f7f7f1 }
+        h1,h2 { line-height: 1.3 } a { color: #0b5971 }
+        nav,.controls,.pair { display: flex; flex-wrap: wrap; gap: .8rem; align-items: center }
+        nav a,button,select { padding: .5rem .8rem; border: 1px solid #597579; background: white; color: #183849; border-radius: .25rem; font: inherit }
+        [aria-current="page"] { background: #174958; color: white; font-weight: bold }
+        :focus-visible { outline: 3px solid #aa5100; outline-offset: 2px }
+        section { background: white; padding: 1rem 1.25rem; margin-top: 1.2rem; border-top: 4px solid #2e7574 }
+        figure { flex: 1 1 220px; margin: 0 } canvas { display: block; width: 100%; image-rendering: pixelated }
+        figcaption,label,output { font-weight: 650 } output { display: block; margin-top: .8rem }
+        input[type="range"] { width: min(100%,17rem); vertical-align: middle }
+        svg { max-width: 100%; width: 250px; height: auto } footer { margin-top: 1.2rem }
+    </style>
+</head>
+<body>
+<header>
+    <p>人工知能概論　第11回　画像認識</p>
+    <h1>教室案内で試す画像認識</h1>
+    <p>元画像を見て予想し、条件を一つ変えましょう。最後に、違いが表れた場所を指して理由を説明します。</p>
+    <nav aria-label="実験を選ぶ">
+        <a href="#filter" data-tab="filter">白い点と文字のふち</a>
+        <a href="#tone" data-tab="tone">暗い文字とトーンカーブ</a>
+        <a href="#match" data-tab="match">見本の「8」を探す</a>
+    </nav>
+</header>
+<main>
+    <section id="filter">
+        <h2>白い点と文字のふち</h2>
+        <p>案内板の左上に白い点が一つあります。近くの9画素を平均したら、点と文字のふちはそれぞれどうなるでしょう。</p>
+        <div class="pair">
+            <figure><figcaption>元画像</figcaption><canvas id="noisy" aria-label="左上に白い点がある208の案内板"></canvas></figure>
+            <figure><figcaption>処理結果</figcaption><canvas id="filtered" aria-label="選択したフィルタの結果"></canvas></figure>
+        </div>
+        <div class="controls">
+            <label>フィルタ <select id="method"><option value="original">処理前</option><option value="mean">平均化</option><option value="median">メディアン</option><option value="range">MAX–MIN</option><option value="sobel">ソーベル（左右差）</option><option value="laplacian">ラプラシアン</option></select></label>
+            <button type="button" id="filter-reset">元に戻す</button>
+        </div>
+        <output id="filter-result" aria-live="polite"></output>
+        <p>平均化とメディアンを切り替え、白い点の周りと「2」のふちを比べましょう。輪郭を調べる三つの方法では、変化が強い場所が白く表示されます。</p>
+    </section>
+    <section id="tone" hidden>
+        <h2>暗い文字とトーンカーブ</h2>
+        <p>暗く撮れた案内板です。文字と背景の明るさの差を広げると、どちらの境目が見つけやすくなるでしょう。</p>
+        <div class="pair">
+            <figure><figcaption>元画像</figcaption><canvas id="dark" aria-label="暗い案内板"></canvas></figure>
+            <figure><figcaption>変換後</figcaption><canvas id="adjusted" aria-label="トーンカーブで明るさを変換した案内板"></canvas></figure>
+        </div>
+        <div class="controls">
+            <label>暗い部分を持ち上げる強さ <input id="strength" type="range" min="0" max="100" step="10" value="0"></label>
+            <button type="button" id="tone-reset">元に戻す</button>
+        </div>
+        <svg viewBox="0 0 250 155" role="img" aria-label="横軸は入力、縦軸は出力。破線は変更前、実線は現在の対応">
+            <path d="M38 10V120H232" fill="none" stroke="#243d42"></path>
+            <path d="M38 120L228 12" stroke="#989898" stroke-dasharray="4 4"></path>
+            <polyline id="curve" stroke="#1b7271" stroke-width="3" fill="none"></polyline>
+            <text x="0" y="16">出力</text><text x="194" y="148">入力</text><text x="23" y="136">0</text>
+        </svg>
+        <output id="tone-result" aria-live="polite"></output>
+        <p>横軸で元の明るさを選び、実線まで上がって縦軸で出力を読みます。同じ画素を見たまま、背景と文字の差を比べましょう。</p>
+    </section>
+    <section id="match" hidden>
+        <h2>見本の「8」を探す</h2>
+        <p>見本を同じ大きさの枠に重ねます。「0」と「8」はどの線で区別できるでしょう。</p>
+        <div class="pair">
+            <figure><figcaption>案内板と比較する枠</figcaption><canvas id="scene" aria-label="208の上を移動する枠"></canvas></figure>
+            <figure><figcaption>切り取った領域（左）と見本（右）</figcaption><canvas id="comparison" aria-label="現在の候補と8の見本"></canvas></figure>
+        </div>
+        <div class="controls">
+            <label>枠の横位置 <input id="position" type="range" min="0" max="20" value="0"></label>
+            <button type="button" id="match-reset">元に戻す</button>
+        </div>
+        <output id="match-result" aria-live="polite"></output>
+        <p>枠を「0」、次に「8」に合わせ、同じ位置で色が違うマスの数を読みましょう。同じ字でも傾きや大きさが違えば、重なる線は変わります。</p>
+    </section>
+</main>
+<footer><a href="index.html">スライド</a> ／ <a href="interactive-guide.html">操作マニュアル</a> ／ <a href="programs/guide.html">発展プログラム</a> ／ <a href="interactive.html" download>操作HTMLを保存</a></footer>
+<script id="vision-model">
+const Vision = (() => {
+    const glyphs = ['111001111100111', '111101101101111', '111101111101111'];
+    const matrix = (width, height, cell) => Array.from({length: height}, (_, y) =>
+        Array.from({length: width}, (_, x) => cell(x, y)));
+    // One printed stroke spans three pixels in the filtering experiment.
+    const sign = matrix(23, 9, (x, y) => {
+        const offset = x - 2;
+        const digit = Math.floor(offset / 7);
+        const col = offset % 7;
+        return y >= 2 && y < 7 && digit >= 0 && digit < 3 && col < 3 &&
+            glyphs[digit][(y - 2) * 3 + col] === '1' ? 220 : 20;
     });
-    for (const eventName of ['input', 'change']) section.addEventListener(eventName, () => queueMicrotask(draw));
-    if (result) new MutationObserver(draw).observe(result, {childList:true, subtree:true, characterData:true});
-    draw();
-  }
-}
-
-{
-const p=s=>'<p>'+s+'</p',f=fmt;
-const tab=(headers,rows)=>'<div class="table-wrap"><table><thead><tr>'+headers.map(v=>'<th scope="col">'+v+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
-const wg=(a,title,r,c,h,w)=>grid(a,title).replace('</svg>',`<rect x="${c*68+28}" y="${r*48+28}" width="${w*68}" height="${h*48}" fill="none" stroke="#a43e00" stroke-width="5"/></svg>`);
-const smooth=()=>{const a=IR.clone(IR.IMAGE);a[2][2]=num('spike',0,255);const r=num('smooth-row',0,2,true),c=num('smooth-col',0,2,true),patch=IR.windowAt(a,r,c,3,3),method=$('smooth-method').value;return {a,r,c,patch,method,out:IR.filtering(a,method)};};
-const ss=()=>{const r=num('match-row',0,2,true),c=num('match-col',0,3,true),t=$('template-mode').value==='rotated'?IR.rotate(IR.TEMPLATE):IR.clone(IR.TEMPLATE);return {r,c,t,patch:IR.windowAt(IR.SCENE,r,c,2,2),out:IR.match(IR.SCENE,t)};};
-installTeachingSteps([
-{id:'pixels',title:'画素の値を、同じ場所で0か1にする',steps:()=>{const a=IR.clone(IR.IMAGE),r=num('pixel-row',0,4,true),c=num('pixel-col',0,4,true),v=num('pixel-value',0,255),t=num('threshold',0,255);a[r][c]=v;const b=IR.binary(a,t);return [
-{title:'場所を指定',body:wg(a,'入力：枠は選んだ画素',r,c,1,1)+p('行は上から、列は左から0始まりです。今は行'+r+'・列'+c+'、値'+v+'を見ています。')},
-{title:'しきい値と比較',body:p(v+' > '+t+' は '+(v>t?'成り立つ':'成り立たない')+'。出力は '+b[r][c]+' です。等しい場合は0になります。')},
-{title:'同じ位置に置く',body:grid(b,'0／1の出力',[r,c])+p('出力の行と列は移動しません。値1のマスを数えた面積は '+IR.features(b).area+' です。')},
-{title:'一つだけ変える',body:p('基準画像でしきい値1→2→9と変えると、前景は9画素→中心1画素→0画素。どの値が条件を通ったか説明し、リセットします。')}
-];},details:()=>p('値1を前景と呼ぶのはこの二値化の規約です。対象物を正しく認識した保証ではありません。しきい値と等しい画素を含める規約へ勝手に変えないでください。')},
-{id:'smooth',title:'今の3×3を、出力の1マスへまとめる',steps:()=>{const s=smooth(),v=s.patch.flat(),sorted=[...v].sort((a,b)=>a-b);return [
-{title:'3×3の範囲',body:wg(s.a,'入力：枠の左上 ('+s.r+','+s.c+')',s.r,s.c,3,3)+p('上の窓の行・列で場所を変えられます。左上位置は0〜2なので、縦3×横3か所あります。')},
-{title:'9個を取り出す',body:grid(s.patch,'窓の9値')+p('順に並べると '+v.join(', ')+'。画像のどの場所から取ったかを前の枠と対応させます。')},
-{title:'方法に応じて計算',body:p(s.method==='mean'?'平均：('+v.join('＋')+')÷9 = '+f(s.out[s.r][s.c]):s.method==='median'?'小さい順：'+sorted.join(', ')+'。9個中の5番目 = '+sorted[4]:'最大 '+Math.max(...v)+' − 最小 '+Math.min(...v)+' = '+f(s.out[s.r][s.c]))+p('平均は全値を足す、メディアンは中央を選ぶ、MAX-MINは差を測る。目的も計算も違います。')},
-{title:'出力へ置く',body:grid(s.out,'結果：枠は対応する出力1マス',[s.r,s.c])+p('入力の窓の左上 ('+s.r+','+s.c+') の計算を、出力 ('+s.r+','+s.c+') へ置きます。入力の中心座標とは1ずれます。')}
-];},details:()=>p('基準の中央窓は2が8個、9が1個。平均は25/9≈2.777778、メディアンは2、MAX-MINは7。中心9を変えて、どの方法がどの値に反応するか比較します。')},
-{id:'edges',title:'掛ける符号を残して、明暗の変化を測る',steps:()=>{let a=IR.clone(IR.IMAGE);if($('reverse').checked)a=a.map(row=>row.map(v=>9-v));const patch=IR.windowAt(a,1,1,3,3),k=IR.KERNELS[$('edge-method').value],out=IR.filtering(a,$('edge-method').value);return [
-{title:'同じ場所を対応',body:'<div class="grids">'+grid(patch,'中心の3×3')+grid(k,'掛ける重み')+'</div>'+p('同じ行・列の画素と重みを組にします。重み0の場所の積は0です。')},
-{title:'9組を掛けて足す',body:tab(['場所','画素','重み','積'],patch.flatMap((row,r)=>row.map((v,c)=>['('+r+','+c+')',v,k[r][c],v*k[r][c]])))+p('合計 = '+f(out[1][1])+'。')},
-{title:'正負を読む',body:p('基準ラプラシアンでは2+2+2+2−4×9 = −28。明暗を9−画素値で反転すると＋28へ変わります。負だから計算失敗ではありません。')},
-{title:'表示と計算を分ける',body:p('現在の符号付き応答 '+f(out[1][1])+'、絶対値 '+f(Math.abs(out[1][1]))+'。「絶対値を表示」は見せ方の変更です。絶対値だけでは変化の向きが分からなくなります。')}
-];},details:()=>p('ラプラシアンとSobel xは別の重みです。Sobel xは横方向の変化に反応し、対称な基準中央窓では0になります。値は境界や明暗変化への応答であり、物体名ではありません。')},
-{id:'features',title:'1の場所を数え、座標を平均する',steps:()=>{const b=IR.binary(IR.IMAGE,num('feature-threshold',0,255)),q=IR.features(b),coords=b.flatMap((row,r)=>row.flatMap((v,c)=>v?[[r,c]]:[])),sr=coords.reduce((s,v)=>s+v[0],0),sc=coords.reduce((s,v)=>s+v[1],0);return [
-{title:'数える場所',body:grid(b,'値1の場所が対象')+p('しきい値を通った '+q.area+' マスが対象です。面積はこの個数で、明るさの合計ではありません。')},
-{title:'座標を足す',body:p('対象の(行,列)：'+(coords.map(x=>'('+x.join(',')+')').join('、')||'なし')+'。')+p('行の合計 '+sr+'、列の合計 '+sc+'。')},
-{title:'個数で割る',body:p(q.area?'重心 = ('+sr+'÷'+q.area+', '+sc+'÷'+q.area+') = ('+q.centroid.map(f).join(', ')+')。':'対象0個なので0で割れません。重心は未定義です。')},
-{title:'行・列にまとめる',body:p('行投影 ['+q.rows.join(', ')+']、列投影 ['+q.columns.join(', ')+']。各行・列の1を数えます。')+p('同じ面積や重心でも配置は違う場合があります。まとめた特徴だけから画像全体を復元することはできません。')}
-];},details:()=>p('基準の9画素では行合計18・列合計18、重心(2,2)。しきい値2では中心1画素だけでも重心(2,2)です。面積が違っても重心が一致する具体例です。参考のプーリングは1〜16の別画像を使っています。')},
-{id:'ssd',title:'窓の4画素とテンプレートを対応させる',steps:()=>{const s=ss(),v=IR.score(s.patch,s.t);return [
-{title:'今どこを見ているか',body:wg(IR.SCENE,'入力：2×2枠の左上 ('+s.r+','+s.c+')',s.r,s.c,2,2)+p('「前の窓」「次の窓」で横方向へ進み、行末で次の行へ移ります。今は '+(s.r*4+s.c+1)+'／12。')},
-{title:'4組を比較',body:'<div class="grids">'+grid(s.patch,'切り出した4画素')+grid(s.t,'比較するテンプレート')+'</div>'+tab(['位置','画素','テンプレート','差²'],s.patch.flatMap((row,r)=>row.map((x,c)=>['('+r+','+c+')',x,s.t[r][c],(x-s.t[r][c])**2])))},
-{title:'4個を足す',body:p('SSD = '+s.patch.flatMap((row,r)=>row.map((x,c)=>(x-s.t[r][c])**2)).join(' ＋ ')+' = '+f(v)+'。小さいほど、値が一致する方向です。')+p('4画素の平均ではなく合計です。完全に同じなら0になります。')},
-{title:'対応する1マスへ',body:grid(s.out.scores,'SSDマップ：今の窓の結果',[s.r,s.c])+p(best(s.out))+p('3行×4列の全12位置を比較した結果です。枠の位置と最良位置は同じとは限りません。')}
-];},details:()=>p('基準テンプレート[1,2;3,4]は左上(1,2)のパッチと一致してSSD=0。回転後は別の数の配置になります。同じ4値でも位置が違えばSSDは変わります。リセットは基準位置(1,2)へ戻ります。')},
-{id:'zncc',title:'平均の明るさを引いて、並び方を比べる',steps:()=>{const offset=num('brightness',0,20),t=$('constant').checked?[[2,2],[2,2]]:IR.TEMPLATE,a=IR.windowAt(IR.tone(IR.SCENE,offset),1,2,2,2),ma=a.flat().reduce((s,v)=>s+v,0)/4,mt=t.flat().reduce((s,v)=>s+v,0)/4,aa=a.flat().map(x=>x-ma),bb=t.flat().map(x=>x-mt),dot=aa.reduce((s,v,i)=>s+v*bb[i],0),den=Math.sqrt(aa.reduce((s,v)=>s+v*v,0)*bb.reduce((s,v)=>s+v*v,0));return [
-{title:'明るさを足した入力',body:'<div class="grids">'+grid(a,'元の位置のパッチ')+grid(t,'テンプレート')+'</div>'+p('全画素へ '+offset+' を加えました。SSD='+f(IR.score(a,t))+'。値の差が増えるとSSDも増えます。')},
-{title:'各平均を引く',body:tab(['側','平均','平均を引いた4値'],[['パッチ',f(ma),aa.map(f).join(', ')],['テンプレート',f(mt),bb.map(f).join(', ')]])+p('基準テンプレートの平均は2.5。全画素に同じ数を加えた差は、平均を引くと消えます。')},
-{title:'長さで正規化',body:p('平均を引いた値の積和 '+f(dot)+' を、長さの積 '+f(den)+' で割ります。ZNCC='+f(IR.score(a,t,'zncc'))+'。')+p(den?'大きいほど同じ並び方の方向です。':'分母0なので未定義です。一定値のテンプレートには比較できる明暗の変化がありません。')},
-{title:'変化への限界',body:p('明るさを10足す基準例はSSD=400、ZNCC=1。同じ加算に対応しますが、回転・拡大・遮蔽にも強くなったという意味ではありません。一定テンプレートも試してからリセットします。')}
-];},details:()=>p('ここでは値0〜255で切り詰める前処理があります。今回の明るさ0〜20と基準値では飽和しませんが、飽和すると同じ加算という関係が崩れます。ZNCCは正解確率ではありません。')}
-]);
-}
-
+    const noisy = matrix(69, 27, (x, y) => x === 4 && y === 3 ? 255 :
+        sign[Math.floor(y / 3)][Math.floor(x / 3)]);
+    const dark = sign.map(row => row.map(value => value === 20 ? 4 : 36));
+    function filter(image, method) {
+        if (method === 'original') return image;
+        const at = (x,y) => image[Math.max(0, Math.min(image.length-1,y))][Math.max(0, Math.min(image[0].length-1,x))];
+        return matrix(image[0].length, image.length, (x, y) => {
+            const values = [];
+            for (let dy = -1; dy <= 1; dy++)
+                for (let dx = -1; dx <= 1; dx++) values.push(at(x+dx, y+dy));
+            switch (method) {
+                case 'mean': return Math.round(values.reduce((a,b) => a+b) / 9);
+                case 'median': return values.sort((a,b) => a-b)[4];
+                case 'range': return Math.max(...values) - Math.min(...values);
+                case 'sobel': return Math.abs(values[2]+2*values[5]+values[8]-values[0]-2*values[3]-values[6]);
+                case 'laplacian': return Math.abs(values[1]+values[3]+values[5]+values[7]-4*values[4]);
+                default: throw new Error('Unknown filter');
+            }
+        });
+    }
+    function tone(value, strength) {
+        const weight = strength / 100;
+        return Math.round((1-weight)*value + weight*255*Math.sqrt(value/255));
+    }
+    const patch = x => sign.slice(2, 7).map(row => row.slice(x, x+3));
+    const template = patch(16);
+    const differences = x => patch(x).reduce((sum,row,y) =>
+        sum + row.filter((value,col) => value !== template[y][col]).length, 0);
+    return {sign, noisy, dark, filter, tone, patch, template, differences};
+})();
 </script>
-<!-- teaching-steps:end -->
-    </body>
-        </html>
+<script>
+    const byId = id => document.getElementById(id);
+    function paint(id, pixels, box) {
+        const canvas = byId(id);
+        const scale = 6;
+        canvas.width = pixels[0].length * scale;
+        canvas.height = pixels.length * scale;
+        const ctx = canvas.getContext('2d');
+        pixels.forEach((row,y) => row.forEach((value,x) => {
+            const grey = Math.min(255,value);
+            ctx.fillStyle = 'rgb('+[grey,grey,grey].join(',')+')';
+            ctx.fillRect(x*scale,y*scale,scale,scale);
+        }));
+        if (box) {
+            ctx.strokeStyle = '#ffb640';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(box.x*scale,2*scale,3*scale,5*scale);
+        }
+    }
+    const observation = {
+        original: '左上の白い点と数字のふちを見つけましょう。',
+        mean: '点の明るさが周囲にも広がり、数字のふちもなだらかになりました。',
+        median: '孤立点は周りと同じ明るさに戻りました。文字の長い直線のふちは残ります。',
+        range: '近くに明暗の両方がある場所が白くなります。',
+        sobel: '左と右の明るさを比べると、縦のふちが強く現れます。',
+        laplacian: '中心と上下左右の明るさを比べると、文字のふちと孤立点に反応します。'
+    };
+    function showFilter() {
+        const method = byId('method').value;
+        const pixels = Vision.filter(Vision.noisy,method);
+        paint('filtered',pixels);
+        byId('filter-result').textContent = observation[method]+' 点の中心の値は'+pixels[3][4]+'。';
+    }
+    function showTone() {
+        const strength = Number(byId('strength').value);
+        const change = value => Vision.tone(value,strength);
+        paint('adjusted',Vision.dark.map(row => row.map(change)));
+        byId('curve').setAttribute('points',Array.from({length:256},(_,i) =>
+            (38+190*i/255)+','+(120-108*change(i)/255)).join(' '));
+        byId('tone-result').textContent = '強さ '+strength+'。背景 4 → '+change(4)+'、文字 36 → '+change(36)+'。明るさの差は '+(change(36)-change(4))+'。';
+    }
+    function showMatch() {
+        const x = Number(byId('position').value);
+        paint('scene',Vision.sign,{x});
+        paint('comparison',Vision.patch(x).map((row,y) => [...row,105,...Vision.template[y]]));
+        byId('match-result').textContent = '左端から '+x+' マス。違うマスは15個のうち '+Vision.differences(x)+' 個。';
+    }
+    for (const [theme,control,initial,render] of [
+        ['filter','method','original',showFilter],['tone','strength','0',showTone],['match','position','0',showMatch]
+    ]) {
+        byId(control).addEventListener('input',render);
+        byId(theme+'-reset').onclick = () => { byId(control).value = initial; render(); };
+        render();
+    }
+    paint('noisy',Vision.noisy);
+    paint('dark',Vision.dark);
+    function navigate() {
+        const tabs = Array.from(document.querySelectorAll('[data-tab]'));
+        const selected = tabs.find(a => a.hash === location.hash) || tabs[0];
+        for (const tab of tabs) {
+            const active = tab === selected;
+            byId(tab.dataset.tab).hidden = !active;
+            if (active) tab.setAttribute('aria-current','page');
+            else tab.removeAttribute('aria-current');
+        }
+    }
+    window.addEventListener('hashchange',navigate);
+    navigate();
+</script>
+</body>
+</html>

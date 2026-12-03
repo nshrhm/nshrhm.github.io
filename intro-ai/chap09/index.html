@@ -4,7 +4,7 @@
         <meta charset="utf-8">
         <title>第11回 画像認識</title>
         <meta name="description"
-              content="形態素・統計・単語表現・音声認識を小さな数値例で理解する">
+              content="画像を整え、特徴を見つけ、文字認識・顔認証・画像検索の手掛かりを説明する">
         <meta name="author" content="白濵 成希">
         <meta name="apple-mobile-web-app-capable" content="yes">
         <meta name="apple-mobile-web-app-status-bar-style"
@@ -37,912 +37,789 @@
             <!-- Any section element inside of this container is displayed as a slide -->
             <div class="slides">
 <section>
-<!-- 1: 第11回 画像認識の規則と結果を説明する -->
-<div class="slide-body">
+<!-- 1: 具体物から認識の問いを引き出す -->
+<div class="slide-body overview">
+<p class="eyebrow">
+導入
+</p>
 <h2>第11回 画像認識</h2>
-<p>人工知能概論 ／ 2026年12月10日（木） ／ 白濵 成希</p>
-<p><strong>画素 → 特徴 → 比較 → 判断</strong></p>
-<p>到達目標：特徴量と照合値を計算し、選ばれた位置と方法の限界を説明する。</p>
+<figure>
+<img src="figures/sign.svg" alt="208と右矢印の教室案内" />
+<figcaption aria-hidden="true">208と右矢印の教室案内</figcaption>
+</figure>
+<p>人工知能概論　2026年12月10日（木）　白濵 成希</p>
+<p><strong>何号室へ、どちらに進みますか。</strong></p>
+<p>私たちが「208号室・右」と読むこの画像も、コンピュータへの入力は明るさの数値の並び。その並びから対象の位置や種類を判断する技術を<strong>画像認識</strong>という。</p>
 </div>
 <audio controls src="./voiceovers/slide_01.mp3" type="audio/mpeg">
 </audio>
 <aside class="notes">
-人工画像を使い、計算の途中を見える形で学びます。 写真や顔の実用的な認識性能を測る実験ではありません。
+廊下でこの案内を見たら、二百八号室へは右に進むと読めます。数字を読むことと、矢印の向きを読むことに、どんな手掛かりを使いましたか。 画像から対象の位置や種類などを判断することを画像認識といいます。今日は、人が一目で読めるこの案内を出発点にします。
 </aside>
 </section>
 <section>
-<!-- 2: 自習の進め方の規則と結果を説明する -->
-<div class="slide-body">
-<h2>自習の進め方</h2>
-<ol type="1">
-<li>結果を予想する。</li>
-<li>操作教材で一つの条件を変える。</li>
-<li>Python／Notebookで基準結果を再現する。</li>
-<li>コピー上で一つ変更し、結果を説明する。</li>
-</ol>
-<p><a href="interactive.html" target="_blank" rel="noopener">操作教材</a> ／ <a href="interactive-guide.html" target="_blank" rel="noopener">操作マニュアル</a> ／ <a href="programs/guide.html" target="_blank" rel="noopener">プログラム解説</a></p>
+<!-- 2: 番号付きの目次と到達目標を示す -->
+<div class="slide-body overview">
+<p class="eyebrow">
+導入
+</p>
+<h2>本日の学習内容</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>テーマ</th>
+<th>案内板を使って考えること</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1　画像と動画の表し方</strong></td>
+<td>画素（画像の1マス）で表す。「8」を拡大すると何が見える？</td>
+</tr>
+<tr>
+<td><strong>2　画像を整え、動きを捉える</strong></td>
+<td>画像を整える。白い点を消すと文字のふちはどうなる？</td>
+</tr>
+<tr>
+<td><strong>3　特徴を取り出し、見本と照らす</strong></td>
+<td>場所を選ぶ → 特徴を測る → 見本の「8」と比べる。</td>
+</tr>
+<tr>
+<td><strong>4　画像認識の応用</strong></td>
+<td>判断する。文字認識・顔認証・画像検索はそれぞれ何を答える？</td>
+</tr>
+</tbody>
+</table>
+<p>今日の目標は、一つの例について「何を手掛かりに、何を判断したか」を説明すること。</p>
 </div>
 <audio controls src="./voiceovers/slide_02.mp3" type="audio/mpeg">
 </audio>
 <aside class="notes">
-先に予想を残すと、結果との差を説明しやすくなります。 リセットと元ファイルのコピーを使い、基準を失わないようにします。
+まず画像がどのように記録されるかを見ます。次に画像を整え、見つけたい部分を目立たせます。そこから特徴を取り出して見本と比べ、最後に三つの応用を考えます。 途中で操作画面を開いて予想を試します。一つの条件を変えたらスライドに戻り、見え方が変わった理由を一文にしてください。
 </aside>
 </section>
 <section>
-<!-- 3: 第7回・第10回とのつながりの規則と結果を説明する -->
-<div class="slide-body">
-<h2>第7回・第10回とのつながり</h2>
-<p>第7回：小領域の積和とプーリング、学習による重み更新。</p>
-<p>第10回：入力を数値表現へ変換し、類似度や候補を比較。</p>
-<p>今回は<strong>固定した処理規則</strong>で、画像の特徴抽出と位置の照合を調べる。</p>
+<!-- 3: 身近な問いから次の節を始める -->
+<div class="slide-body overview divider">
+<p class="eyebrow">
+本日の学習内容
+</p>
+<h2>1　画像と動画の表し方</h2>
+<p><strong>「8」を拡大し続けると、何が見えるだろう？</strong></p>
+<p>紙の上では一本の線でも、画像の中では小さな点の集まりです。</p>
 </div>
 <audio controls src="./voiceovers/slide_03.mp3" type="audio/mpeg">
 </audio>
 <aside class="notes">
-今回のカーネルは人が指定します。 CNNの学習済みカーネルと同じ由来であると説明しないようにしてください。
+まず、案内板の八を大きくしてみます。真ん中の横線を作っている、一つひとつのマスに注目してください。 点の集まりとして文字を見られると、次に扱う画像の加工も理解しやすくなります。
 </aside>
 </section>
 <section>
-<!-- 4: 処理と判断を区別するの規則と結果を説明する -->
-<div class="slide-body">
-<h2>処理と判断を区別する</h2>
-<table>
-<thead>
-<tr>
-<th>段階</th>
-<th>例</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>入力</td>
-<td>画素の二次元配列</td>
-</tr>
-<tr>
-<td>前処理・特徴抽出</td>
-<td>平滑化、エッジ、面積</td>
-</tr>
-<tr>
-<td>比較</td>
-<td>テンプレートとのSSD</td>
-</tr>
-<tr>
-<td>判断</td>
-<td>候補位置を選び、必要なら保留</td>
-</tr>
-</tbody>
-</table>
+<!-- 4: 画素値と認識結果を区別する -->
+<div class="slide-body overview">
+<p class="eyebrow">
+1　画像と動画の表し方
+</p>
+<h2>一つの画素は一つの場所を表す</h2>
+<figure>
+<img src="figures/pixel.svg" alt="案内板の8を拡大した明暗のマス" />
+<figcaption aria-hidden="true">案内板の8を拡大した明暗のマス</figcaption>
+</figure>
+<p><strong>画素（ピクセル）</strong>は画像を格子に区切った1マス。ここでは各マスの明るさを0（黒）〜255（白）の整数で表す。0を含めて<strong>256段階（8ビット）</strong>ある。</p>
+<p>図の暗い背景は <strong>20</strong>、明るい文字は <strong>220</strong>。1マスが伝えるのは明るさ。右図で220のマスを目でつなぐと、どんな線が「8」を作っている？</p>
 </div>
 <audio controls src="./voiceovers/slide_04.mp3" type="audio/mpeg">
 </audio>
 <aside class="notes">
-線が出たという観察と、何が写っているかという判断は別です。 特徴抽出だけで対象の名前や本人性が確定するわけではありません。
+案内板の背景の一マスには二十、文字の一マスには二百二十が入っています。どちらも一つの場所の明るさです。ゼロから二百五十五までの二百五十六段階を、八ビットで表せます。 右の拡大図で、真ん中の横線を指でたどってください。一つのマスに八という意味が入っているわけではなく、明るいマスの並びを見て八と読んでいます。
 </aside>
 </section>
 <section>
-<!-- 5: 画素と座標の規則と結果を説明する -->
-<div class="slide-body">
-<h2>画素と座標</h2>
-<p>グレースケール画像：各画素を明るさに対応する数値で表す。</p>
-<p>今回は<strong>行rが下方向、列cが右方向、0始まり</strong>。</p>
-<p>8ビットの値の範囲は0〜255。RGBは赤・緑・青の3成分を使う。</p>
+<!-- 5: RGBと濃淡の違いを理解する -->
+<div class="slide-body overview">
+<p class="eyebrow">
+1　画像と動画の表し方
+</p>
+<h2>色は同じ位置の三つの強さで表す</h2>
+<figure>
+<img src="figures/rgb.svg" alt="赤220・緑120・青40の組が橙色になる" />
+<figcaption aria-hidden="true">赤220・緑120・青40の組が橙色になる</figcaption>
+</figure>
+<p><strong>濃淡画像</strong>は黒から白までの明るさを1画素に一つ記録する。<strong>RGB</strong>では、同じ1画素に赤・緑・青の光の強さを、この順に三つ記録する。</p>
+<p>光を足し合わせるので、(0, 0, 0) は黒、(255, 255, 255) は白。図の <strong>(220, 120, 40)</strong> は赤の光が強い橙色になる。</p>
 </div>
 <audio controls src="./voiceovers/slide_05.mp3" type="audio/mpeg">
 </audio>
 <aside class="notes">
-教材の小さな値は実写真から取得したものではありません。 RGBからグレースケールへの変換は、色の情報を減らす処理でもあります。
+アール・ジー・ビーは、赤、緑、青の光の強さを、この順に記録します。橙色を表示するとき、画面は赤の光を強く、緑をそれより弱く、青をわずかに出します。図の左三つはそれぞれの成分を示しています。 同じ位置でも三つの値があれば色を記録できます。明るさだけにまとめた画像では、色の違いの一部が失われます。
 </aside>
 </section>
 <section>
-<!-- 6: 今回の人工画像の規則と結果を説明する -->
-<div class="slide-body">
-<h2>今回の人工画像</h2>
-<pre class="text"><code>0 0 0 0 0
-0 2 2 2 0
-0 2 9 2 0
-0 2 2 2 0
-0 0 0 0 0</code></pre>
-<p>中心は (2,2)。周囲の2に比べ、中心の9が大きい。</p>
+<!-- 6: フレームと時間間隔を結ぶ -->
+<div class="slide-body overview">
+<p class="eyebrow">
+1　画像と動画の表し方
+</p>
+<h2>動画は静止画を時間順に並べたもの</h2>
+<figure>
+<img src="figures/frames.svg" alt="背景が同じ三つのコマで四角が右へ動く" />
+<figcaption aria-hidden="true">背景が同じ三つのコマで四角が右へ動く</figcaption>
+</figure>
+<p>パラパラ漫画のように、静止画を時間順に見せると動いて見える。各コマが<strong>フレーム</strong>。<strong>フレームレート</strong>は1秒あたりの枚数で、30 fpsなら30枚、60 fpsなら60枚。</p>
+<p>1コマ目で分かるのは四角の位置。2コマ目の同じ四角と見比べると、右へ移ったことが分かる。</p>
 </div>
 <audio controls src="./voiceovers/slide_06.mp3" type="audio/mpeg">
 </audio>
 <aside class="notes">
-全ての処理で行と列の意味をそろえます。 図の色は表示用に調整されるため、異なる図は数値も見て比較します。
+一枚だけを見れば四角の場所は分かります。前後の静止画を時間順に並べると、どちらへ移ったかを考えられます。 フレームレートは一秒あたりのコマ数です。三十エフピーエスなら、一秒間に三十枚です。同じ時間の運動なら、より多くの時点の様子を記録すると、途中の位置を細かく観察できます。
 </aside>
 </section>
 <section>
-<!-- 7: 二値化の規則の規則と結果を説明する -->
-<div class="slide-body">
-<h2>二値化の規則</h2>
-<p>しきい値tに対し、</p>
-<p><strong>画素値 &gt; t なら1、それ以外は0</strong>。</p>
-<p>値がしきい値と等しいときは0。前景を1、背景を0と呼ぶ。</p>
+<!-- 7: 入力から判断できることを説明する -->
+<div class="slide-body overview">
+<p class="eyebrow">
+1　画像と動画の表し方
+</p>
+<h2>振り返り　色と動きの情報はどこにある？</h2>
+<p>カメラを固定して矢印を撮った<strong>濃淡画像</strong>（黒から白までの明るさを記録した静止画）が1枚ある。描かれた矢印が右向きだとは読める。</p>
+<p><strong>考えよう</strong>　もとは赤い矢印だったか。撮影中に矢印そのものが右へ動いたか。それぞれ何があれば確かめられる？</p>
+<p><strong>答え合わせ</strong>　色にはRGBなどの色の記録が必要。動きは、時刻の違う2枚で矢印の先端がどこに写ったかを比べて確かめる。</p>
 </div>
 <audio controls src="./voiceovers/slide_07.mp3" type="audio/mpeg">
 </audio>
 <aside class="notes">
-ここでは二値化のルールを一つに固定しています。 前景は選んだ規則に適合した画素であり、物体として正しい領域とは限りません。
+矢印が右向きに描かれていることと、矢印そのものが移動したことを分けてみましょう。一枚の静止画からは図形の向きが読めます。 色を確かめるにはカラーの記録が必要です。動きを確かめるには、カメラを固定し、違う時刻に撮った二枚で矢印の先端の位置を比べます。
 </aside>
 </section>
 <section>
-<!-- 8: しきい値を一つ変えるの規則と結果を説明する -->
-<div class="slide-body">
-<h2>しきい値を一つ変える</h2>
-<p>人工画像で、t=1 → 前景9画素。</p>
-<p>t=2 → 中心だけの1画素。t=9 → 0画素。</p>
-<p>予想：しきい値を大きくしたとき、前景は増えるか。</p>
-<p><a href="interactive.html#pixels" target="_blank" rel="noopener">操作して確認する</a></p>
+<!-- 8: 身近な問いから次の節を始める -->
+<div class="slide-body overview divider">
+<p class="eyebrow">
+本日の学習内容
+</p>
+<h2>2　画像を整え、動きを捉える</h2>
+<p><strong>白い点を消しながら、文字のふちを残すには？</strong></p>
+<p>読み取りに備えて、余分な点を消す、暗さを補う、文字の傾きを直す。こうして画像を整える処理を<strong>前処理</strong>という。</p>
+<p>節の最後では、前後のコマを見比べて、画面の中で何が動いたかを調べる。</p>
 </div>
 <audio controls src="./voiceovers/slide_08.mp3" type="audio/mpeg">
 </audio>
 <aside class="notes">
-等号が含まれないことを確認しましょう。 中心の値やしきい値のどちらか一つだけを変え、理由を説明してください。
+ここまでは画素の記録を見ました。次に、そのままでは読みにくい記録をどう整えるか考えます。 画像には、印刷された線と、撮影時に偶然写った点が同時に入ることがあります。その違いを周りの画素から判断してみましょう。
 </aside>
 </section>
 <section>
-<!-- 9: 2と9は、しきい値のどちら側？を具体例の対応から説明する -->
-<div class="slide-body">
-<h2>2と9は、しきい値のどちら側？</h2>
+<!-- 9: 同じ入力から処理目的と観察位置を示す -->
+<div class="slide-body overview">
 <p class="eyebrow">
-二値化 ／ 入力 → 操作 → 結果
+2　画像を整え、動きを捉える
 </p>
-<div class="worked-flow">
-<div>
-<strong>しきい値1</strong>
-<p>
-2&gt;1、9&gt;1 → 9画素
-</p>
-</div>
-<div>
-<strong>しきい値2</strong>
-<p>
-2は等しい → 中心だけ
-</p>
-</div>
-<div>
-<strong>しきい値9</strong>
-<p>
-9も等しい → 0画素
-</p>
-</div>
-</div>
-<p>条件は <strong>画素値 &gt; しきい値</strong>。等しいときは0。</p>
-<p>行・列は動かさず、各場所の値を0／1へ置き換える。</p>
+<h2>フィルタは近くの画素を手掛かりにする</h2>
+<figure>
+<img src="figures/smooth.svg" alt="元の案内板と平均化・メディアンの比較" />
+<figcaption aria-hidden="true">元の案内板と平均化・メディアンの比較</figcaption>
+</figure>
+<p>左の元画像で「2」の左上にある白い点は、撮影時に写り込む余分な明暗（<strong>ノイズ</strong>）を表している。</p>
+<p><strong>空間フィルタ</strong>は小さな窓をずらしながら画素の値を決める。この例は縦3×横3の窓。<strong>中心を含む9マスを見て、中心1マスの新しい値を決める。</strong></p>
 </div>
 <audio controls src="./voiceovers/slide_09.mp3" type="audio/mpeg">
 </audio>
 <aside class="notes">
-値2が8個、中心9が1個、外周0の5行5列の基準画像です。しきい値を超えるかどうかを各画素で判定します。値1の画素数は対象面積であって認識の正解数ではありません。
+元画像の左上に意図的に白い点を一つ加えています。これが見つけにくければ、画像を拡大してみましょう。 窓の中の値をどうまとめるかで結果が変わります。隣の画像と右端の画像を、同じ場所で見比べてください。
 </aside>
 </section>
 <section>
-<!-- 10: 明るさの変更と飽和の規則と結果を説明する -->
-<div class="slide-body">
-<h2>明るさの変更と飽和</h2>
-<p>画素値にbを足し、0〜255の範囲へ収める。</p>
-<p>例：250 + 10 → 表示用の画素値は255。</p>
-<p>飽和すると異なる入力が同じ値になる。変換は元に戻せるとは限らない。</p>
+<!-- 10: 平滑化の結果を画像上で説明する -->
+<div class="slide-body overview">
+<p class="eyebrow">
+2　画像を整え、動きを捉える
+</p>
+<h2>平均化とメディアンは何を残すか</h2>
+<figure>
+<img src="figures/smooth.svg" alt="同じ画像に平均化・メディアンを適用" />
+<figcaption aria-hidden="true">同じ画像に平均化・メディアンを適用</figcaption>
+</figure>
+<p>白い点を中心にした窓の9マスを小さい順に並べると、20, 20, 20, 20, <strong>20</strong>, 20, 20, 20, 255。</p>
+<p><strong>平均化</strong>は全ての値を使う。点は (20×8＋255)÷9 ≈ 46。文字のふちでも背景と文字の値が混ざり、ぼける。</p>
+<p><strong>メディアン（中央値）</strong>は中央の5番目を選ぶので、点は背景と同じ20になる。この例では長い直線のふちは残りやすいが、細い線や角は欠けることがある。</p>
 </div>
 <audio controls src="./voiceovers/slide_10.mp3" type="audio/mpeg">
 </audio>
 <aside class="notes">
-トーン調整には多くの方法がありますが、演習は単純な加算だけです。 正規化相関の説明で扱う加算は、飽和が起きない条件に限定します。
+白い点の窓には、暗い二十が八個、明るい二百五十五が一個あります。平均を取ると、この一点も合計に入って結果はおよそ四十六です。 並べた列では、中央の五番目を指してください。ここは二十なので、メディアンでは点が背景と同じ明るさになります。右の文字の長いふちと、少し丸くなった角にも目を移しましょう。
 </aside>
 </section>
 <section>
-<!-- 11: 小領域を順に調べるの規則と結果を説明する -->
-<div class="slide-body">
-<h2>小領域を順に調べる</h2>
-<p>3×3を、5×5画像に歩幅1で動かす。</p>
-<p>画像内に収まる場所だけ計算する <strong>valid</strong>：出力は3×3。</p>
-<p>出力(0,0)は入力の左上3×3に対応し、その中心は入力(1,1)。</p>
+<!-- 11: 条件を一つ替えて見え方を比較する -->
+<div class="slide-body overview">
+<p class="eyebrow">
+2　画像を整え、動きを捉える
+</p>
+<h2>操作　白い点が消えた理由を話そう</h2>
+<ol type="1">
+<li><strong>予想</strong>　白い点を消して「2」の長いふちを残すには、平均化とメディアンのどちらが向いていそう？</li>
+<li><strong>操作</strong>　<a href="interactive.html#filter" target="_blank" rel="noopener">「白い点と文字のふち」を開く</a>。「フィルタ」を「平均化」、次に「メディアン」にする。</li>
+<li><strong>説明</strong>　点の中心と「2」のふちを見比べる。点が46になった場合と20になった場合の違いを、周囲の8マスを手掛かりに説明しよう。</li>
+<li><strong>復帰</strong>　「元に戻す」を押し、最初の白い点を確かめる。</li>
+</ol>
 </div>
 <audio controls src="./voiceovers/slide_11.mp3" type="audio/mpeg">
 </audio>
 <aside class="notes">
-出力の座標と入力画像の中心座標を区別します。 境界をゼロで埋める方式とは結果と形が変わります。今回、外側を補いません。
+最初にどちらの処理が点だけを消しやすいか予想してください。画面にある元画像は固定です。右側の結果だけを切り替えて見比べます。 観察したら、点の周囲の多数が暗いという言葉を使って説明してください。同じ仕組みが文字の角にも働くことを、図で確かめられます。
 </aside>
 </section>
 <section>
-<!-- 12: 線形フィルタの積和の規則と結果を説明する -->
-<div class="slide-body">
-<h2>線形フィルタの積和</h2>
-<p>対応する画素とカーネルを掛け、合計する。</p>
-<p><strong>出力(r,c) = Σ K(i,j) × I(r+i,c+j)</strong></p>
-<p>今回はカーネルを反転しない相関演算。数学的な畳み込みでは反転が入る。</p>
-</div>
-<audio controls src="./voiceovers/slide_12.mp3" type="audio/mpeg">
-</audio>
-<aside class="notes">
-CNNや画像処理では、この相関演算も畳み込みと呼ばれることがあります。 計算する規則を明示すれば、非対称なカーネルの向きの混同を防げます。
-</aside>
-</section>
-<section>
-<!-- 13: 平均化フィルタの規則と結果を説明する -->
-<div class="slide-body">
-<h2>平均化フィルタ</h2>
-<p>3×3の9画素を足して9で割る。</p>
-<p>中心領域：2が8個と9が1個。</p>
-<p><strong>(2×8 + 9) / 9 = 25/9 ≈ 2.777778</strong></p>
-<p>大きな孤立値の影響は周辺の出力にも広がる。</p>
-</div>
-<audio controls src="./voiceovers/slide_13.mp3" type="audio/mpeg">
-</audio>
-<aside class="notes">
-平均は外れた値の影響を受けます。 滑らかになったことと、必要な輪郭が保存されたことは別に確認します。
-</aside>
-</section>
-<section>
-<!-- 14: メディアンとMAX-MINの規則と結果を説明する -->
-<div class="slide-body">
-<h2>メディアンとMAX-MIN</h2>
-<p>メディアン：9画素を並べ、5番目を採用 → <strong>2</strong>。</p>
-<p>MAX-MIN：最大値−最小値 → <strong>9−2=7</strong>。</p>
-<p>これらは、固定カーネルの積和とは異なる処理。</p>
-</div>
-<audio controls src="./voiceovers/slide_14.mp3" type="audio/mpeg">
-</audio>
-<aside class="notes">
-中央値はこの例では元の周囲の値2になります。 どんなノイズでも完全に除去できるという意味ではありません。
-</aside>
-</section>
-<section>
-<!-- 15: 中央の9個を、どう1個へまとめる？を具体例の対応から説明する -->
-<div class="slide-body">
-<h2>中央の9個を、どう1個へまとめる？</h2>
+<!-- 12: 明るさの幅と境界を結ぶ -->
+<div class="slide-body overview">
 <p class="eyebrow">
-近傍処理 ／ 入力 → 操作 → 結果
+2　画像を整え、動きを捉える
 </p>
-<div class="worked-flow">
-<div>
-<strong>窓の中</strong>
-<p>
-2が8個、9が1個
-</p>
-</div>
-<div>
-<strong>平均</strong>
-<p>
-(2×8+9)÷9 = 25/9
-</p>
-</div>
-<div>
-<strong>メディアン</strong>
-<p>
-並べた5番目 = 2
-</p>
-</div>
-</div>
-<p>MAX-MINは <strong>9−2＝7</strong>。同じ窓でも計算の意味が違う。</p>
-<p>入力窓の左上(1,1) → 出力(1,1)。入力の中心は(2,2)。</p>
-<p>操作教材で窓の左上を動かし、参照する9個も確認する。</p>
-</div>
-<audio controls src="./voiceovers/slide_15.mp3" type="audio/mpeg">
-</audio>
-<aside class="notes">
-平均は全てを足すので9の影響を受けます。メディアンは大小順の中央で、この例では2です。MAX-MINは差の幅を測ります。入力中心と出力位置は同じ座標番号ではない点に注意します。
-</aside>
-</section>
-<section>
-<!-- 16: 平滑化の結果を比較するの規則と結果を説明する -->
-<div class="slide-body">
-<h2>平滑化の結果を比較する</h2>
-<p>中心の9を2へ変更すると、中心領域の平均も中央値も2。</p>
-<p>基準画像では平均25/9、中央値2。</p>
-<p>問い：変化に反応した量と、変わらない量を説明できるか。</p>
-<p><a href="interactive.html#smooth" target="_blank" rel="noopener">操作して確認する</a></p>
-</div>
-<audio controls src="./voiceovers/slide_16.mp3" type="audio/mpeg">
-</audio>
-<aside class="notes">
-まず平均と中央値の両方を基準画像で観察してください。 次に中心だけを変え、出力のどこまで変化したかも確かめます。
-</aside>
-</section>
-<section>
-<!-- 17: ラプラシアンの応答の規則と結果を説明する -->
-<div class="slide-body">
-<h2>ラプラシアンの応答</h2>
-<pre class="text"><code> 0  1  0
- 1 -4  1
- 0  1  0</code></pre>
-<p>中心：2+2+2+2−4×9 = <strong>−28</strong>。</p>
-<p>一定値の領域では、このカーネルの応答は0。</p>
-</div>
-<audio controls src="./voiceovers/slide_17.mp3" type="audio/mpeg">
-</audio>
-<aside class="notes">
-ここで負の値は計算ミスではありません。 原画像の明るさと、フィルタの応答という二つの数値を分けて扱います。
-</aside>
-</section>
-<section>
-<!-- 18: 符号を残す意味の規則と結果を説明する -->
-<div class="slide-body">
-<h2>符号を残す意味</h2>
-<p>Sobel xは左右方向の明るさ変化に反応する。</p>
-<pre class="text"><code>-1  0  1
--2  0  2
--1  0  1</code></pre>
-<p>暗→明と明→暗で符号が変わる。負を0にすると片側の情報を失う。</p>
-</div>
-<audio controls src="./voiceovers/slide_18.mp3" type="audio/mpeg">
-</audio>
-<aside class="notes">
-符号付き実数として計算してから、表示だけを調整します。 ReLUが必要なCNNの段階と、エッジ観察の目的を混同しないことが大切です。
-</aside>
-</section>
-<section>
-<!-- 19: 負の28は、符号を含む計算結果を具体例の対応から説明する -->
-<div class="slide-body">
-<h2>負の28は、符号を含む計算結果</h2>
-<p class="eyebrow">
-エッジの応答 ／ 入力 → 操作 → 結果
-</p>
-<div class="worked-flow">
-<div>
-<strong>上下左右</strong>
-<p>
-2+2+2+2 = 8
-</p>
-</div>
-<div>
-<strong>中心×重み</strong>
-<p>
-9×(−4) = −36
-</p>
-</div>
-<div>
-<strong>合計</strong>
-<p>
-8−36 = −28
-</p>
-</div>
-</div>
-<p>重み0の四隅は積0。<strong>9組の積の合計</strong>を求める。</p>
-<p>明暗反転では＋28。絶対値にすると両方28になる。</p>
-<p>強さだけを見ると、変化の向きは区別できなくなる。</p>
-</div>
-<audio controls src="./voiceovers/slide_19.mp3" type="audio/mpeg">
-</audio>
-<aside class="notes">
-基準のラプラシアン重みを中央の3行3列へ重ねた計算です。負の値は不正な画素ではなく、符号付きの応答です。表示で絶対値を取ることと計算時に符号を失うことを分けます。
-</aside>
-</section>
-<section>
-<!-- 20: 明暗反転を試すの規則と結果を説明する -->
-<div class="slide-body">
-<h2>明暗反転を試す</h2>
-<p>人工画像を「9−画素値」にすると、</p>
-<p>中心のラプラシアン応答は <strong>−28 → +28</strong>。</p>
-<p>絶対値表示では両方28。符号の違いは見えなくなる。</p>
-<p><a href="interactive.html#edges" target="_blank" rel="noopener">操作して確認する</a></p>
-</div>
-<audio controls src="./voiceovers/slide_20.mp3" type="audio/mpeg">
-</audio>
-<aside class="notes">
-絶対値を取ることも情報を減らす操作です。 応答の大きさを見たい目的と、明暗変化の向きを見たい目的を区別します。
-</aside>
-</section>
-<section>
-<!-- 21: 領域から特徴量を作るの規則と結果を説明する -->
-<div class="slide-body">
-<h2>領域から特徴量を作る</h2>
-<p>二値化した前景を、少数の数値で要約する。</p>
-<ul>
-<li>面積：1の画素数</li>
-<li>重心：前景画素の行・列の平均</li>
-<li>投影：行ごと・列ごとの前景画素数</li>
-</ul>
-<p>同じ規則で表した特徴を比較する。</p>
-</div>
-<audio controls src="./voiceovers/slide_21.mp3" type="audio/mpeg">
-</audio>
-<aside class="notes">
-ここでの面積の単位は画素数です。 実際の平方メートルへ換算するには、撮影条件など別の情報が必要です。
-</aside>
-</section>
-<section>
-<!-- 22: 面積と重心を計算するの規則と結果を説明する -->
-<div class="slide-body">
-<h2>面積と重心を計算する</h2>
-<p>t=1の前景は中央3×3。面積A=9。</p>
-<p>重心 = (Σr×M(r,c)/A, Σc×M(r,c)/A) = <strong>(2,2)</strong>。</p>
-<p>A=0では割れない → 重心は<strong>未定義</strong>。</p>
-</div>
-<audio controls src="./voiceovers/slide_22.mp3" type="audio/mpeg">
-</audio>
-<aside class="notes">
-背景も含めた全画素の座標平均ではありません。 空の領域の重心をゼロとすると、左上に物体がある場合と混同します。
-</aside>
-</section>
-<section>
-<!-- 23: 重心は、1のある座標の平均を具体例の対応から説明する -->
-<div class="slide-body">
-<h2>重心は、1のある座標の平均</h2>
-<p class="eyebrow">
-領域の特徴 ／ 入力 → 操作 → 結果
-</p>
-<div class="worked-flow">
-<div>
-<strong>対象の個数</strong>
-<p>
-中央3×3の9画素
-</p>
-</div>
-<div>
-<strong>行の合計</strong>
-<p>
-1×3+2×3+3×3 = 18
-</p>
-</div>
-<div>
-<strong>平均の行</strong>
-<p>
-18÷9 = 2
-</p>
-</div>
-</div>
-<p>列も18÷9＝2 → <strong>重心(2,2)</strong>。</p>
-<p>中心1画素だけでも重心(2,2)。同じ重心でも面積は違う。</p>
-<p>前景0画素なら0で割れない → 重心は未定義。</p>
-</div>
-<audio controls src="./voiceovers/slide_23.mp3" type="audio/mpeg">
-</audio>
-<aside class="notes">
-面積は1の個数です。重心ではその場所の行番号と列番号を別々に合計して個数で割ります。画素の明るさを足す計算ではありません。特徴をまとめると元の配置の情報は失われます。
-</aside>
-</section>
-<section>
-<!-- 24: 投影で残る情報・消える情報の規則と結果を説明する -->
-<div class="slide-body">
-<h2>投影で残る情報・消える情報</h2>
-<p>行投影も列投影も <strong>[0,3,3,3,0]</strong>。</p>
-<pre class="text"><code>1 0    0 1
-0 1    1 0</code></pre>
-<p>この二つは面積・重心・行投影・列投影が同じ。画像は異なる。</p>
-</div>
-<audio controls src="./voiceovers/slide_24.mp3" type="audio/mpeg">
-</audio>
-<aside class="notes">
-特徴量が同じなら元画像も同じ、とは言えません。 どの違いを残したいかに応じて、特徴を選ぶ必要があります。
-</aside>
-</section>
-<section>
-<!-- 25: しきい値と特徴量の関係の規則と結果を説明する -->
-<div class="slide-body">
-<h2>しきい値と特徴量の関係</h2>
-<p>t=1：面積9、重心(2,2)。</p>
-<p>t=2：面積1、重心(2,2)。</p>
-<p>t=9：面積0、重心は未定義。</p>
-<p><a href="interactive.html#features" target="_blank" rel="noopener">操作して確認する</a></p>
-</div>
-<audio controls src="./voiceovers/slide_25.mp3" type="audio/mpeg">
-</audio>
-<aside class="notes">
-一つの特徴が変わらなくても、別の特徴は変わる場合があります。 中心が同じ位置にあることだけで同じ大きさの物体とは判断できません。
-</aside>
-</section>
-<section>
-<!-- 26: プーリングとCNNの特徴の規則と結果を説明する -->
-<div class="slide-body">
-<h2>プーリングとCNNの特徴</h2>
-<p>2×2・歩幅2の最大値プーリング：4×4 → 2×2。</p>
-<p>行数・列数は各1/2、画素数は<strong>1/4</strong>になる。</p>
-<p>CNNの画像ごとの特徴は、画像を入力したときの<strong>中間層の出力</strong>。重みはモデルのパラメーター。</p>
-</div>
-<audio controls src="./voiceovers/slide_26.mp3" type="audio/mpeg">
-</audio>
-<aside class="notes">
-昨年度資料の重みを画像の特徴ベクトルとする説明を区別して修正しています。 今回の演習にCNNの再学習は追加せず、第7回の学習済みの考え方につなげます。
-</aside>
-</section>
-<section>
-<!-- 27: テンプレートで位置を探すの規則と結果を説明する -->
-<div class="slide-body">
-<h2>テンプレートで位置を探す</h2>
-<p>小さな基準画像Tを、探索画像Iの各位置と比較する。</p>
-<p>各位置に評価値を付ける → 評価マップ → 候補の左上位置。</p>
-<p>移動を調べる方法で、回転や拡大を自動で調べるわけではない。</p>
-</div>
-<audio controls src="./voiceovers/slide_27.mp3" type="audio/mpeg">
-</audio>
-<aside class="notes">
-似た場所を見つけることと、その対象が何であるかを理解することは同じではありません。 テンプレートと処理対象の条件を先にそろえます。
-</aside>
-</section>
-<section>
-<!-- 28: SSDは差の二乗和の規則と結果を説明する -->
-<div class="slide-body">
-<h2>SSDは差の二乗和</h2>
-<p><strong>SSD(r,c) = Σ (I(r+i,c+j) − T(i,j))²</strong></p>
-<p>小さい値ほど画素値が近い。全画素が同じなら0。</p>
-<p>MSEはSSDを画素数で割った値。同じ大きさなら順位は同じ。</p>
-</div>
-<audio controls src="./voiceovers/slide_28.mp3" type="audio/mpeg">
-</audio>
-<aside class="notes">
-負の差も二乗で正になります。 この授業のSSDには画素数による割り算を含めません。
-</aside>
-</section>
-<section>
-<!-- 29: 4画素の差を、同じ位置で比べるを具体例の対応から説明する -->
-<div class="slide-body">
-<h2>4画素の差を、同じ位置で比べる</h2>
-<p class="eyebrow">
-テンプレート照合 ／ 入力 → 操作 → 結果
-</p>
-<div class="worked-flow">
-<div>
-<strong>テンプレート</strong>
-<p>
-[1,2; 3,4]
-</p>
-</div>
-<div>
-<strong>位置(1,1)の窓</strong>
-<p>
-[0,1; 0,3]
-</p>
-</div>
-<div>
-<strong>差の二乗和</strong>
-<p>
-1+1+9+1 = 12
-</p>
-</div>
-</div>
-<p>位置(1,2)の窓は [1,2;3,4] → <strong>SSD=0</strong>。</p>
-<p>値の組が同じでも、並ぶ場所が違えば差が生まれる。</p>
-</div>
-<audio controls src="./voiceovers/slide_29.mp3" type="audio/mpeg">
-</audio>
-<aside class="notes">
-探索画像の左上位置を行1列1から行1列2へ一つ動かした比較です。同じ位置の差を二乗して4か所分足します。足した結果を、その窓の左上に対応する出力位置へ置きます。
-</aside>
-</section>
-<section>
-<!-- 30: 全位置の評価マップの規則と結果を説明する -->
-<div class="slide-body">
-<h2>全位置の評価マップ</h2>
-<p>探索画像4×5、テンプレート2×2 → 評価マップ3×4。</p>
-<p>基準テンプレート [[1,2],[3,4]] は、<strong>左上(1,2)でSSD=0</strong>。</p>
-<p>選択した位置の4画素と、評価マップの1要素を対応させる。</p>
-<p><a href="interactive.html#ssd" target="_blank" rel="noopener">操作して確認する</a></p>
-</div>
-<audio controls src="./voiceovers/slide_30.mp3" type="audio/mpeg">
-</audio>
-<aside class="notes">
-操作教材の赤枠は選択した比較位置を示します。 画像に収まる12箇所を全て比較し、途中の一つだけで最良と決めないようにします。
-</aside>
-</section>
-<section>
-<!-- 31: 窓の左上と、結果の1マスを対応させるを具体例の対応から説明する -->
-<div class="slide-body">
-<h2>窓の左上と、結果の1マスを対応させる</h2>
-<p class="eyebrow">
-照合の全位置 ／ 入力 → 操作 → 結果
-</p>
-<div class="worked-flow">
-<div>
-<strong>入力画像</strong>
-<p>
-4行×5列
-</p>
-</div>
-<div>
-<strong>2×2窓の左上</strong>
-<p>
-行0〜2、列0〜3
-</p>
-</div>
-<div>
-<strong>結果の表</strong>
-<p>
-3行×4列＝12か所
-</p>
-</div>
-</div>
-<p>(0,0)→(0,1)→(0,2)→(0,3)→(1,0)…と進む。</p>
-<p>それぞれの窓でSSDを計算し、<strong>最小の場所</strong>を探す。</p>
-<p>選択中の枠は観察場所。最良位置とは限らない。</p>
-</div>
-<audio controls src="./voiceovers/slide_31.mp3" type="audio/mpeg">
-</audio>
-<aside class="notes">
-窓が画像から出ない範囲で開始位置を数える考え方は第7回CNNと共通です。テンプレートの重みを学習しているのではなく、固定したテンプレートと位置ごとの画素を比較しています。
-</aside>
-</section>
-<section>
-<!-- 32: 最良値と同点候補の規則と結果を説明する -->
-<div class="slide-body">
-<h2>最良値と同点候補</h2>
-<p>最小SSDの位置が複数ある場合もある。</p>
-<p>教材は同点候補を全て示し、行→列の順の先頭を表示する。</p>
-<p>最良候補があることは、探した物体が存在する証明ではない。</p>
-</div>
-<audio controls src="./voiceovers/slide_32.mp3" type="audio/mpeg">
-</audio>
-<aside class="notes">
-何も一致しない画像にも、SSDの最小位置はあります。 必要に応じて閾値で保留する基準を設けますが、その閾値は別データで検証します。
-</aside>
-</section>
-<section>
-<!-- 33: 明るさが変わるとSSDはどうなるかの規則と結果を説明する -->
-<div class="slide-body">
-<h2>明るさが変わるとSSDはどうなるか</h2>
-<p>T=[[1,2],[3,4]]に、10を加えたパッチを比較。</p>
-<p>差は各画素10 → <strong>SSD=4×10²=400</strong>。</p>
-<p>形の並びが同じでも、画素値の差を評価するSSDは変わる。</p>
-</div>
-<audio controls src="./voiceovers/slide_33.mp3" type="audio/mpeg">
-</audio>
-<aside class="notes">
-ここでは0から255の範囲内なので飽和は起きません。 探索画像全体を明るくすると、SSDの最良位置自体も変わる場合があります。
-</aside>
-</section>
-<section>
-<!-- 34: 平均を引いて比較するの規則と結果を説明する -->
-<div class="slide-body">
-<h2>平均を引いて比較する</h2>
-<p>各パッチとテンプレートから、それぞれの平均を引く。</p>
-<p>Tの平均2.5 → <strong>[−1.5,−0.5,0.5,1.5]</strong>。</p>
-<p>T+10の平均12.5 → 同じ並びになる。</p>
-</div>
-<audio controls src="./voiceovers/slide_34.mp3" type="audio/mpeg">
-</audio>
-<aside class="notes">
-共通の平均を引くのではなく、比較する各領域の平均を引きます。 この操作で一定の加算成分が消えることを小さな例で確認してください。
-</aside>
-</section>
-<section>
-<!-- 35: ZNCCの規則の規則と結果を説明する -->
-<div class="slide-body">
-<h2>ZNCCの規則</h2>
-<p>平均を引いた値をI′、T′とすると、</p>
-<p><strong>ZNCC = Σ I′T′ / √(Σ I′² × Σ T′²)</strong></p>
-<p>大きい値ほど正の対応が強い。SSDとは選ぶ向きが逆。</p>
-<p>非一定領域・飽和なしなら、正の倍率と一定の加算に対応する。</p>
-</div>
-<audio controls src="./voiceovers/slide_35.mp3" type="audio/mpeg">
-</audio>
-<aside class="notes">
-平均中心化した正規化相関をZNCCと呼びます。 分母が定義できる条件では、値はマイナス1から1の範囲です。
-</aside>
-</section>
-<section>
-<!-- 36: 明るさを10足すと、何が残る？を具体例の対応から説明する -->
-<div class="slide-body">
-<h2>明るさを10足すと、何が残る？</h2>
-<p class="eyebrow">
-平均を引いた比較 ／ 入力 → 操作 → 結果
-</p>
-<div class="worked-flow">
-<div>
-<strong>元の値</strong>
-<p>
-[1,2,3,4]、平均2.5
-</p>
-</div>
-<div>
-<strong>10足した値</strong>
-<p>
-[11,12,13,14]、平均12.5
-</p>
-</div>
-<div>
-<strong>平均を引く</strong>
-<p>
-両方[−1.5,−0.5,0.5,1.5]
-</p>
-</div>
-</div>
-<p>SSDは10²×4＝<strong>400</strong>。平均を引いたZNCCは <strong>1</strong>。</p>
-<p>一定値のテンプレートでは全成分0 → 分母0で未定義。</p>
-<p>明るさ加算への対応と、回転への対応は別の問題。</p>
-</div>
-<audio controls src="./voiceovers/slide_36.mp3" type="audio/mpeg">
-</audio>
-<aside class="notes">
-全画素に同じ10を加えると平均も10増えます。それぞれの平均を引くと並びが一致します。その後に積和を長さの積で割ります。値が一定の場合は長さが0となり相関は定義できません。
-</aside>
-</section>
-<section>
-<!-- 37: 相関が定義できない場合の規則と結果を説明する -->
-<div class="slide-body">
-<h2>相関が定義できない場合</h2>
-<p>パッチまたはテンプレートが一定値 → 平均を引くと全て0。</p>
-<p>分母0 → <strong>未定義</strong>。教材はNone／nullで表し、候補から除く。</p>
-<p>全候補が未定義なら「有効な候補なし」。</p>
-</div>
-<audio controls src="./voiceovers/slide_37.mp3" type="audio/mpeg">
-</audio>
-<aside class="notes">
-一定画像に1という値を与えて、完全一致と説明しません。 ライブラリごとの例外処理と区別し、この教材の規則として記録します。
-</aside>
-</section>
-<section>
-<!-- 38: 明るさと一定テンプレートを試すの規則と結果を説明する -->
-<div class="slide-body">
-<h2>明るさと一定テンプレートを試す</h2>
-<p>TとT+10：SSD=400、ZNCC=1。</p>
-<p>探索画像への加算0→10で、二つの最良位置を比較する。</p>
-<p>一定値テンプレートでも試し、未定義を説明する。</p>
-<p><a href="interactive.html#zncc" target="_blank" rel="noopener">操作して確認する</a></p>
-</div>
-<audio controls src="./voiceovers/slide_38.mp3" type="audio/mpeg">
-</audio>
-<aside class="notes">
-正の倍率と一定の加算に対応できるのは、飽和や丸めによる形の変化がない条件です。 相関1を認識正解率100パーセントと解釈しないでください。
-</aside>
-</section>
-<section>
-<!-- 39: 回転・大きさ・遮蔽の限界の規則と結果を説明する -->
-<div class="slide-body">
-<h2>回転・大きさ・遮蔽の限界</h2>
-<p>90度回転したT=[[3,1],[4,2]]とのSSDは、元の位置で10。</p>
-<p>画素の対応が変わるので、明るさの正規化だけでは補えない。</p>
-<p>複数の向きや大きさを比較すると、候補数と計算量も増える。</p>
-</div>
-<audio controls src="./voiceovers/slide_39.mp3" type="audio/mpeg">
-</audio>
-<aside class="notes">
-向きを試すことと、どの向きにも自動的に不変な特徴を作ることは異なります。 欠けた対象や変形した対象についても別の検証が必要です。
-</aside>
-</section>
-<section>
-<!-- 40: 文字認識・画像検索との関係の規則と結果を説明する -->
-<div class="slide-body">
-<h2>文字認識・画像検索との関係</h2>
-<p>文字認識：画像のパターンから文字候補を選ぶ。</p>
-<p>画像検索：同じ特徴抽出法で作った表現を比較する。</p>
-<p>文字の候補に言語情報を加える考え方は第10回につながる。</p>
-</div>
-<audio controls src="./voiceovers/slide_40.mp3" type="audio/mpeg">
-</audio>
-<aside class="notes">
-実用の文字認識を四つの画素だけで再現したという意味ではありません。 画像情報に言語情報を加えても、誤りがなくなる保証はありません。
-</aside>
-</section>
-<section>
-<!-- 41: 位置・種類・本人性は異なる問いの規則と結果を説明する -->
-<div class="slide-body">
-<h2>位置・種類・本人性は異なる問い</h2>
-<ul>
-<li>検出：どこにあるか</li>
-<li>分類：どの種類か</li>
-<li>本人照合：申告された人と同じか</li>
-</ul>
-<p>顔の位置を見つけても本人照合の成功を意味しない。今回は人工図形のみ。</p>
-</div>
-<audio controls src="./voiceovers/slide_41.mp3" type="audio/mpeg">
-</audio>
-<aside class="notes">
-顔画像や個人情報を収集する課題ではありません。 同じ画像処理という言葉でも、目的と正解の定義が違うことを確認します。
-</aside>
-</section>
-<section>
-<!-- 42: 評価値と正解率を分けるの規則と結果を説明する -->
-<div class="slide-body">
-<h2>評価値と正解率を分ける</h2>
-<p>SSDやZNCCは、定めた式による比較値。</p>
-<p>正解位置の注釈を持つ別の画像で、見逃し・誤検出を調べる。</p>
-<p>しきい値を調整した画像だけで、汎化性能を主張しない。</p>
-</div>
-<audio controls src="./voiceovers/slide_42.mp3" type="audio/mpeg">
-</audio>
-<aside class="notes">
-この授業の人工例は計算が正しいかを確かめるためのものです。 実際の性能評価には、照明や向きなど条件が異なるデータも必要です。
-</aside>
-</section>
-<section>
-<!-- 43: 保存して実行するの規則と結果を説明する -->
-<div class="slide-body">
-<h2>保存して実行する</h2>
-<p>既存のPython環境で、保存・展開したファイルを実行する。</p>
-<div class="sourceCode" id="slide-43-cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="slide-43-cb1-1"><a href="#slide-43-cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> image_recognition.py <span class="at">--demo</span></span></code></pre></div>
-<p><a href="programs/image_recognition.py" download>Pythonを保存</a> ／ <a href="programs/image_recognition.ipynb" download>Notebookを保存</a> ／ <a href="programs/image_recognition.zip" download>一式ZIPを保存</a></p>
-<p><a href="programs/guide.html" target="_blank" rel="noopener">保存・カーネル選択・出力の読み方</a></p>
-</div>
-<audio controls src="./voiceovers/slide_43.mp3" type="audio/mpeg">
-</audio>
-<aside class="notes">
-ZIPを展開し、同梱のguide.htmlから開始できます。 Notebookは同梱Pythonのimportなしで全セル実行できるようにしています。
-</aside>
-</section>
-<section>
-<!-- 44: コピー上で一つ変更するの規則と結果を説明する -->
-<div class="slide-body">
-<h2>コピー上で一つ変更する</h2>
-<ol type="1">
-<li>しきい値1→2</li>
-<li>中心画素9→2</li>
-<li>明暗反転</li>
-<li>特徴用しきい値1→9</li>
-<li>テンプレートを90度回転</li>
-<li>探索画像へ10を加算</li>
-</ol>
-</div>
-<audio controls src="./voiceovers/slide_44.mp3" type="audio/mpeg">
-</audio>
-<aside class="notes">
-Notebookと両マニュアルに同じ六つの変更例があります。 変更前の入力と基準結果を残し、変えた値を一つずつ記録します。
-</aside>
-</section>
-<section>
-<!-- 45: 方法を目的で比較するの規則と結果を説明する -->
-<div class="slide-body">
-<h2>方法を目的で比較する</h2>
+<h2>MAX–MINで明暗の境を探す</h2>
+<figure>
+<img src="figures/range.svg" alt="元画像と周囲の最大・最小の差" />
+<figcaption aria-hidden="true">元画像と周囲の最大・最小の差</figcaption>
+</figure>
+<p>ここまでは明暗の差をならした。今度は、明るさが急に変わる場所（<strong>エッジ</strong>）を探す。<strong>MAX–MINフィルタ</strong>は窓の中の最大値から最小値を引く。</p>
 <table>
 <thead>
 <tr>
-<th>方法</th>
-<th>見るもの</th>
-<th>失う・苦手な情報</th>
+<th>一様な背景</th>
+<th>文字のふち</th>
+<th>白い点の周り</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>平滑化</td>
-<td>周辺の代表値</td>
-<td>細かな変化</td>
-</tr>
-<tr>
-<td>領域特徴</td>
-<td>面積・重心・投影</td>
-<td>画素の詳しい配置</td>
-</tr>
-<tr>
-<td>SSD</td>
-<td>画素の差</td>
-<td>明るさ変化に敏感</td>
-</tr>
-<tr>
-<td>ZNCC</td>
-<td>平均を除いた対応</td>
-<td>一定領域・回転等</td>
+<td>20−20＝<strong>0</strong></td>
+<td>220−20＝<strong>200</strong></td>
+<td>255−20＝<strong>235</strong></td>
 </tr>
 </tbody>
 </table>
+<p>右図では差が大きいほど明るい。白い点にも反応するので、明るく出た場所には文字のふち以外も含まれる。</p>
 </div>
-<audio controls src="./voiceovers/slide_45.mp3" type="audio/mpeg">
+<audio controls src="./voiceovers/slide_12.mp3" type="audio/mpeg">
 </audio>
 <aside class="notes">
-万能な一つの評価値を探すのではなく、目的と条件に合うものを考えます。 比較値の大きさだけで異なる手法の優劣を決めないようにします。
+マックス・ミン・フィルタでは、小さな窓の中で明るさがどれだけ違うかを調べます。一様な面ではどのマスも同じ明るさです。最大値から最小値を引くとゼロになります。一方、文字と背景をまたぐ窓には明るい画素と暗い画素の両方があります。 白い線が出ても、そこが物体の外周とは限りません。撮影時の点にも反応することが左上から分かります。
 </aside>
 </section>
 <section>
-<!-- 46: 理解確認・次回の規則と結果を説明する -->
-<div class="slide-body">
-<h2>理解確認・次回</h2>
+<!-- 13: 異なる輪郭フィルタの目的を読み比べる -->
+<div class="slide-body overview">
+<p class="eyebrow">
+2　画像を整え、動きを捉える
+</p>
+<h2>どの向きの変化を見たいか</h2>
+<figure>
+<img src="figures/edges.svg" alt="MAX–MIN、左右差のソーベル、ラプラシアンの実出力" />
+<figcaption aria-hidden="true">MAX–MIN、左右差のソーベル、ラプラシアンの実出力</figcaption>
+</figure>
 <ul>
-<li>フィルタの負値を残す理由は何か。</li>
-<li>同じ特徴量なら同じ画像といえるか。</li>
-<li>SSD最小とZNCC最大は何を示すか。</li>
-<li>未定義の候補をどう扱うか。</li>
+<li><strong>左｜MAX–MIN</strong>　近くにある最も明るい画素と最も暗い画素の差を見る。</li>
+<li><strong>中央｜ソーベル（左右差）</strong>　縦のふちを左から右へ横切ると明暗が変わる。横線の中央では左右が同じ明るさなので反応が弱い。</li>
+<li><strong>右｜ラプラシアン</strong>　中心が上下左右の平均から大きくずれると反応する。ふちに加え、左上の孤立点にも注目しよう。</li>
 </ul>
-<p>次回：エージェントと強化学習。クイズ配信は担当者の案内に従う。</p>
+<p>中央と右は、反応の符号を外した<strong>大きさ（絶対値）</strong>を表示する。強い反応ほど白く見える。ここでは各フィルタの名前と、どんな変化を捉えるかを説明できればよい。</p>
 </div>
-<audio controls src="./voiceovers/slide_46.mp3" type="audio/mpeg">
+<audio controls src="./voiceovers/slide_13.mp3" type="audio/mpeg">
 </audio>
 <aside class="notes">
-四つの問いのそれぞれに、実験で確認した数値を一つ添えてください。 ここで新しい提出期限や配点条件は設定しません。
+三枚とも同じ元画像を使いました。左は近くの明暗の幅です。中央のソーベルは左右を比べます。縦のふちを左から右へ横切ると明るさが変わるので、縦線が目立ちます。 右のラプラシアンは、中心の明るさと、上下左右の平均を比べます。左上の点も周りとかけ離れているため強く反応します。中央と右の白さは反応の大きさを表し、もとの画素の白さとは別の意味を持ちます。
 </aside>
 </section>
 <section>
-<!-- 47: 参考資料の規則と結果を説明する -->
-<div class="slide-body">
-<h2>参考資料</h2>
-<ul>
-<li><a href="https://docs.opencv.org/4.13.0/d4/d13/tutorial_py_filtering.html">OpenCV：平滑化</a>・<a href="https://docs.opencv.org/4.13.0/d5/d0f/tutorial_py_gradients.html">画像勾配</a></li>
-<li><a href="https://docs.opencv.org/4.13.0/d7/d4d/tutorial_py_thresholding.html">OpenCV：二値化</a></li>
-<li><a href="https://docs.opencv.org/4.13.0/df/dfb/group__imgproc__object.html">OpenCV：テンプレート照合の式</a></li>
-<li><a href="https://docs.pytorch.org/vision/stable/feature_extraction.html">Torchvision：中間層からの特徴抽出</a></li>
-</ul>
-<p>人工画像・境界・同点・未定義の扱いは教材の仕様。出典対応は制作用資料に記録。</p>
+<!-- 14: 軸と明るさ変換を対応づける -->
+<div class="slide-body overview">
+<p class="eyebrow">
+2　画像を整え、動きを捉える
+</p>
+<h2>トーンカーブは明るさの対応表</h2>
+<figure>
+<img src="figures/curve.svg" alt="入力に対する出力を直線と曲線で示す" />
+<figcaption aria-hidden="true">入力に対する出力を直線と曲線で示す</figcaption>
+</figure>
+<p><strong>トーンカーブ</strong>は、各画素の元の明るさを新しい明るさに対応させる。周囲の画素を調べる必要はない。横軸が入力、縦軸が出力。</p>
+<p><strong>横軸から上へ → 曲線に当たったら左へ → 縦軸で出力を読む。</strong> 対角線なら値は同じ。次の操作で強さを100にすると、文字の入力36は出力96になる。</p>
 </div>
-<audio controls src="./voiceovers/slide_47.mp3" type="audio/mpeg">
+<audio controls src="./voiceovers/slide_14.mp3" type="audio/mpeg">
 </audio>
 <aside class="notes">
-一次資料の数式と、この授業の独自の小さな入力条件を分けて確認しました。 参考リンクの閲覧にはネット接続が必要ですが、操作教材の計算には不要です。
+トーンカーブは、元の明るさをどの明るさに移すかを表すグラフです。横軸で一つの入力を選び、曲線に出会うまで上に進みます。そこから左へたどった高さが、縦軸の出力です。対角線上なら、入力と出力は同じです。 次の操作の例では、強さを百にしたとき、三十六の画素は九十六になります。同じ三十六なら、画像のどこにあっても同じ値に変わります。
+</aside>
+</section>
+<section>
+<!-- 15: 入力・出力の差と観察を照合する -->
+<div class="slide-body overview">
+<p class="eyebrow">
+2　画像を整え、動きを捉える
+</p>
+<h2>操作　暗い案内板の文字を読みやすくする</h2>
+<p><strong>予想</strong>　ここでは文字と背景の明るさの差を<strong>コントラスト</strong>と呼ぶ。両方を明るくすると、差はどうなる？</p>
+<p><strong>操作</strong>　<a href="interactive.html#tone" target="_blank" rel="noopener">「暗い文字とトーンカーブ」を開く</a>。「暗い部分を持ち上げる強さ」を0から100にする。</p>
+<figure>
+<img src="figures/tone.svg" alt="元と変換後で文字と背景の明るさの差を比較" />
+<figcaption aria-hidden="true">元と変換後で文字と背景の明るさの差を比較</figcaption>
+</figure>
+<p><strong>確認</strong>　背景は4→32（＋28）、文字は36→96（＋60）。文字の増え幅が大きいので、差は <strong>32から64</strong> に広がる。「元に戻す」で最初の「8」と比べよう。</p>
+</div>
+<audio controls src="./voiceovers/slide_15.mp3" type="audio/mpeg">
+</audio>
+<aside class="notes">
+まず、文字も背景も明るくしたとき、二つの明るさの差が広がるかを予想してください。「暗い部分を持ち上げる強さ」をゼロから百にして、同じ八のふちを見ます。 背景は二十八だけ、文字は六十だけ明るくなりました。増え方が違うので、差は三十二から六十四に広がります。「元に戻す」を押し、文字の見え方をもう一度比べてください。
+</aside>
+</section>
+<section>
+<!-- 16: 明るさの変換と座標の変換を区別する -->
+<div class="slide-body overview">
+<p class="eyebrow">
+2　画像を整え、動きを捉える
+</p>
+<h2>画像を変形して向きと大きさをそろえる</h2>
+<figure>
+<img src="figures/transform.svg" alt="傾いた2を回転して縮小する模式図" />
+<figcaption aria-hidden="true">傾いた2を回転して縮小する模式図</figcaption>
+</figure>
+<p>トーンカーブで変えたのは画素の明るさ。<strong>幾何変換</strong>では画素を置く場所を変える。平行移動で図形の位置、回転で向き、拡大・縮小で大きさが変わる。</p>
+<p>斜めに撮った書類の「2」を正面向きの見本と重ねたい。図のように先に文字の向きと大きさをそろえると、線の位置を比べやすい。</p>
+</div>
+<audio controls src="./voiceovers/slide_16.mp3" type="audio/mpeg">
+</audio>
+<aside class="notes">
+左の二は斜めに撮った文字です。同じ二でも、まっすぐな見本とは線が重なりにくくなります。 まず向きをそろえ、次に大きさをそろえます。明るさを調整した前の実験と、どの情報を変えたかが違います。
+</aside>
+</section>
+<section>
+<!-- 17: フレーム差分と推定変位を区別する -->
+<div class="slide-body overview">
+<p class="eyebrow">
+2　画像を整え、動きを捉える
+</p>
+<h2>オプティカルフローで見かけの動きを読む</h2>
+<figure>
+<img src="figures/flow.svg" alt="連続フレームと角の対応を右向きの矢印で示す" />
+<figcaption aria-hidden="true">連続フレームと角の対応を右向きの矢印で示す</figcaption>
+</figure>
+<p>今度は動画の前後2枚を使う。左と中央のフレームで、四角の同じ角を探そう。</p>
+<p><strong>オプティカルフロー</strong>は、模様が画面上でどちらへどれだけ動いて見えるかを推定したもの。右図の矢印の向きが方向、長さが移動量を示す。</p>
+<p>走る車から撮ると、道端の標識は止まっていても画面上の位置が変わる。カメラの動きでもフローは生じる。</p>
+</div>
+<audio controls src="./voiceovers/slide_17.mp3" type="audio/mpeg">
+</audio>
+<aside class="notes">
+左のフレームで四角の左上の角を指してください。中央のフレームで同じ角を見つけると、右にずれています。右の模式図では、その向きと移動量を矢印で表しています。 走っている車から道端の標識を撮ったらどうでしょう。標識は動かなくても、カメラが移動すれば画像上では違う位置に写ります。こうして画像の中でどちらへどれだけ動いて見えるかを推定したものが、オプティカルフローです。
+</aside>
+</section>
+<section>
+<!-- 18: 身近な問いから次の節を始める -->
+<div class="slide-body overview divider">
+<p class="eyebrow">
+本日の学習内容
+</p>
+<h2>3　特徴を取り出し、見本と照らす</h2>
+<p><strong>明るさの平均が同じ二つの模様を、どう見分ける？</strong></p>
+<figure>
+<img src="figures/texture.svg" alt="同数の明暗で作った縦じまと市松模様" />
+<figcaption aria-hidden="true">同数の明暗で作った縦じまと市松模様</figcaption>
+</figure>
+<p>まず調べる場所を選ぶ（19枚目）。模様の並びを手掛かりにこの問いを確かめ（21枚目）、次に「8」の見本と比べる。</p>
+</div>
+<audio controls src="./voiceovers/slide_18.mp3" type="audio/mpeg">
+</audio>
+<aside class="notes">
+前の節では画像の見え方を整えました。次は、その画像から何を取り出して見分けるのかを考えます。 二つの模様は白と黒の量が同じです。どの向きに目を動かすと違いがよく見えるでしょう。
+</aside>
+</section>
+<section>
+<!-- 19: 二値化と領域抽出の関係を知る -->
+<div class="slide-body overview">
+<p class="eyebrow">
+3　特徴を取り出し、見本と照らす
+</p>
+<h2>領域抽出で、調べる場所を選ぶ</h2>
+<figure>
+<img src="figures/mask.svg" alt="背景4と文字36をしきい値20で分ける" />
+<figcaption aria-hidden="true">背景4と文字36をしきい値20で分ける</figcaption>
+</figure>
+<p><strong>二値化</strong>は、基準値（しきい値）で画素を二つの値に分けること。この図は背景4、文字36。しきい値を20にして、<strong>20を超える画素を白、それ以外を黒</strong>にした。</p>
+<p>しきい値が背景4より低いと背景まで白くなり、36以上では文字も黒くなる。<strong>領域抽出</strong>で選んだ白い部分は文字の候補。どの文字かは次に形を見て判断する。</p>
+</div>
+<audio controls src="./voiceovers/slide_19.mp3" type="audio/mpeg">
+</audio>
+<aside class="notes">
+例では文字の画素が三十六、背景が四なので、二十を境に分けられます。右の図で選ばれた部分を指してください。 ここまでで、文字らしい部分は選べました。選んだ形が二か八かを知るには、形の情報が必要になります。
+</aside>
+</section>
+<section>
+<!-- 20: 特徴を選ぶと残る情報が変わることを理解する -->
+<div class="slide-body overview">
+<p class="eyebrow">
+3　特徴を取り出し、見本と照らす
+</p>
+<h2>特徴抽出で形を表す</h2>
+<figure>
+<img src="figures/area.svg" alt="白い二つのマスの配置が反対の例" />
+<figcaption aria-hidden="true">白い二つのマスの配置が反対の例</figcaption>
+</figure>
+<p><strong>特徴抽出</strong>は画像から手掛かりを取り出すこと。見分けたい性質を数値で表したものを<strong>特徴量</strong>という。例えば、領域の面積は含まれる画素の数で表せる。</p>
+<p>上の図はどちらも明るい部分が2マスだが、その配置は違う。案内板の「0」と「8」なら、中央の横線や、線で囲まれた穴の数も手掛かりになる。</p>
+</div>
+<audio controls src="./voiceovers/slide_20.mp3" type="audio/mpeg">
+</audio>
+<aside class="notes">
+面積が知りたければ白いマスを数えれば十分です。しかし、どちらの斜めに白が並ぶかを答えるには、その位置を残さなくてはなりません。 同じ画像にも、面積、輪郭、穴の数などいくつもの手掛かりがあります。何を見分けたいかによって適した特徴が変わります。
+</aside>
+</section>
+<section>
+<!-- 21: 同じ平均をもつ模様を区別する -->
+<div class="slide-body overview">
+<p class="eyebrow">
+3　特徴を取り出し、見本と照らす
+</p>
+<h2>テクスチャは模様の並び方に表れる</h2>
+<figure>
+<img src="figures/texture.svg" alt="縦じまと市松模様の縦方向の違い" />
+<figcaption aria-hidden="true">縦じまと市松模様の縦方向の違い</figcaption>
+</figure>
+<p><strong>テクスチャ解析</strong>は、模様の細かさ、向き、繰り返し方を調べる方法。上の二つは明るいマスも暗いマスも各24個で、平均の明るさは同じ。</p>
+<p>縦に1列たどると、縦じまは同じ明るさが続き、市松模様は交互に変わる。<strong>上下に隣り合うマスで明暗が変わる回数</strong>を数えれば、二つの模様を区別できる。</p>
+</div>
+<audio controls src="./voiceovers/slide_21.mp3" type="audio/mpeg">
+</audio>
+<aside class="notes">
+縦じまと市松模様を比べます。明るいマスと暗いマスは、どちらの図にも二十四個ずつあります。明暗の平均だけを使うと、この二つは区別できません。 では、一列を上から下へたどりましょう。縦じまはずっと同じ明るさですが、市松模様では一段進むごとに明暗が変わります。その切り替わりを数えると、並び方を数値で表せます。
+</aside>
+</section>
+<section>
+<!-- 22: 照合の入力と出力をつかむ -->
+<div class="slide-body overview">
+<p class="eyebrow">
+3　特徴を取り出し、見本と照らす
+</p>
+<h2>テンプレートマッチングで見本の場所を探す</h2>
+<figure>
+<img src="figures/match.svg" alt="8の見本と0と8の候補" />
+<figcaption aria-hidden="true">8の見本と0と8の候補</figcaption>
+</figure>
+<p><strong>テンプレート</strong>は探したい形の小さな見本画像。大きな画像の上で見本をずらし、各位置で重なり具合を比べる方法が<strong>テンプレートマッチング</strong>。</p>
+<p>画像に「8」がなくても、候補の中で最もよく重なる位置は選べる。「8」を見つけたと判断するには、その候補が<strong>十分に似ているか</strong>も確かめる。</p>
+</div>
+<audio controls src="./voiceovers/slide_22.mp3" type="audio/mpeg">
+</audio>
+<aside class="notes">
+テンプレートとは、探したい形の見本です。透明な紙に八を描いて、案内板の上を滑らせるところを想像してください。見本の線と数字の線が重なる位置が候補です。 ここで求めるのは画像の中の場所です。見本が一つも写っていなくても、比較値が一番よい場所自体はあり得ます。
+</aside>
+</section>
+<section>
+<!-- 23: 類似性を測る基準と向きを具体例で伝える -->
+<div class="slide-body overview">
+<p class="eyebrow">
+3　特徴を取り出し、見本と照らす
+</p>
+<h2>似ている度合いをどう数える？</h2>
+<figure>
+<img src="figures/match.svg" alt="見本と同じ位置にある15マスを比較" />
+<figcaption aria-hidden="true">見本と同じ位置にある15マスを比較</figcaption>
+</figure>
+<p>見本と候補を重ね、<strong>3列×5行＝15マス</strong>のうち、明暗が違うマスを数える。これが<strong>不一致数</strong>。</p>
+<p>見本の「8」は中央が明るく、候補の「0」はそこが暗いので不一致は1個。候補の「8」は0個。この指標は<strong>小さいほど似ている</strong>。認識の正解率を表す値ではない。</p>
+</div>
+<audio controls src="./voiceovers/slide_23.mp3" type="audio/mpeg">
+</audio>
+<aside class="notes">
+ここでは似ている度合いを、食い違いの少なさで比べます。候補のゼロの中央には横線がありません。見本の八と重ねて、食い違う一マスを探してください。 同じ位置で色を比べるだけでも、どちらが近いか説明できます。どんな違いを数えた値かを、数値とセットで覚えましょう。
+</aside>
+</section>
+<section>
+<!-- 24: 照合位置と違うマスを関連づける -->
+<div class="slide-body overview">
+<p class="eyebrow">
+3　特徴を取り出し、見本と照らす
+</p>
+<h2>操作　案内板のどこに「8」がある？</h2>
+<ol type="1">
+<li><strong>予想</strong>　<a href="interactive.html#match" target="_blank" rel="noopener">「見本の『8』を探す」を開く</a>。「0」と「8」のどちらに重ねると、違うマスが減るだろう？</li>
+<li><strong>操作</strong>　「枠の横位置」は、画像の左端を0として枠を右にずらしたマス数。<strong>9</strong>、次に <strong>16</strong> にする。</li>
+<li><strong>説明</strong>　横位置9では不一致が1個、16では0個。候補と見本を見比べ、どの線が重なったかを一文にしよう。</li>
+<li><strong>復帰</strong>　「元に戻す」を押して横位置0に戻る。</li>
+</ol>
+</div>
+<audio controls src="./voiceovers/slide_24.mp3" type="audio/mpeg">
+</audio>
+<aside class="notes">
+横位置は案内板の左端をゼロとして数えます。九にするとゼロの上、十六にすると八の上です。まず数値を隠す気持ちで二つの形だけを見ましょう。 比べた結果を、中央の横線という言葉を使って説明してみてください。教室では隣の人に、自習では自分のノートに一文で伝えましょう。
+</aside>
+</section>
+<section>
+<!-- 25: 照合が難しくなる条件を説明する -->
+<div class="slide-body overview">
+<p class="eyebrow">
+3　特徴を取り出し、見本と照らす
+</p>
+<h2>振り返り　同じ文字でも線が重ならないとき</h2>
+<p>斜めから撮った「8」に、正面から作った見本をそのまま重ねると、同じ文字でも線がずれる。</p>
+<p><strong>考えよう</strong>　見本と比べる前に何をそろえたい？　照明だけが違うときはどうだろう？</p>
+<p><strong>答え合わせ</strong>　向きや大きさが違えば対応する位置がずれるので、回転や拡大・縮小でそろえる（16枚目）。照明の違いで同じ位置の画素値に差が出たら、明るさを調整する方法がある（14・15枚目）。</p>
+</div>
+<audio controls src="./voiceovers/slide_25.mp3" type="audio/mpeg">
+</audio>
+<aside class="notes">
+傾き、拡大、照明の変化を一つずつ分けて考えてみましょう。傾いていれば回転、大きさが違えば縮尺をそろえるという答えが考えられます。 明るさについては、何を差として数えるかでも結果が変わります。その計算を追いたい人には最後に副教材を紹介します。
+</aside>
+</section>
+<section>
+<!-- 26: 身近な問いから次の節を始める -->
+<div class="slide-body overview divider">
+<p class="eyebrow">
+本日の学習内容
+</p>
+<h2>4　画像認識の応用</h2>
+<p><strong>文字を読む、本人を確かめる、似た画像を探す。答えはどう違う？</strong></p>
+<p>同じ「似ている」という判断を使う場面でも、利用者が受け取る結果を比べてみよう。</p>
+</div>
+<audio controls src="./voiceovers/slide_26.mp3" type="audio/mpeg">
+</audio>
+<aside class="notes">
+特徴と見本を比べるところまで来ました。ここからは、それが社会の中でどんな問いに答えるかを見ます。 それぞれの結果が文字列なのか、本人との一致の判断なのか、候補の一覧なのかを意識しましょう。
+</aside>
+</section>
+<section>
+<!-- 27: 検出した位置と読み取る文字列を区別する -->
+<div class="slide-body overview">
+<p class="eyebrow">
+4　画像認識の応用
+</p>
+<h2>文字認識は画像から文字列を読み取る</h2>
+<figure>
+<img src="figures/sign.svg" alt="矢印と208の文字が並ぶ案内板" />
+<figcaption aria-hidden="true">矢印と208の文字が並ぶ案内板</figcaption>
+</figure>
+<p><strong>OCR（光学文字認識）</strong>は、画像に写った文字を読み、文字データにする技術。案内板で数字の場所を見つけ、左から形を読むと「208」という文字列になる。</p>
+<p>写真を保存すると、数字も画素として記録される。OCRで取り出した「208」は、検索欄にコピーしたり、文書の中で1文字ずつ編集したりできる。</p>
+</div>
+<audio controls src="./voiceovers/slide_27.mp3" type="audio/mpeg">
+</audio>
+<aside class="notes">
+写真を保存したときは、文字の部分も周囲と同じように画素で記録されます。文字認識をすると、その内容を文字として検索できるようになります。 枠で数字の場所を囲む段階と、そこを二、ゼロ、八と読む段階を指で追ってみてください。
+</aside>
+</section>
+<section>
+<!-- 28: OCRと言語・文脈を結ぶ -->
+<div class="slide-body overview">
+<p class="eyebrow">
+4　画像認識の応用
+</p>
+<h2>形が似た文字は、前後の言葉も手掛かりになる</h2>
+<p>「2O8号室」と「208号室」が候補に出た。中央の英字Oと数字0は、形だけでは区別しにくい。</p>
+<p><strong>この建物の部屋番号は数字3桁</strong>と分かっていれば、「208号室」を選ぶ根拠になる。英字も使える建物なら、この規則では絞れない。</p>
+<p>第10回で前後の語を手掛かりにしたように、OCRでも文字の並びや使われる場面を判断に加えられる。</p>
+</div>
+<audio controls src="./voiceovers/slide_28.mp3" type="audio/mpeg">
+</audio>
+<aside class="notes">
+部屋番号の真ん中の形は、アルファベットのオーにも、数字のゼロにも見えます。そこで部屋番号は数字三桁という、この例の条件を使います。 前後の語や番号の決まりを使うと候補を絞れます。ただし、文字と数字を組み合わせる建物ならオーもあり得ます。根拠にした条件を添えて読みましょう。
+</aside>
+</section>
+<section>
+<!-- 29: 顔検出と一対一照合を区別する -->
+<div class="slide-body overview">
+<p class="eyebrow">
+4　画像認識の応用
+</p>
+<h2>顔を見つける問いと、本人を確かめる問い</h2>
+<figure>
+<img src="figures/face.svg" alt="顔の場所の検出と登録本人との比較の模式図" />
+<figcaption aria-hidden="true">顔の場所の検出と登録本人との比較の模式図</figcaption>
+</figure>
+<p>スマートフォンのロック解除で、撮った顔を登録者本人の顔と比べる場面を考えよう。</p>
+<p><strong>顔検出</strong>（顔の場所を見つける）→ 特徴を取り出す → <strong>本人照合</strong>（登録した本人の特徴と比べる）→ 受け入れるかを決める。</p>
+<p>顔に枠が出た段階で分かるのは顔の位置まで。本人かどうかは、照合の後に判断する。</p>
+</div>
+<audio controls src="./voiceovers/slide_29.mp3" type="audio/mpeg">
+</audio>
+<aside class="notes">
+顔の周りに枠が出ると、画像のどこに顔らしい部分があるかが分かります。枠だけで登録した本人かどうかまでは決まりません。 例えば一人の登録者と照合するときは、枠の中から取り出した特徴を登録時の特徴と比べます。これは多数の人から名前を探す問いとも区別できます。
+</aside>
+</section>
+<section>
+<!-- 30: 照合の基準と二種類の誤りを知る -->
+<div class="slide-body overview">
+<p class="eyebrow">
+4　画像認識の応用
+</p>
+<h2>顔認証は照合の結果から判断する</h2>
+<p>逆光で顔の写り方が変わると、本人でも登録時の特徴と一致しにくいことがある。同じ照合結果で、本人として受け入れるための一致度の基準を上げるとどうなる？</p>
+<table>
+<thead>
+<tr>
+<th>判定で起きる誤り</th>
+<th>基準を厳しくすると</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>本人なのに拒む</td>
+<td>起きやすくなる。本人も通りにくい。</td>
+</tr>
+<tr>
+<td>別人を受け入れる</td>
+<td>起きにくくなる。似た別人も通りにくい。</td>
+</tr>
+</tbody>
+</table>
+<p>使う場面で、それぞれの誤りにどんな影響があるかを考えて基準を決める。</p>
+</div>
+<audio controls src="./voiceovers/slide_30.mp3" type="audio/mpeg">
+</audio>
+<aside class="notes">
+同じ人でも、撮影条件が違うと画像から得る特徴は少しずつ変わります。本人でも一致の基準を満たさない場合があります。 逆に似ている別人を受け入れる誤りも考えられます。合格ラインを上げると、似た別人は通りにくくなります。同時に、逆光で写り方の変わった本人も通りにくくなります。
+</aside>
+</section>
+<section>
+<!-- 31: 検索条件と特徴ベクトルをつなぐ -->
+<div class="slide-body overview">
+<p class="eyebrow">
+4　画像認識の応用
+</p>
+<h2>似た画像を探すとき、検索の手掛かりを選ぶ</h2>
+<figure>
+<img src="figures/texture.svg" alt="模様によって検索候補が変わる布の模式図" />
+<figcaption aria-hidden="true">模様によって検索候補が変わる布の模式図</figcaption>
+</figure>
+<p>「縦じま」という言葉で布を探すことも、見本の布の画像で探すこともできる。図の2枚は明暗の割合が同じ。縦じまを探すなら、模様の向きが手掛かりになる。</p>
+<p><strong>特徴ベクトル</strong>は、色・形・模様などの特徴量を決まった順に並べた数の列。第10回では語を数の列で表した。<strong>類似画像検索</strong>では画像ごとの列を比べ、近いものから候補を並べる。</p>
+</div>
+<audio controls src="./voiceovers/slide_31.mp3" type="audio/mpeg">
+</audio>
+<aside class="notes">
+図と同じ縦じまの布を画像から探すとします。明るい部分の割合だけを使うと市松模様も同じ候補になってしまいます。そこで、上下にたどったときの明暗の変わり方も手掛かりに加えます。 第十回では語を数の並びで表しました。ここでは色や模様について測った数を、どの画像でも同じ順に並べます。何を測るかによって、近い候補の並び順も変わります。
+</aside>
+</section>
+<section>
+<!-- 32: 画像によって変わる中間表現を理解する -->
+<div class="slide-body overview">
+<p class="eyebrow">
+4　画像認識の応用
+</p>
+<h2>CNNで画像ごとの特徴を取り出せる</h2>
+<p>31枚目では、人が模様の向きを手掛かりに選んだ。第7回の<strong>畳み込みニューラルネットワーク（CNN）</strong>の畳み込みも、今日のフィルタと同じく小さな窓をずらす。窓の中の各画素に掛ける重みは、学習で決まる。</p>
+<p><strong>布A・布B → 同じ学習済みCNN（重みは固定）→ 画像ごとの特徴の列</strong></p>
+<p><strong>中間層</strong>は入力と最終出力の間の層。最後に選んだ分類名が同じ「布」でも、中間層の出力には模様の違いが残ることがある。この数の列を比較すれば、同じ分類の中でも似た布を探せる。</p>
+</div>
+<audio controls src="./voiceovers/slide_32.mp3" type="audio/mpeg">
+</audio>
+<aside class="notes">
+人が決めた特徴量を使う代わりに、画像の例から特徴の取り出し方を学ぶ方法もあります。第七回の畳み込みでは窓を動かして画素に重みを掛けました。学習を終えた同じ重みで二枚の布を調べます。 最後の分類名は、両方とも布かもしれません。それでも分類に至る途中の層には、模様の違いに反応した数値が残る場合があります。この途中の層を中間層と呼びます。画像ごとにその出力を取り出して比較します。
+</aside>
+</section>
+<section>
+<!-- 33: 応用ごとの判断を言い分ける -->
+<div class="slide-body overview">
+<p class="eyebrow">
+4　画像認識の応用
+</p>
+<h2>振り返り　三つの技術が返す答え</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>使う場面</th>
+<th>手掛かり</th>
+<th>受け取りたい答え</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>案内板を読む</td>
+<td>文字の形・並び・文脈</td>
+<td>「208」という文字列</td>
+</tr>
+<tr>
+<td>顔で本人を確かめる</td>
+<td>登録時と撮影時の顔の特徴</td>
+<td>登録者と一致とみなせるか</td>
+</tr>
+<tr>
+<td>布の画像で探す</td>
+<td>色や模様の特徴の近さ</td>
+<td>似た布の候補一覧</td>
+</tr>
+</tbody>
+</table>
+<p><strong>一つ選び、その場面で「似ている」だけでは答えにならない理由を説明しよう。</strong></p>
+</div>
+<audio controls src="./voiceovers/slide_33.mp3" type="audio/mpeg">
+</audio>
+<aside class="notes">
+例えば布の検索なら、候補を複数並べて人が選べます。顔認証ではその人として受け入れるかという判断が必要です。 同じように形を比べていても、何を返したいかが違います。三つから一つ選び、手掛かりと答えを続けて述べてください。
+</aside>
+</section>
+<section>
+<!-- 34: 学習目標を入口の例で確かめる -->
+<div class="slide-body overview">
+<p class="eyebrow">
+まとめ・自習
+</p>
+<h2>「見つけた」と「読めた」を言い分けよう</h2>
+<figure>
+<img src="figures/sign.svg" alt="最初の教室案内208と右矢印" />
+<figcaption aria-hidden="true">最初の教室案内208と右矢印</figcaption>
+</figure>
+<p>どこに数字がある？　最後の字を「8」と読んだ手掛かりは？　矢印のどこを見て、進む向きを決めた？</p>
+<p><strong>「私は画像の＿＿を手掛かりに、＿＿と判断した。」</strong></p>
+<p>例：「右端の矢印の先端が右を向いているので、右へ進むと判断した」。今度は「0」と「8」を区別した線を指して、同じ形の一文を作ろう。</p>
+</div>
+<audio controls src="./voiceovers/slide_34.mp3" type="audio/mpeg">
+</audio>
+<aside class="notes">
+冒頭の案内に戻ります。右へ進むという判断については、例文に矢印のどの部分を見たかが書かれています。次は、数字を読んだ根拠を自分で言葉にしましょう。 数字の場所を指したら、ゼロの中央と八の中央を見比べてください。見えた線と、そこから読んだ文字の両方を一文にできたら、手掛かりと判断が結び付いています。
+</aside>
+</section>
+<section>
+<!-- 35: 任意の発展プログラムに具体的な問いから進む -->
+<div class="slide-body overview">
+<p class="eyebrow">
+まとめ・自習
+</p>
+<h2>発展　明るさが変わると、計算結果はどうなる？</h2>
+<p><strong>希望者向けの発展</strong>　見本はそのままに、見本と一致していた領域の全画素を一律に <strong>＋10</strong> すると、何が変わる？</p>
+<p>同じ位置で比べると、各画素の明るさは10ずつずれるが、どのマスが周囲より明るいかという並びは保たれる。基準のまま実行し、出力の <code>brightness_pair</code> で二つの見方を確かめよう。</p>
+<p><a href="programs/guide.html" target="_blank" rel="noopener">プログラムの保存・実行・結果の読み方</a></p>
+<p><a href="programs/image_recognition.py" download>Pythonを保存</a> ／ <a href="programs/image_recognition.ipynb" download>単独Notebookを保存</a> ／ <a href="programs/image_recognition.zip" download>一式ZIPを保存</a></p>
+</div>
+<audio controls src="./voiceovers/slide_35.mp3" type="audio/mpeg">
+</audio>
+<aside class="notes">
+数値の仕組みまで見たい人向けの発展です。見本はそのままにして、見本と同じだった候補の画像だけを明るくします。どのマスも十ずつ明るくしたら、見本との差と、明暗の並び方はそれぞれどうなるでしょう。 解説を開くと、ファイルの保存、実行、どの出力を見るかが順に載っています。まず基準の実行を確かめ、一つだけ変え、元へ戻してください。
+</aside>
+</section>
+<section>
+<!-- 36: 学びたい内容から本編・副教材の該当箇所を選ぶ -->
+<div class="slide-body overview">
+<p class="eyebrow">
+まとめ・自習
+</p>
+<h2>自習で確かめ直すには</h2>
+<p><strong>画像で試す</strong>　<a href="interactive.html" target="_blank" rel="noopener">三つの操作</a>で白い点・明るさ・「8」の位置を見比べる。操作の手順と元に戻す方法は<a href="interactive-guide.html" target="_blank" rel="noopener">操作マニュアル</a>へ。</p>
+<p><strong>計算をたどる</strong>　<a href="supplement-46/index.html" target="_blank" rel="noopener">詳細な副教材（46枚）</a>では、次の問いから始められる。</p>
+<ul>
+<li>白い点が消えるのはなぜ？　<a href="supplement-46/index.html#/8" target="_blank" rel="noopener">副教材9枚目</a>で9マスの窓を追い、<a href="supplement-46/interactive.html#smooth" target="_blank" rel="noopener">平均とメディアンを計算する</a>。</li>
+<li>明るさが変わっても似ている？　<a href="supplement-46/index.html#/26" target="_blank" rel="noopener">副教材27枚目</a>で見本の位置を探し、<a href="supplement-46/interactive.html#zncc" target="_blank" rel="noopener">明るさを変えて比較する</a>。</li>
+</ul>
+</div>
+<audio controls src="./voiceovers/slide_36.mp3" type="audio/mpeg">
+</audio>
+<aside class="notes">
+フィルタで白い点が消える理由を数で確かめたい人は、副教材の九枚目から窓の中をたどれます。見本とどの画素がどれだけ違うかを知りたい人は、二十七枚目から始めましょう。 もう一つ、同じ文字を明るくしても、線と背景の並び方は似たままでしょうか。「明るさを変えて比較する」を開くと、同じ場所で二通りの比べ方を試せます。
 </aside>
 </section>
 </div>
@@ -1004,6 +881,12 @@ Notebookと両マニュアルに同じ六つの変更例があります。 変�
 
         // Also available as an ES module, see:
         // https://revealjs.com/initialization/
+        const portraitSlides = window.matchMedia('screen and (max-width: 700px) and (orientation: portrait)');
+        function slideDimensions() {
+            return portraitSlides.matches && !location.search.includes('print-pdf')
+                ? { width: 640, height: 1080 }
+                : { width: 1280, height: 720 };
+        }
         Reveal.initialize({
             controls: true,
       controlsTutorial: true,
@@ -1066,8 +949,7 @@ Notebookと両マニュアルに同じ六つの変更例があります。 変�
       parallaxBackgroundVertical: 0,
 
       //Presentation Size
-      width: 1280,
-            height: 720,
+      ...slideDimensions(),
             margin: 0.06,
       minScale: 0.2,
       maxScale: 2,
@@ -1147,6 +1029,7 @@ Notebookと両マニュアルに同じ六つの変更例があります。 変�
             // Learn about plugins: https://revealjs.com/plugins/
             plugins: (window.location.search.match(/print-pdf/gi) ? printPlugins : plugins )
         });
+        portraitSlides.addEventListener('change', () => Reveal.configure(slideDimensions()));
 
 
 
