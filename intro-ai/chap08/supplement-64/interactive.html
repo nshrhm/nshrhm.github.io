@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="ja">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="description" content="自然言語処理を6テーマの計算で学ぶ操作教材">
+        <title>第10回 自然言語処理の実験室</title><style>
+:root{font-family:system-ui,sans-serif;color:#17324d;background:#eef4fa}*{box-sizing:border-box}body{margin:0}header,main,footer{max-width:1120px;margin:auto;padding:1.3rem}h1{font-size:clamp(1.5rem,3vw,2.4rem)}a{color:#0756ad}nav{display:flex;gap:.45rem;flex-wrap:wrap}button,input,select,textarea{font:inherit}button{padding:.65rem;border:1px solid #356ca3;border-radius:.5rem;background:white;color:#17324d;cursor:pointer}button[aria-selected=true]{color:white;background:#175d97}:focus-visible{outline:3px solid #d47200;outline-offset:3px}section{background:white;padding:1.3rem;border-radius:1rem;box-shadow:0 3px 14px #17324d15}section[hidden]{display:none}.controls{display:flex;flex-wrap:wrap;gap:1rem;margin:1rem 0}label{display:block}input:not([type=checkbox]),select{display:block;max-width:100%;padding:.5rem;border:1px solid #788c9f;border-radius:.25rem}input[type=number]{width:8rem}input[type=text]{width:22rem}textarea{width:100%;min-height:4rem;margin:.3rem 0 1rem;padding:.5rem}table{border-collapse:collapse;width:100%;margin:1rem 0}td,th{border:1px solid #bccbd9;padding:.45rem;text-align:left;overflow-wrap:anywhere}th{background:#e9f1f9}td{white-space:nowrap}.scroll{max-width:100%}.scroll{overflow:auto}.result{padding:1rem;background:#f2f7fb;border-left:4px solid #2385b6;overflow-wrap:anywhere}.error{color:#a32121;min-height:1.4rem}.hint{font-size:.95rem;color:#3d5266}svg{display:block;width:100%;max-height:250px}code{overflow-wrap:anywhere}.flow{display:flex;gap:.5rem;flex-wrap:wrap}.flow span{border:1px solid #82a8c6;border-radius:.3rem;padding:.5rem;background:#e8f3ff}@media(max-width:600px){header,main,footer{padding:.65rem}section{padding:.8rem}td,th{padding:.25rem;font-size:.9rem}}
+.observation{margin:.5rem 0;padding:.75rem 1rem;border-left:4px solid #175d97;background:#e8f3ff;font-weight:600;white-space:pre-line;overflow-wrap:anywhere}
+.observation:empty{display:none}
+        </style>
+    </head>
+    <body>
+        <header>
+            <p>人工知能概論 ／ 第10回</p>
+            <h1>ことばを分ける・数える・学ぶ</h1>
+            <p>予想を書き、値を一つ変え、数値を根拠に説明しましょう。計算は通信なしで動きます。</p>
+            <p><a href="index.html">スライド</a> ／ <a href="interactive-guide.html">操作マニュアル</a> ／ <a href="programs/guide.html">プログラム解説</a> ／ <a href="interactive.html" download>操作HTMLを保存</a></p>
+            <nav role="tablist" aria-label="6つのテーマ">
+                <button type="button"
+                        role="tab"
+                        id="tab-morph"
+                        data-tab="morph"
+                        aria-controls="morph"
+                        aria-selected="false"
+                        tabindex="-1">字種分割と辞書解析</button><button type="button"
+        role="tab"
+        id="tab-bigram"
+        data-tab="bigram"
+        aria-controls="bigram"
+        aria-selected="false"
+        tabindex="-1">次の語の確率</button><button type="button"
+        role="tab"
+        id="tab-tfidf"
+        data-tab="tfidf"
+        aria-controls="tfidf"
+        aria-selected="false"
+        tabindex="-1">文書の特徴語</button><button type="button"
+        role="tab"
+        id="tab-vectors"
+        data-tab="vectors"
+        aria-controls="vectors"
+        aria-selected="false"
+        tabindex="-1">単語の表現と類似度</button><button type="button"
+        role="tab"
+        id="tab-skipgram"
+        data-tab="skipgram"
+        aria-controls="skipgram"
+        aria-selected="false"
+        tabindex="-1">Skip-gramの学習</button><button type="button"
+        role="tab"
+        id="tab-speech"
+        data-tab="speech"
+        aria-controls="speech"
+        aria-selected="false"
+        tabindex="-1">音声認識の候補選択</button>
+            </nav>
+        </header>
+        <main>
+            <section id="morph" role="tabpanel" aria-labelledby="tab-morph" hidden>
+                <h2>字種分割と辞書解析</h2>
+                <p><strong>問い：</strong>「研究生活」の「活」のコストを5から0にすると、どちらの区切りが選ばれるでしょうか。</p>
+                <label>予想<textarea id="morph-prediction"
+          placeholder="変化する量と理由を書いてください"></textarea></label>
+                <div class="controls">
+                    <label>
+                        入力（80文字以内）<input id="text" value="研究生活" maxlength="160"></label><label>活の辞書コスト<input id="cost" type="number" min="0" max="20" step="1" value="5"></label><button type="button" id="morph-reset">リセット</button>
+                </div>
+                <p id="morph-summary" class="observation" role="status"></p>
+                <p class="hint">字種分割は比較用。辞書・品詞・コストは教材用。未知文字は1文字10。同点は辞書の掲載順で比較。</p>
+                <p id="morph-error" class="error" role="alert"></p>
+                <div id="morph-result" class="result" aria-live="polite"></div>
+                <label>説明：予想との違いを、結果の数値を使って説明する<textarea id="morph-explanation"></textarea></label>
+            </section>
+            <section id="bigram" role="tabpanel" aria-labelledby="tab-bigram" hidden>
+                <h2>次の語の確率</h2>
+                <p><strong>問い：</strong>仮の一票を取り除くと、「が」の次が「眠る」確率はどう変わるでしょうか。</p>
+                <label>予想<textarea id="bigram-prediction"
+          placeholder="変化する量と理由を書いてください"></textarea></label>
+                <div class="controls">
+                    <label>
+                        直前の語<select id="context">
+                        <option>が</option>
+                        <option>猫</option>
+                        <option>犬</option>
+                        <option>眠る</option>
+                        <option>走る</option>
+                        <option value="&lt;s&gt;">文頭</option>
+                    </select></label><label>平滑化α<input id="alpha" type="number" min="0" max="5" step="1" value="1"></label><label><input id="bg-extra" type="checkbox">「猫 が 眠る」を1文追加</label><button type="button" id="bigram-reset">リセット</button>
+                </div>
+                <p id="bigram-summary" class="observation" role="status"></p>
+                <p class="hint">文境界を越えずに数えます。語彙は猫・が・眠る・犬・走る・文末の6件。文頭は予測対象外。</p>
+                <p id="bigram-error" class="error" role="alert"></p>
+                <div id="bigram-result" class="result" aria-live="polite"></div>
+                <label>説明：予想との違いを、結果の数値を使って説明する<textarea id="bigram-explanation"></textarea></label>
+            </section>
+            <section id="tfidf" role="tabpanel" aria-labelledby="tab-tfidf" hidden>
+                <h2>文書の特徴語</h2>
+                <p><strong>問い：</strong>猫の文書を追加すると、猫のIDFはどうなるでしょうか。</p>
+                <label>予想<textarea id="tfidf-prediction"
+          placeholder="変化する量と理由を書いてください"></textarea></label>
+                <div class="controls">
+                    <label>
+                        <input id="doc-extra"
+                               type="checkbox">「猫 が 眠る」を1文書追加</label><button type="button"
+        id="tfidf-reset">リセット</button>
+                </div>
+                <p id="tfidf-summary" class="observation" role="status"></p>
+                <p class="hint">TFは文書長で割った頻度。IDFはln(N/DF)。平滑化・ベクトル正規化なし。</p>
+                <p id="tfidf-error" class="error" role="alert"></p>
+                <div id="tfidf-result" class="result" aria-live="polite"></div>
+                <label>説明：予想との違いを、結果の数値を使って説明する<textarea id="tfidf-explanation"></textarea></label>
+            </section>
+            <section id="vectors" role="tabpanel" aria-labelledby="tab-vectors" hidden>
+                <h2>単語の表現と類似度</h2>
+                <p><strong>問い：</strong>「共起回数」を選び、窓を一語広げると、猫と犬のどの列が変わるでしょうか。</p>
+                <label>予想<textarea id="vectors-prediction"
+          placeholder="変化する量と理由を書いてください"></textarea></label>
+                <div class="controls">
+                    <label>
+                        表現<select id="representation">
+                        <option value="onehot">one-hot</option>
+                        <option value="cooccurrence">共起回数</option>
+                    </select></label><label>左右の窓幅<input id="window" aria-describedby="vectors-summary"
+       type="number"
+       min="1"
+       max="3"
+       value="1"></label><button type="button" id="vectors-reset">リセット</button>
+                </div>
+                <p id="vectors-summary" class="observation" role="status"></p>
+                <p class="hint">猫と犬を比較。共起回数は観察した回数であり、Word2Vecの学習結果ではありません。</p>
+                <p id="vectors-error" class="error" role="alert"></p>
+                <div id="vectors-result" class="result" aria-live="polite"></div>
+                <label>説明：予想との違いを、結果の数値を使って説明する<textarea id="vectors-explanation"></textarea></label>
+            </section>
+            <section id="skipgram" role="tabpanel" aria-labelledby="tab-skipgram" hidden>
+                <h2>Skip-gramの学習</h2>
+                <p><strong>問い：</strong>「猫」から「が」を当てる練習をすると、猫の成分と「が」に配る確率はどう変わるでしょうか。</p>
+                <label>予想<textarea id="skipgram-prediction"
+          placeholder="変化する量と理由を書いてください"></textarea></label>
+                <div class="controls">
+                    <label>
+                        学習率<input id="rate" type="number" min="0" max="1" step="0.1" value="0.1"></label><label>エポック<input id="epochs" type="number" min="0" max="200" value="20"></label><button type="button" id="sg-first">最初の1組を更新</button><button type="button" id="sg-run">指定エポックを実行</button><button type="button" id="skipgram-reset">リセット</button>
+                </div>
+                <p id="skipgram-summary" class="observation" role="status"></p>
+                <p class="hint">二つの実行ボタンは毎回同じ初期値から始めます。1エポックは、全16組を一周することです。</p>
+                <p id="skipgram-error" class="error" role="alert"></p>
+                <div id="skipgram-result" class="result" aria-live="polite"></div>
+                <label>説明：予想との違いを、結果の数値を使って説明する<textarea id="skipgram-explanation"></textarea></label>
+            </section>
+            <section id="speech" role="tabpanel" aria-labelledby="tab-speech" hidden>
+                <h2>音声認識の候補選択</h2>
+                <p><strong>問い：</strong>音響情報だけの順位と、言語情報を加えた順位は同じでしょうか。</p>
+                <label>予想<textarea id="speech-prediction"
+          placeholder="変化する量と理由を書いてください"></textarea></label>
+                <div class="controls">
+                    <label>
+                        雨の音響尤度<input id="acoustic"
+       type="number"
+       min="0.01"
+       max="0.99"
+       step="0.01"
+       value="0.6"></label><label>雨の事前確率<input id="prior" type="number" min="0.01" max="0.99" step="0.01" value="0.2"></label><label>言語情報の重みλ<input id="weight" type="number" min="0" max="3" step="0.5" value="1"></label><button type="button" id="speech-reset">リセット</button>
+                </div>
+                <p id="speech-summary" class="observation" role="status"></p>
+                <p class="hint">値は人工的な例。録音から計算した値ではありません。飴の値は各入力の1からの差とします。順位スコアは認識正答率ではありません。</p>
+                <p id="speech-error" class="error" role="alert"></p>
+                <div id="speech-result" class="result" aria-live="polite"></div>
+                <label>説明：予想との違いを、結果の数値を使って説明する<textarea id="speech-explanation"></textarea></label>
+            </section>
+        </main>
+        <footer>
+            メモはこの画面を開いている間だけ保持します。リセットはそのテーマの入力・結果・メモを戻します。
+        </footer>
+        <script id="nlp-core">
+const NLP=(()=>{
+const CORPUS=[['猫','が','眠る'],['犬','が','眠る'],['猫','が','走る'],['犬','が','走る']],LEXICON=[['猫','名詞',1],['犬','名詞',1],['が','助詞',1],['眠る','動詞',1],['走る','動詞',1],['研究','名詞',1],['研究生','名詞',1],['生活','名詞',1],['活','名詞',5]],BOS='<s>',EOS='</s>',clone=x=>JSON.parse(JSON.stringify(x));
+function finite(v,lo,hi,label){if(typeof v!=='number'||!Number.isFinite(v)||v<lo||v>hi)throw Error(`${label}: ${lo}〜${hi}の有限数を指定`);return v;}
+function integer(v,lo,hi,label){finite(v,lo,hi,label);if(!Number.isInteger(v))throw Error(`${label}: 整数を指定`);return v;}
+function validateCorpus(c){if(!Array.isArray(c)||c.length<1||c.length>20)throw Error('文書数は1〜20');for(const s of c){if(!Array.isArray(s)||s.length<1||s.length>20)throw Error('各文書の語数は1〜20（空文書不可）');if(s.some(w=>typeof w!=='string'||!w||Array.from(w).length>20||/\s/u.test(w)||[BOS,EOS].includes(w)))throw Error('語は空白・予約記号を含まない1〜20文字');}return [...new Set(c.flat())];}
+function charSplit(t){if(typeof t!=='string'||Array.from(t).length>80)throw Error('入力は80文字以内');const kind=c=>/[ぁ-ゖ]/u.test(c)?0:/[ァ-ヺー]/u.test(c)?1:/[一-鿿]/u.test(c)?2:3,out=[];for(const ch of t){if(out.length&&kind(Array.from(out.at(-1)).at(-1))===kind(ch))out[out.length-1]+=ch;else out.push(ch);}return out;}
+function analyze(t,lex=LEXICON){charSplit(t);if(!Array.isArray(lex)||lex.length<1||lex.length>40)throw Error('辞書は1〜40項目');for(const [w,p,c] of lex){if(typeof w!=='string'||!w||typeof p!=='string'||!p)throw Error('辞書の表層形・品詞は非空文字列');finite(c,0,20,'辞書コスト');}const chars=Array.from(t),best=Array(chars.length+1).fill(null),edges=[];best[0]={cost:0,order:[],tokens:[]};const less=(a,b)=>{for(let i=0;i<Math.min(a.length,b.length);i++){if(a[i]!==b[i])return a[i]<b[i];}return a.length<b.length;};for(let start=0;start<chars.length;start++){[...lex,[chars[start],'未知',10]].forEach(([word,pos,cost],order)=>{const end=start+Array.from(word).length;if(chars.slice(start,end).join('')!==word)return;edges.push({start,end,word,pos,cost});const prev=best[start],c={cost:prev.cost+cost,order:[...prev.order,order],tokens:[...prev.tokens,[word,pos,cost]]};if(!best[end]||c.cost<best[end].cost||(c.cost===best[end].cost&&less(c.order,best[end].order)))best[end]=c;});}return {tokens:best.at(-1).tokens,cost:best.at(-1).cost,edges};}
+function bigram(c=CORPUS,context='が',alpha=1){const vocab=[...validateCorpus(c),EOS];finite(alpha,0,5,'α');if(![BOS,...vocab].includes(context)||context===EOS)throw Error('文脈は文頭またはコーパス内の語（文末以外）');const counts=vocab.map(()=>0);for(const s of c){const seq=[BOS,...s,EOS];for(let i=0;i<seq.length-1;i++)if(seq[i]===context)counts[vocab.indexOf(seq[i+1])]++;}const total=counts.reduce((a,b)=>a+b,0),denominator=total+alpha*vocab.length;return {vocab,context,counts,total,denominator,probabilities:counts.map(n=>(n+alpha)/denominator)};}
+function tfidf(c=CORPUS){const vocab=validateCorpus(c),counts=c.map(s=>vocab.map(w=>s.filter(x=>x===w).length)),df=vocab.map(w=>c.filter(s=>s.includes(w)).length),idf=df.map(n=>Math.log(c.length/n)),tf=counts.map((r,i)=>r.map(n=>n/c[i].length));return {vocab,counts,df,idf,tf,scores:tf.map(r=>r.map((x,j)=>x*idf[j]))};}
+function representations(c=CORPUS,window=1){const vocab=validateCorpus(c);integer(window,1,3,'窓幅');const cooccurrence=vocab.map(()=>vocab.map(()=>0));for(const s of c)for(let i=0;i<s.length;i++)for(let j=Math.max(0,i-window);j<Math.min(s.length,i+window+1);j++)if(i!==j)cooccurrence[vocab.indexOf(s[i])][vocab.indexOf(s[j])]++;return {vocab,onehot:vocab.map((_,i)=>vocab.map((_,j)=>+(i===j))),cooccurrence};}
+function cosine(a,b){if(!a.length||a.length!==b.length)throw Error('同じ非ゼロ次元を指定');[...a,...b].forEach(x=>finite(x,-1e6,1e6,'ベクトル要素'));const dot=a.reduce((s,x,i)=>s+x*b[i],0),norm_a=Math.sqrt(a.reduce((s,x)=>s+x*x,0)),norm_b=Math.sqrt(b.reduce((s,x)=>s+x*x,0));return {dot,norm_a,norm_b,cosine:norm_a&&norm_b?dot/(norm_a*norm_b):null};}
+class RNG{constructor(seed=65535){this.state=integer(seed,0,4294967295,'seed');}random(){this.state=(Math.imul(1664525,this.state)+1013904223)>>>0;return this.state/4294967296;}}
+function initialVectors(size,seed=65535){integer(size,1,400,'語彙数');const r=new RNG(seed);return Array.from({length:2},()=>Array.from({length:size},()=>[r.random()*.2-.1,r.random()*.2-.1]));}
+function pairs(c=CORPUS,window=1){const vocab=validateCorpus(c);integer(window,1,3,'窓幅');const out=[];for(const s of c)for(let i=0;i<s.length;i++)for(let j=Math.max(0,i-window);j<Math.min(s.length,i+window+1);j++)if(i!==j)out.push([vocab.indexOf(s[i]),vocab.indexOf(s[j])]);return out;}
+function objective(inputs,outputs,center,target){const scores=outputs.map(row=>row.reduce((s,x,k)=>s+x*inputs[center][k],0)),maximum=Math.max(...scores),exps=scores.map(x=>Math.exp(x-maximum)),total=exps.reduce((a,b)=>a+b,0),probabilities=exps.map(x=>x/total),errors=probabilities.map((p,i)=>p-+(i===target)),grad_in=[0,1].map(k=>outputs.reduce((s,row,j)=>s+errors[j]*row[k],0)),grad_out=errors.map(e=>inputs[center].map(v=>e*v));return {probabilities,loss:maximum+Math.log(total)-scores[target],grad_in,grad_out};}
+function update(inputs,outputs,center,target,rate=.1){finite(rate,0,1,'学習率');const r=objective(inputs,outputs,center,target),ni=clone(inputs),no=outputs.map((row,j)=>row.map((x,k)=>x-rate*r.grad_out[j][k]));ni[center]=inputs[center].map((x,k)=>x-rate*r.grad_in[k]);return [ni,no,r];}
+function train(c=CORPUS,epochs=20,rate=.1,seed=65535,window=1){const vocab=validateCorpus(c);integer(epochs,0,200,'エポック');finite(rate,0,1,'学習率');const ps=pairs(c,window);if(!ps.length)throw Error('周辺語のある文が必要');let [inputs,outputs]=initialVectors(vocab.length,seed);const loss=()=>ps.reduce((s,[a,b])=>s+objective(inputs,outputs,a,b).loss,0)/ps.length,history=[loss()];for(let e=0;e<epochs;e++){for(const [a,b]of ps)[inputs,outputs]=update(inputs,outputs,a,b,rate);history.push(loss());}return {vocab,pairs:ps,inputs,outputs,loss_history:history};}
+function recognize(acoustic=[.6,.4],prior=[.2,.8],weight=1){if(acoustic.length!==2||prior.length!==2)throw Error('候補は雨・飴の2件');[...acoustic,...prior].forEach(x=>finite(x,1e-12,1,'尤度・事前確率'));if(Math.abs(prior[0]+prior[1]-1)>1e-9)throw Error('事前確率の合計は1');finite(weight,0,3,'λ');const scores=acoustic.map((a,i)=>Math.log(a)+weight*Math.log(prior[i]));return {candidates:['雨','飴'],scores,winner:['雨','飴'][scores.indexOf(Math.max(...scores))]};}
+function rounded(x){if(typeof x==='number')return Math.round(x*1e6)/1e6;if(Array.isArray(x))return x.map(rounded);if(x&&typeof x==='object')return Object.fromEntries(Object.entries(x).map(([k,v])=>[k,rounded(v)]));return x;}
+function demo(){const vectors=representations(),[a,b]=initialVectors(5);return rounded({morph:analyze('研究生活'),chars:charSplit('猫が眠る'),bigram:bigram(),tfidf:tfidf(),vectors,similarity:cosine(vectors.cooccurrence[0],vectors.cooccurrence[3]),first_update:update(a,b,0,1)[2],training:train(),speech:recognize(),speech_no_prior:recognize([.6,.4],[.2,.8],0)});}
+return {CORPUS,LEXICON,clone,charSplit,analyze,bigram,tfidf,representations,cosine,RNG,initialVectors,pairs,objective,update,train,recognize,demo,rounded};})();
+        </script>
+        <script>
+const $=id=>document.getElementById(id),ids=['morph','bigram','tfidf','vectors','skipgram','speech'],esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),fmt=x=>x===null?'未定義':typeof x==='number'?Number.isInteger(x)?String(x):x.toFixed(6):esc(x),num=id=>{if($(id).value.trim()==='')throw Error('数値を入力してください');return Number($(id).value);},table=(heads,rows)=>'<div class="scroll"><table><thead><tr>'+heads.map(x=>'<th scope="col">'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+fmt(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+const defaults={};for(const id of ids)defaults[id]=Array.from($(id).querySelectorAll('input,select')).map(e=>({id:e.id,value:e.value,checked:e.checked}));
+function corpus(extra){const c=NLP.clone(NLP.CORPUS);if(extra)c.push(['猫','が','眠る']);return c;}
+function chart(values){const lo=Math.min(...values),hi=Math.max(...values),span=hi-lo||1;const points=values.map((v,i)=>`${40+500*i/Math.max(1,values.length-1)},${180-140*(v-lo)/span}`).join(' ');return `<svg viewBox="0 0 600 220" role="img" aria-label="実計算した平均損失の推移"><path d="M40 30V180H550" fill="none" stroke="#7990a0"/><polyline points="${points}" fill="none" stroke="#1777b5" stroke-width="3"/><text x="40" y="210">0 → ${values.length-1}エポック</text><text x="45" y="25">平均損失 ${hi.toFixed(6)} 〜 ${lo.toFixed(6)}</text></svg>`;}
+const percent = value => Number((100 * value).toFixed(2)) + '%';
+const wordLabel = word => ({'<s>':'〈文頭〉', '</s>':'〈文末〉'})[word] || word;
+
+function pathCost(tokens) {
+  return tokens.map(([word, , cost]) => word + '(' + cost + ')').join(' ＋ ');
+}
+
+function morphView() {
+  const text = $('text').value;
+  const cost = num('cost');
+  const lexicon = NLP.clone(NLP.LEXICON);
+  lexicon.find(([word]) => word === '活')[2] = cost;
+  const current = NLP.analyze(text, lexicon);
+  let summary = text ? pathCost(current.tokens) + ' ＝ ' + current.cost : '文字を入力すると、区切りと合計コストがここに出ます。';
+  if (cost !== 5 && text.includes('活')) {
+    const baseline = NLP.analyze(text);
+    summary = '「活」が5点のとき：' + pathCost(baseline.tokens) + ' ＝ ' + baseline.cost +
+              '\nいま（' + cost + '点）：' + summary;
+  }
+  const details = '<p>字種分割：' + NLP.charSplit(text).map(esc).join(' ／ ') + '</p>' +
+    '<p>最小コスト分割：' + current.tokens.map(t => esc(t[0])).join(' ／ ') + '　合計 ' + fmt(current.cost) + '</p>' +
+    table(['表層形','品詞','コスト'], current.tokens) +
+    table(['開始→終了','候補','品詞','単語コスト'], current.edges.map(e => [e.start + '→' + e.end,e.word,e.pos,e.cost]));
+  return {summary, details};
+}
+
+function bigramView() {
+  const docs = corpus($('bg-extra').checked);
+  const context = $('context').value;
+  const alpha = num('alpha');
+  const current = NLP.bigram(docs, context, alpha);
+  const i = current.vocab.indexOf('眠る');
+  const share = (r, added) => (r.counts[i] + added) + '/' + r.denominator + '（' + percent(r.probabilities[i]) + '）';
+  let summary = '「' + wordLabel(context) + '」の次が「眠る」割合：';
+  if (alpha !== 1) summary += 'α＝1の ' + share(NLP.bigram(docs, context, 1), 1) + ' → ';
+  summary += 'α＝' + alpha + 'で ' + share(current, alpha);
+  const details = '<p>文脈の回数 ' + current.total + ' ／ 分母 ' + fmt(current.denominator) +
+    ' ／ 確率合計 ' + fmt(current.probabilities.reduce((a,b) => a+b, 0)) + '</p>' +
+    table(['次の語','回数','確率'], current.vocab.map((w,i) => [wordLabel(w),current.counts[i],current.probabilities[i]]));
+  return {summary, details};
+}
+
+function tfidfView() {
+  const extra = $('doc-extra').checked;
+  const docs = corpus(extra);
+  const current = NLP.tfidf(docs);
+  const i = current.vocab.indexOf('猫');
+  const fraction = current.counts[0][i] + '/' + docs[0].length;
+  const score = current.scores[0][i].toFixed(3);
+  const summary = extra
+    ? '一枚目の猫のTFは ' + fraction + ' のまま。文書を追加すると、TF-IDFは ' +
+      NLP.tfidf(NLP.CORPUS).scores[0][i].toFixed(3) + ' → ' + score + '。'
+    : '一枚目の猫のTFは ' + fraction + '、TF-IDFは ' + score + '。文書を追加して比べましょう。';
+  const details = '<p>先頭文書「猫 が 眠る」を表示。文書数 ' + docs.length + '</p>' +
+    table(['語','回数','TF','DF','IDF','TF-IDF'], current.vocab.map((w,i) =>
+      [w,current.counts[0][i],current.tf[0][i],current.df[i],current.idf[i],current.scores[0][i]]));
+  return {summary, details};
+}
+
+function vectorsView() {
+  const representation = $('representation').value;
+  const onehot = representation === 'onehot';
+  $('window').disabled = onehot;
+  const width = onehot ? 1 : num('window');
+  const r = NLP.representations(NLP.CORPUS, width);
+  const matrix = r[representation];
+  const c = NLP.cosine(matrix[0], matrix[3]);
+  let summary = 'one-hotでは、猫と犬の1は別の列にあります（直交）。窓幅は「共起回数」を選ぶと使えます。';
+  if (!onehot) {
+    const baseline = NLP.representations(NLP.CORPUS, 1).cooccurrence;
+    const changes = r.vocab.flatMap((word,i) => {
+      const delta = matrix[0][i] - baseline[0][i];
+      return delta ? ['「' + word + '」が' + delta + '増加'] : [];
+    });
+    summary = width === 1
+      ? '窓幅1では猫も犬も「が」が' + matrix[0][r.vocab.indexOf('が')] + '回。'
+      : '窓幅1 → ' + width + '：猫も犬も' + changes.join('、') + '。';
+    summary += '二行の向きは同じで、類似度は' + Number(c.cosine.toFixed(6)) + '。';
+  }
+  const details = '<p>猫と犬：内積 ' + fmt(c.dot) + ' ／ 長さ ' + fmt(c.norm_a) + '・' + fmt(c.norm_b) +
+    ' ／ コサイン類似度 ' + fmt(c.cosine) + '</p>' +
+    table(['語',...r.vocab], r.vocab.map((w,i) => [w,...matrix[i]]));
+  return {summary, details};
+}
+
+let teachingSkipgramState = null;
+function skipgramView(action) {
+  const rate = num('rate'), epochs = num('epochs');
+  if (!Number.isFinite(rate) || rate < 0 || rate > 1) throw Error('学習率: 0〜1の有限数を指定');
+  if (!Number.isInteger(epochs) || epochs < 0 || epochs > 200) throw Error('エポック: 0〜200の整数を指定');
+  let [inputs, outputs] = NLP.initialVectors(5);
+  const initialComponent = inputs[0][0];
+  const before = NLP.objective(inputs, outputs, 0, 1);
+  let history = [], mode = '初期状態';
+  if (action === 'first') {
+    [inputs,outputs] = NLP.update(inputs, outputs, 0, 1, rate);
+    mode = '最初の1組（猫→が）だけ更新';
+  } else if (action === 'run') {
+    const trained = NLP.train(NLP.CORPUS, epochs, rate);
+    inputs = trained.inputs;
+    outputs = trained.outputs;
+    history = trained.loss_history;
+    mode = epochs + 'エポック実行（1エポック16組）';
+  }
+  const after = NLP.objective(inputs, outputs, 0, 1);
+  teachingSkipgramState = {inputs,outputs,before,after,history,mode,action};
+  let summary = '初期状態：猫の第1成分は ' + initialComponent.toFixed(5) +
+    '。「猫」の隣に「が」を予測する確率は ' + percent(before.probabilities[1]) + '。';
+  if (action === 'first') {
+    summary = '1組更新：猫の第1成分 ' + initialComponent.toFixed(5) + ' → ' + inputs[0][0].toFixed(5);
+  } else if (action === 'run') {
+    summary = epochs + '周：「猫」の隣に「が」を予測する確率 ' + percent(before.probabilities[1]) + ' → ' + percent(after.probabilities[1]) +
+      '\n全16組の平均損失 ' + history[0].toFixed(4) + ' → ' + history.at(-1).toFixed(4);
+  }
+  const vocab = ['猫','が','眠る','犬','走る'];
+  const details = '<p>' + mode + '。猫→がの損失：' + fmt(before.loss) + ' → ' + fmt(after.loss) + '</p>' +
+    table(['周辺語','初期の確率','現在の確率'], vocab.map((w,i) => [w,before.probabilities[i],after.probabilities[i]])) +
+    table(['語','入力1','入力2','出力1','出力2'], vocab.map((w,i) => [w,...inputs[i],...outputs[i]])) +
+    (history.length ? chart(history) : '<p>全組の平均損失グラフはエポック実行後に表示します。</p>');
+  return {summary, details};
+}
+
+function speechView() {
+  const a = num('acoustic'), p = num('prior'), weight = num('weight');
+  const sounds = [a,1-a], priors = [p,1-p];
+  const r = NLP.recognize(sounds, priors, weight);
+  const decimal = n => Number(n.toFixed(6));
+  const terms = r.candidates.map((name,i) => {
+    if (weight === 0) return name + ' ' + decimal(sounds[i]);
+    if (weight === 1) return name + ' ' + decimal(sounds[i]) + '×' + decimal(priors[i]) + '＝' + decimal(sounds[i]*priors[i]);
+    return name + ' ' + decimal(r.scores[i]);
+  });
+  const method = weight === 0 ? '音だけ' : weight === 1 ? '音と言葉の積' : '対数スコア';
+  const choice = r.scores[0] === r.scores[1] ? '同点のため、教材の規則で雨を選びます。' : r.winner + 'が上位。';
+  let summary = 'λ＝' + weight + '（' + method + '）：' + terms.join('、') + '。' + choice;
+  if (weight !== 1) {
+    const baseline = NLP.recognize(sounds, priors, 1);
+    const ranking = baseline.scores[0] === baseline.scores[1] ? '同点' : baseline.winner + 'が上位';
+    summary = '同じ候補でλ＝1のときは' + ranking + '。\n' + summary;
+  }
+  const details = '<p>概念図（録音を処理した結果ではありません）</p><div class="flow"><span>音声 → 特徴 → 音響情報</span><span>＋ 言語情報</span><span>→ 候補を比較</span></div><p>人工値による計算：選択候補 ' + r.winner + '</p>' +
+    table(['候補','音響尤度','事前確率','ln(音響尤度)＋λ × ln(事前確率)'], r.candidates.map((s,i) => [s,sounds[i],priors[i],r.scores[i]]));
+  return {summary, details};
+}
+
+const views = {morph:morphView, bigram:bigramView, tfidf:tfidfView, vectors:vectorsView, skipgram:skipgramView, speech:speechView};
+function render(id, action = 'baseline') {
+  const summary = $(id + '-summary'), result = $(id + '-result'), error = $(id + '-error');
+  try {
+    const view = views[id](action);
+    summary.textContent = view.summary;
+    result.innerHTML = view.details;
+    error.textContent = '';
+  } catch (e) {
+    summary.textContent = '';
+    error.textContent = e.message;
+    result.textContent = '入力を直すかリセットしてください。古い結果は表示していません。';
+  }
+}
+function show(){const id=ids.includes(location.hash.slice(1))?location.hash.slice(1):ids[0];for(const x of ids){$(x).hidden=x!==id;$('tab-'+x).setAttribute('aria-selected',String(x===id));$('tab-'+x).tabIndex=x===id?0:-1;}}
+for(const id of ids){$('tab-'+id).addEventListener('click',()=>{location.hash=id;show();});$(id).querySelectorAll('input,select').forEach(e=>e.addEventListener('input',()=>render(id)));$(id+'-reset').addEventListener('click',()=>{defaults[id].forEach(d=>{$(d.id).value=d.value;$(d.id).checked=d.checked;});$(id+'-prediction').value='';$(id+'-explanation').value='';render(id);});$('tab-'+id).addEventListener('keydown',e=>{const k=ids.indexOf(id),target=e.key==='Home'?0:e.key==='End'?5:e.key==='ArrowRight'?(k+1)%6:e.key==='ArrowLeft'?(k+5)%6:null;if(target!==null){e.preventDefault();location.hash=ids[target];show();$('tab-'+ids[target]).focus();}});render(id);}
+$('sg-first').addEventListener('click',()=>render('skipgram','first'));$('sg-run').addEventListener('click',()=>render('skipgram','run'));window.addEventListener('hashchange',show);show();
+        </script>
+<!-- teaching-steps:start -->
+<style>.teaching-steps{min-width:0;border:2px solid #246bce;border-radius:8px;padding:18px;margin:18px 0;background:#fff;overflow-wrap:anywhere}.ts-heading{font-weight:700;margin-top:0}.ts-roadmap{display:flex;flex-wrap:wrap;gap:8px;list-style-position:inside;padding:0}.ts-roadmap li{padding:6px 10px;border:1px solid #8296ad;border-radius:4px}.ts-roadmap [aria-current]{border:3px solid #164f82;font-weight:700;text-decoration:underline}.ts-controls{display:flex;align-items:center;flex-wrap:wrap;gap:10px}.ts-body{margin:16px 0;padding:12px;border-left:5px solid #246bce;background:#f4f8fd}.ts-body h3{margin:0 0 12px}.ts-flow{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.ts-card{padding:12px;border:2px solid #536f8d;background:white;border-radius:6px;min-width:100px}.ts-card strong{display:block}.ts-values{display:flex;gap:6px;flex-wrap:wrap}.ts-values span{border:1px solid #536f8d;padding:8px;min-width:44px;text-align:center}.ts-help{font-size:.9em}.ts-details summary{cursor:pointer;min-height:44px;padding:8px;font-weight:700}.ts-details table{min-width:420px}.ts-details{max-width:100%;min-width:0}.ts-details>div{overflow:auto}.ts-mark{outline:3px solid #b86900;outline-offset:-3px;background:#fff3cf}@media(max-width:600px){.teaching-steps{min-width:0;padding:10px}.ts-body{padding:8px}}
+.ts-body{min-width:0}.ts-body .table-wrap,.ts-body .scroll{max-width:100%;overflow:auto}
+</style>
+<script>
+/* Shared step reader, embedded in each offline HTML by sync_teaching_steps.py. */
+function installTeachingSteps(definitions) {
+  for (const definition of definitions) {
+    const section = document.getElementById(definition.id);
+    if (!section) throw Error('Missing teaching section: ' + definition.id);
+    const result = document.getElementById(definition.id + '-result') || section.querySelector('.result');
+    const panel = document.createElement('div');
+    panel.className = 'teaching-steps';
+    panel.setAttribute('aria-label', definition.title + 'を一段ずつ読む');
+    panel.innerHTML = '<p class="ts-heading"></p><ol class="ts-roadmap"></ol><div class="ts-controls"><button type="button" class="ts-prev">前の段階</button><output class="ts-position"></output><button type="button" class="ts-next">次の段階</button><button type="button" class="ts-start">説明を最初へ</button></div><div class="ts-body" aria-live="polite"></div><details class="ts-details"><summary>計算の内訳・確かめること</summary><div></div></details><p class="ts-help">説明の前後移動では値を変更しません。条件は上の操作欄で変更できます。数値も戻すときは、このテーマのリセットを使います。</p>';
+    const columns = result?.closest('.layout, .workspace');
+    if (columns) columns.after(panel);
+    else (result || section.querySelector('.explain') || section.lastElementChild).before(panel);
+    let index = 0;
+    const draw = () => {
+      try {
+      const problem = document.getElementById(definition.id + '-error')?.textContent.trim();
+      if (problem) throw Error(problem);
+      const steps = definition.steps();
+      index = Math.min(index, steps.length - 1);
+      panel.querySelector('.ts-heading').textContent = definition.title;
+      const roadmap = panel.querySelector('.ts-roadmap');
+      roadmap.replaceChildren(...steps.map((step, i) => {
+        const item = document.createElement('li');
+        item.textContent = step.title;
+        if (i === index) item.setAttribute('aria-current', 'step');
+        return item;
+      }));
+      panel.querySelector('.ts-position').textContent = `現在 ${index + 1}／${steps.length}`;
+      panel.querySelector('.ts-prev').disabled = index === 0;
+      panel.querySelector('.ts-next').disabled = index === steps.length - 1;
+      panel.querySelector('.ts-body').innerHTML = `<h3>${index + 1}. ${steps[index].title}</h3>${steps[index].body}`;
+      panel.querySelector('.ts-details > div').innerHTML = definition.details();
+      } catch (error) {
+        panel.querySelector('.ts-body').textContent = '入力を確認するか、このテーマをリセットしてください。' + error.message;
+        panel.querySelector('.ts-details > div').textContent = '';
+        panel.querySelector('.ts-prev').disabled = true;
+        panel.querySelector('.ts-next').disabled = true;
+      }
+    };
+    panel.querySelector('.ts-prev').onclick = () => { index--; draw(); };
+    panel.querySelector('.ts-next').onclick = () => { index++; draw(); };
+    panel.querySelector('.ts-start').onclick = () => { index = 0; draw(); };
+    section.addEventListener('click', event => {
+      if (event.target.closest('button')?.id.includes('reset')) {
+        index = 0;
+        panel.querySelector('details').open = false;
+        queueMicrotask(draw);
+      }
+    });
+    for (const eventName of ['input', 'change']) section.addEventListener(eventName, () => queueMicrotask(draw));
+    if (result) new MutationObserver(draw).observe(result, {childList:true, subtree:true, characterData:true});
+    draw();
+  }
+}
+
+{
+const f=n=>n===null?'未定義':Number(n).toFixed(6),p=s=>'<p>'+s+'</p',boxes=xs=>'<div class="ts-flow">'+xs.map(([k,v])=>'<div class="ts-card"><strong>'+esc(k)+'</strong>'+esc(v)+'</div>').join('<span>→</span>')+'</div>';
+const morph=()=>{const lex=NLP.clone(NLP.LEXICON);lex.find(([word])=>word==='活')[2]=num('cost');return NLP.analyze($('text').value,lex);};
+function skipgramUpdateExplanation(state, initial, rate) {
+  if (state.action === 'first') {
+    return p('今回更新に使ったのは猫→がの一組です。猫の第1成分は、更新前の値から学習率×勾配を引いて求めます。') +
+      p(f(initial[0][0]) + ' − ' + rate + ' × ' + f(state.before.grad_in[0]) + ' ≈ ' + f(state.inputs[0][0]) + '。');
+  }
+  if (state.action === 'run') {
+    return p(state.mode + '。猫の第1成分は ' + f(initial[0][0]) + ' → ' + f(state.inputs[0][0]) + '。') +
+      p('確率表の「が」はこの一問の予測です。グラフでは全16組の平均損失が ' +
+        f(state.history[0]) + ' → ' + f(state.history.at(-1)) + ' と変化したかを確かめましょう。');
+  }
+  return p('いまは学習前です。「最初の1組を更新」を押し、猫の入力行と五つの語の出力行のどの値が動くかを確かめましょう。');
+}
+installTeachingSteps([
+{id:'morph',title:'文字のどこで区切るかを比べる',steps:()=>{const r=morph();return [
+{title:'文字と境界',body:boxes(Array.from($('text').value).map((v,i)=>[i+'→'+(i+1),v]))+p('文字の間に0から順に境界番号を付けます。「研究生活」なら、研究は0→2、研究生は0→3の候補です。')},
+{title:'辞書の候補',body:table(['開始','終了','候補','コスト'],r.edges.filter(e=>e.pos!=='未知').map(e=>[e.start,e.end,e.word,e.cost]))+p('同じ開始位置から複数の候補が出ます。長い語を先に選ぶだけでは、後ろまで含めた最小コストは決まりません。')},
+{title:'最後までつなぐ',body:($('text').value==='研究生活' ? p('研究＋生活は1＋1＝2。研究生＋活は1＋'+num('cost')+'＝'+(1+num('cost'))+'。最後までつながる二つの道を比べます。') : '')+p(r.tokens.length ? '選んだ語のコストを順に足すと、'+esc(pathCost(r.tokens))+' ＝ '+r.cost+'。' : '上の欄に調べたい文を入力してください。')},
+{title:'結果を読む',body:p('低コストの経路を辞書規約に従って選んでいます。人間が理解した意味の正しさを保証する値ではありません。辞書にない文字には1文字ずつ未知語コスト10を使います。')}
+];},details:()=>p('基準の「研究生活」で活のコストを0にすると、研究生＋活の合計は1となり分割が変わります。同点なら辞書順の規約で選びます。字種分割は漢字をひとまとまりにするだけなので、この違いを区別できません。')},
+{id:'bigram',title:'次の語を、実際に数えてから割合にする',steps:()=>{const c=corpus($('bg-extra').checked),r=NLP.bigram(c,$('context').value,num('alpha')),a=num('alpha');return [
+{title:'文を用意',body:boxes(c.map((s,i)=>['文書'+(i+1),s.join(' ')]))+p('数える範囲はこの小さなコーパスです。文書末には文末記号を追加します。')},
+{title:'隣の語を数える',body:p('選択した直前の語は「'+esc(wordLabel(r.context))+'」。その直後の語を全ての文で数えると '+r.total+' 件です。')+table(['次の語','回数'],r.vocab.map((w,i)=>[wordLabel(w),r.counts[i]]))},
+{title:'全候補に同じ数を足す',body:p('候補は文末を含む '+r.vocab.length+' 種類。各回数にα='+a+'を足します。分母も '+r.total+'＋'+a+'×'+r.vocab.length+'＝'+f(r.denominator)+' に増やします。')+p(a===0 ? 'いまは仮の票を足していません。未観測の組の確率は0です。' : '各候補に同じ票数を足したので、分母にもその合計を足します。')},
+{title:'確率を比較',body:table(['次の語','(回数＋α)÷分母','確率'],r.vocab.map((w,i)=>[wordLabel(w),'('+r.counts[i]+'+'+a+') / '+r.denominator,r.probabilities[i]]))+p('基準の「が」、α=1では眠ると走るが各3/10。1文を追加し、どの回数と分母が変わるか確認します。')}
+];},details:()=>p('基準の「が」の後は眠る2回・走る2回です。α=0なら各2/4=0.5。α=1では他の4候補にも1/10ずつ割り当てるため、眠ると走るは各0.3になります。')},
+{id:'tfidf',title:'文書内の回数と、現れる文書数を分ける',steps:()=>{const c=corpus($('doc-extra').checked),r=NLP.tfidf(c),i=r.vocab.indexOf('猫');return [
+{title:'対象の文書',body:boxes([['調べる文書',c[0].join(' ')],['全体の文書数',c.length]])+p('先頭文書の各語に点数を付けます。他の文書も、語の珍しさを求めるために使います。')},
+{title:'文書の中の割合 TF',body:p('「猫」は先頭文書で '+r.counts[0][i]+' 回、文書は '+c[0].length+' 語。TF='+r.counts[0][i]+'÷'+c[0].length+'='+f(r.tf[0][i])+'。')},
+{title:'何文書にあるか DF',body:p('「猫」がある文書は '+r.df[i]+' 件です。1文書に何回出ても、DFではその文書を1件と数えます。')+p('IDF = log(全'+c.length+'文書 ÷ '+r.df[i]+'文書) = '+f(r.idf[i])+'。このlogは自然対数です。')},
+{title:'二つを掛ける',body:boxes([['TF',f(r.tf[0][i])],['IDF',f(r.idf[i])],['TF-IDF',f(r.scores[0][i])]])+p('全ての文書にある「が」はIDF=log(1)=0です。文書を追加すると、先頭文書が同じでも珍しさが変わります。')}
+];},details:()=>p('文書内の出現回数と、出現する文書数を混ぜないでください。TF-IDFが高い語はこのコーパスでの文書特徴候補です。文章の意味や重要性を人間のように理解したことは示しません。')},
+{id:'vectors',title:'同じ列同士の数を掛けて比べる',steps:()=>{const r=NLP.representations(NLP.CORPUS,$('representation').value==='onehot'?1:num('window')),m=r[$('representation').value],a=m[0],b=m[3],v=NLP.cosine(a,b);return [
+{title:'列の名前をそろえる',body:boxes([['列の順序',r.vocab.join(' / ')],['猫',a.join(', ')],['犬',b.join(', ')]])+p('同じ列は同じ語を表します。one-hotはその語の列だけ1、共起は周辺に現れた語の回数です。')},
+{title:'同じ列を掛けて足す',body:p(a.map((x,i)=>x+'×'+b[i]).join(' ＋ ')+' = 内積 '+f(v.dot)+'。')+p('共起の窓幅を変えると、どの周辺語を数えるかが変わります。')},
+{title:'長さで割る',body:p('猫の長さ '+f(v.norm_a)+'、犬の長さ '+f(v.norm_b)+'。内積を両方の長さの積で割ると '+f(v.cosine)+'。これがコサイン類似度です。')},
+{title:'何が似ているのか',body:p('基準の窓幅1では猫も犬も「が」の隣に2回現れるため、共起ベクトルが一致します。一方、one-hotでは別の列が1なので内積は0です。')+p('ここで似ているのは表現上の使われ方です。単語の意味が完全に同じとは言えません。')}
+];},details:()=>p('成分が全て0のベクトルでは長さが0になり、コサイン類似度は未定義です。数を数える共起表現と、損失から重みを学習するSkip-gramを区別してください。')},
+{id:'skipgram',title:'猫から、周辺の「が」を予測する',steps:()=>{const state=teachingSkipgramState,[a,b]=NLP.initialVectors(5),r=NLP.objective(a,b,0,1),rate=num('rate');return [
+{title:'教師となる組',body:boxes([['文','猫 が 眠る'],['中心語','猫'],['当てたい周辺語','が']])+p('窓幅1で文の各位置から組を作ると、4文で16組です。猫→がと、が→猫は別の組です。')},
+{title:'2個ずつ掛けてスコアへ',body:p('初期の猫ベクトル ['+a[0].map(f).join(', ')+'] と、がの出力ベクトル ['+b[1].map(f).join(', ')+'] の内積を求めます。')+p(a[0].map((v,i)=>f(v)+'×('+f(b[1][i])+')').join(' ＋ ')+' = '+f(a[0].reduce((s,v,i)=>s+v*b[1][i],0))+'。他の4語にも同じ計算をします。')},
+{title:'正解の確率から損失',body:p('5スコアをsoftmaxで5確率にします。初期の「が」の確率は '+f(r.probabilities[1])+'、損失 −log(その確率) = '+f(r.loss)+'。')+p('現在の計算状態：'+esc(state.mode)+'。「が」の現在確率は '+f(state.after.probabilities[1])+'。')},
+{title:'二種類のベクトルを更新',body:skipgramUpdateExplanation(state, a, rate)}
+];},details:()=>{const s=teachingSkipgramState;return table(['語','現在の入力1','入力2','出力1','出力2'],['猫','が','眠る','犬','走る'].map((w,i)=>[w,...s.inputs[i],...s.outputs[i]]))+p('更新前に全勾配を求めてから更新します。現在の値は既存の学習処理から取得しており、説明用の別学習は行いません。初期計算の式と現在の表を区別してください。');}},
+{id:'speech',title:'音の手掛かりと、言葉の手掛かりを合わせる',steps:()=>{const a=num('acoustic'),b=num('prior'),w=num('weight'),r=NLP.recognize([a,1-a],[b,1-b],w);return [
+{title:'同じ音の候補',body:boxes([['候補1','雨'],['候補2','飴']])+p('この画面は録音を認識していません。人工的に与えた2候補の値を比較する計算例です。')},
+{title:'二つの手掛かり',body:table(['候補','音響尤度','事前確率'],[['雨',a,b],['飴',1-a,1-b]])+p('音響尤度は音の合いやすさ、事前確率は言葉の現れやすさです。異なる情報として入力します。')},
+{title:'logを使って合成',body:table(['候補','log音響','λ×log事前','合計'],r.candidates.map((name,i)=>[name,Math.log([a,1-a][i]),w*Math.log([b,1-b][i]),r.scores[i]]))+p('λ='+w+'。負の数同士でも、大きい方を選びます。0に近い方が大きいことに注意します。')},
+{title:'候補を選ぶ',body:p('選ばれた候補は「'+r.winner+'」。基準では音だけなら雨、言語情報を加えると飴です。λだけを0に変えて比べましょう。')+p('これは候補間の順位です。必ず実際の発話に合う保証ではありません。')}
+];},details:()=>p('基準では雨の音響0.6、事前0.2、飴の音響0.4、事前0.8。λ=1なら積で雨0.12・飴0.32を比べるのと同じ順位になります。logで計算するためスコア自体は確率ではありません。')}
+]);
+}
+
+</script>
+<!-- teaching-steps:end -->
+    </body>
+</html>
