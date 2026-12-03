@@ -1,0 +1,3587 @@
+<!DOCTYPE html>
+<html lang="ja">
+    <head>
+        <meta charset="utf-8">
+        <title>詳細な副教材｜第11回 画像認識</title>
+        <meta name="description"
+              content="画像の二値化・特徴抽出・テンプレート照合を小さな数値例で理解する">
+        <meta name="author" content="白濵 成希">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-status-bar-style"
+              content="black-translucent">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="stylesheet" href="libs/reveal.js/4.3.1/reset.css">
+        <link rel="stylesheet" href="libs/reveal.js/4.3.1/reveal.css">
+        <link rel="stylesheet"
+              href="libs/reveal.js/4.3.1/plugin/menu/font-awesome/css/all.css">
+        <!-- highlight Theme -->
+        <link rel="stylesheet"
+              href="libs/highlight.js/11.3.1/styles/monokai.min.css">
+        <link rel="stylesheet"
+              href="libs/reveal.js/4.3.1/plugin/chalkboard/style.css">
+        <link rel="stylesheet"
+              href="libs/reveal.js/4.3.1/plugin/customcontrols/style.css">
+        <!-- Revealjs Theme -->
+        <link rel="stylesheet"
+              href="libs/reveal.js/4.3.1/theme/white.css"
+              id="theme">
+        <link rel="stylesheet" href="libs/styles/tasklist.css">
+        <link rel="stylesheet" href="libs/styles/iota.css">
+        <link rel="stylesheet" href="libs/styles/layout.css">
+        <!-- Revealjs Theme -->
+        <!-- css list -->
+        <link rel="stylesheet" href="style.css">
+    </head>
+    <body>
+        <div class="reveal">
+            <!-- Any section element inside of this container is displayed as a slide -->
+            <div class="slides">
+<section>
+<!-- 1: 案内を読み、数字の形と矢印の向きを手掛かりにする -->
+<div class="slide-body vision-lesson">
+<p class="eyebrow">
+廊下の教室案内
+</p>
+<h2>第11回 画像認識</h2>
+<p>人工知能概論　2026年12月10日（木）　白濵 成希</p>
+<svg class="room-sign" viewBox="0 0 36 13" role="img" aria-label="教室案内に208と右向きの矢印">
+<path class="room-two" transform="translate(3 3)"></path> <path class="room-zero" transform="translate(10 3)"></path> <path class="room-eight" transform="translate(17 3)"></path> <path class="room-arrow" transform="translate(25 3)"></path>
+</svg>
+<p><strong>何号室の案内ですか。どちらへ進みますか。</strong></p>
+</div>
+<audio controls src="./voiceovers/slide_01.mp3" type="audio/mpeg">
+</audio>
+<aside class="notes">
+廊下でこの表示を見かけたとします。何号室へ、どちらに進めばよいでしょう。まず、案内を見て答えてみてください。 二つの答えを出したとき、目を向けた場所は同じでしたか。部屋の番号を読むときに見たところと、進む向きを知るために見たところを、それぞれ指してみましょう。
+</aside>
+</section>
+<section>
+<!-- 2: 数字の位置を見つける問いとその形を読む問いを分ける -->
+<div class="slide-body vision-lesson">
+<p class="eyebrow">
+画像から答えを取り出す
+</p>
+<h2>案内の画像から「208」を読み取るには？</h2>
+<svg class="room-sign room-sign-small" viewBox="0 0 36 13" role="img" aria-label="208の数字を枠で囲んだ教室案内">
+<path class="room-two" transform="translate(3 3)"></path> <path class="room-zero" transform="translate(10 3)"></path> <path class="room-eight" transform="translate(17 3)"></path> <path class="room-arrow" transform="translate(25 3)"></path> <rect class="room-frame" x="2.5" y="2.5" width="20" height="8"></rect>
+</svg>
+<p><strong>どこにある？</strong>　数字が並ぶ場所を囲む。　<strong>何と書いてある？</strong>　枠の中の形から「208」と読む。</p>
+<p><strong>画像認識</strong>では、画像を手掛かりに「何が、どこにあるか」を答える。今日は <strong>明暗を見る → 形を測る → 見本と比べる</strong> の順に試そう。</p>
+<p><a href="interactive.html" target="_blank" rel="noopener">操作教材</a> ／ <a href="interactive-guide.html" target="_blank" rel="noopener">操作マニュアル</a> ／ <a href="programs/guide.html" target="_blank" rel="noopener">プログラム解説</a></p>
+</div>
+<audio controls src="./voiceovers/slide_02.mp3" type="audio/mpeg">
+</audio>
+<aside class="notes">
+二百八号室へ、右ですね。番号を読むときは数字が並ぶ部分を見て、進む向きを決めるときは矢印の先を見ました。写真から教室番号を文字として取り出したいとき、まず数字はどこにあるでしょう。枠を見てください。次に、その中の形を一つずつ読みます。位置と文字では、求める答えが違います。 今日はまず明るいところと暗いところを見分け、選んだ部分の広さや位置を測ります。最後に、小さな見本と並びを比べ、似た場所を探します。自習では、操作の前に結果を一つ予想し、条件を一つだけ変えてください。そのテーマのリセットで元に戻せます。
+</aside>
+</section>
+<section>
+<!-- 3: 同じ案内図の枠を順にたどって画素を導入する -->
+<div class="slide-body vision-lesson">
+<p class="eyebrow">
+案内を拡大してみる
+</p>
+<h2>「8」のふちを拡大すると、何が見える？</h2>
+<div class="room-zoom">
+<div>
+<strong>案内全体</strong> <svg class="room-sign" viewBox="0 0 36 13" role="img" aria-label="枠は最後の数字8"> <path class="room-two" transform="translate(3 3)"></path> <path class="room-zero" transform="translate(10 3)"></path> <path class="room-eight" transform="translate(17 3)"></path> <path class="room-arrow" transform="translate(25 3)"></path> <rect class="room-frame" x="16.5" y="2.5" width="6" height="8"></rect> </svg>
+</div>
+<div>
+<strong>数字の8</strong> <svg class="room-sign" viewBox="16 2 7 9" role="img" aria-label="8の左上のふちを枠で指定"> <path class="room-eight" transform="translate(17 3)"></path> <rect class="room-frame" x="17" y="3" width="3" height="3"></rect> </svg>
+</div>
+<div>
+<strong>ふち</strong> <svg class="room-sign" viewBox="17 3 3 3" role="img" aria-label="囲んだ3行3列の拡大。緑と白のマスが文字のふちで接する"> <path class="room-eight" transform="translate(17 3)"></path> <path class="room-grid-lines" d="M18 3v3 M19 3v3 M17 4h3 M17 5h3"></path> </svg>
+</div>
+</div>
+<p>案内の枠は「8」。その左上の小さな枠を広げると、緑と白の境目に四角いマスが見える。<strong>この一マスが画素</strong>。</p>
+<p>カラー画像では、各画素の色を赤・緑・青（RGB）の強さで表せる。次は各マスの<strong>明るさ</strong>に注目しよう。</p>
+</div>
+<audio controls src="./voiceovers/slide_03.mp3" type="audio/mpeg">
+</audio>
+<aside class="notes">
+案内全体の枠は、最後の数字の八を指しています。数字の八だけを大きくした図で、左上の枠を見つけてください。「ふち」と書かれた図は、同じところをさらに大きくしたものです。上の段を目でたどると、緑の隣に白がありますね。この四角い一マスを画素と呼びます。 元の緑も白も、一マスずつ赤、緑、青の強さで記録できます。では、文字の線と背景を明るさで分けたいとき、どこに境目を置けばよいでしょう。次は手で数えられる小さな画像で試しましょう。
+</aside>
+</section>
+<section>
+<!-- 4: 練習画像に移り、自分で明るさの境目を決める -->
+<div class="slide-body vision-lesson">
+<p class="eyebrow">
+画素を数える
+</p>
+<h2>どこまでを明るい部分として拾う？</h2>
+<p>文字の線を拾う準備として、計算用の練習画像で明るさの境目を決めよう。</p>
+<table class="pixel-grid">
+<caption>
+練習画像（5行×5列）
+</caption>
+<thead>
+<tr>
+<th scope="col">
+行＼列
+</th>
+<th scope="col">
+0
+</th>
+<th scope="col">
+1
+</th>
+<th scope="col">
+2
+</th>
+<th scope="col">
+3
+</th>
+<th scope="col">
+4
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">
+0
+</th>
+<td class="level-0">
+0
+</td>
+<td class="level-0">
+0
+</td>
+<td class="level-0">
+0
+</td>
+<td class="level-0">
+0
+</td>
+<td class="level-0">
+0
+</td>
+</tr>
+<tr>
+<th scope="row">
+1
+</th>
+<td class="level-0">
+0
+</td>
+<td class="level-2">
+2
+</td>
+<td class="level-2">
+2
+</td>
+<td class="level-2">
+2
+</td>
+<td class="level-0">
+0
+</td>
+</tr>
+<tr>
+<th scope="row">
+2
+</th>
+<td class="level-0">
+0
+</td>
+<td class="level-2">
+2
+</td>
+<td class="level-9">
+9
+</td>
+<td class="level-2">
+2
+</td>
+<td class="level-0">
+0
+</td>
+</tr>
+<tr>
+<th scope="row">
+3
+</th>
+<td class="level-0">
+0
+</td>
+<td class="level-2">
+2
+</td>
+<td class="level-2">
+2
+</td>
+<td class="level-2">
+2
+</td>
+<td class="level-0">
+0
+</td>
+</tr>
+<tr>
+<th scope="row">
+4
+</th>
+<td class="level-0">
+0
+</td>
+<td class="level-0">
+0
+</td>
+<td class="level-0">
+0
+</td>
+<td class="level-0">
+0
+</td>
+<td class="level-0">
+0
+</td>
+</tr>
+</tbody>
+</table>
+<p><strong>明るい部分は何マス？</strong>　数えたところを指で囲んでみよう。</p>
+</div>
+<audio controls src="./voiceovers/slide_04.mp3" type="audio/mpeg">
+</audio>
+<aside class="notes">
+ここからは別の練習画像を使います。五行五列の一マスに、一つの明るさを入れました。黒い外側から内側に目を移すと、灰色の部分と、ひときわ明るい中心が見えます。明るいのは何マスでしょう。自分ならどこまでを含めるか、いま指で囲んでみましょう。 数を一つ決めたら、その答えになるように、隣の人にも同じ場所を囲んでもらうには、どう言えばよいか考えてみてください。
+</aside>
+</section>
+<section>
+<!-- 5: 二つの数え方を画素値と座標で言い分ける -->
+<div class="slide-body vision-lesson">
+<p class="eyebrow">
+画素を数える
+</p>
+<h2>何を「明るい」と数えた？</h2>
+<table class="pixel-grid">
+<caption>
+画素値が大きいほど明るい
+</caption>
+<thead>
+<tr>
+<th scope="col">
+行＼列
+</th>
+<th scope="col">
+0
+</th>
+<th scope="col">
+1
+</th>
+<th scope="col">
+2
+</th>
+<th scope="col">
+3
+</th>
+<th scope="col">
+4
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">
+0
+</th>
+<td class="level-0">
+0
+</td>
+<td class="level-0">
+0
+</td>
+<td class="level-0">
+0
+</td>
+<td class="level-0">
+0
+</td>
+<td class="level-0">
+0
+</td>
+</tr>
+<tr>
+<th scope="row">
+1
+</th>
+<td class="level-0">
+0
+</td>
+<td class="level-2">
+2
+</td>
+<td class="level-2">
+2
+</td>
+<td class="level-2">
+2
+</td>
+<td class="level-0">
+0
+</td>
+</tr>
+<tr>
+<th scope="row">
+2
+</th>
+<td class="level-0">
+0
+</td>
+<td class="level-2">
+2
+</td>
+<td class="level-9">
+9
+</td>
+<td class="level-2">
+2
+</td>
+<td class="level-0">
+0
+</td>
+</tr>
+<tr>
+<th scope="row">
+3
+</th>
+<td class="level-0">
+0
+</td>
+<td class="level-2">
+2
+</td>
+<td class="level-2">
+2
+</td>
+<td class="level-2">
+2
+</td>
+<td class="level-0">
+0
+</td>
+</tr>
+<tr>
+<th scope="row">
+4
+</th>
+<td class="level-0">
+0
+</td>
+<td class="level-0">
+0
+</td>
+<td class="level-0">
+0
+</td>
+<td class="level-0">
+0
+</td>
+<td class="level-0">
+0
+</td>
+</tr>
+</tbody>
+</table>
+<p>灰色も含めると <strong>8＋1＝9マス</strong>。白だけなら <strong>1マス</strong>。</p>
+<p>左上は (0,0)。行は下へ、列は右へ数える。中心 (2,2) の画素値は9。</p>
+</div>
+<audio controls src="./voiceovers/slide_05.mp3" type="audio/mpeg">
+</audio>
+<aside class="notes">
+灰色を含めて囲んだ人は、中心のまわりの八マスに、白い一マスを足しました。白だけを囲んだ人も、同じ画像を見ています。違ったのは明るいと数える境目です。 先ほどの案内と同じように、一マスずつ見ていきましょう。このグレースケール画像では、一つの数がその場所の明るさを表します。これから場所を言うときは行、列の順です。左上から二つ下、二つ右へ進むと、中心の九を指せます。
+</aside>
+</section>
+<section>
+<!-- 6: 等号を含まない規則を具体的な一画素に当てはめる -->
+<div class="slide-body vision-lesson">
+<p class="eyebrow">
+画素を数える
+</p>
+<h2>境目と同じ「2」を残す？</h2>
+<table class="pixel-grid">
+<caption>
+枠は (1,2)。中心の一つ上
+</caption>
+<thead>
+<tr>
+<th scope="col">
+行＼列
+</th>
+<th scope="col">
+0
+</th>
+<th scope="col">
+1
+</th>
+<th scope="col">
+2
+</th>
+<th scope="col">
+3
+</th>
+<th scope="col">
+4
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">
+0
+</th>
+<td class="level-0">
+0
+</td>
+<td class="level-0">
+0
+</td>
+<td class="level-0">
+0
+</td>
+<td class="level-0">
+0
+</td>
+<td class="level-0">
+0
+</td>
+</tr>
+<tr>
+<th scope="row">
+1
+</th>
+<td class="level-0">
+0
+</td>
+<td class="level-2">
+2
+</td>
+<td class="level-2 in-window north south west east">
+2
+</td>
+<td class="level-2">
+2
+</td>
+<td class="level-0">
+0
+</td>
+</tr>
+<tr>
+<th scope="row">
+2
+</th>
+<td class="level-0">
+0
+</td>
+<td class="level-2">
+2
+</td>
+<td class="level-9">
+9
+</td>
+<td class="level-2">
+2
+</td>
+<td class="level-0">
+0
+</td>
+</tr>
+<tr>
+<th scope="row">
+3
+</th>
+<td class="level-0">
+0
+</td>
+<td class="level-2">
+2
+</td>
+<td class="level-2">
+2
+</td>
+<td class="level-2">
+2
+</td>
+<td class="level-0">
+0
+</td>
+</tr>
+<tr>
+<th scope="row">
+4
+</th>
+<td class="level-0">
+0
+</td>
+<td class="level-0">
+0
+</td>
+<td class="level-0">
+0
+</td>
+<td class="level-0">
+0
+</td>
+<td class="level-0">
+0
+</td>
+</tr>
+</tbody>
+</table>
+<p>境目の値を<strong>しきい値</strong>と呼ぶ。画素値 <strong>&gt; しきい値</strong> なら1、それ以外は0。</p>
+<p>しきい値を1から2へ上げたら、枠の2はどうなる？　中心の9は？</p>
+</div>
+<audio controls src="./voiceovers/slide_06.mp3" type="audio/mpeg">
+</audio>
+<aside class="notes">
+先ほどの数え方を、だれでも繰り返せる規則にしてみましょう。枠の画素は行一、列二です。値は二です。しきい値が一なら、二は一より大きいので、この場所には一を書きます。 しきい値だけを二に上げます。二は二より大きい、と言えるでしょうか。枠の場所に書く数と、その一つ下の中心に書く数を、それぞれ予想してから次へ進みましょう。
+</aside>
+</section>
+<section>
+<!-- 7: 二値化の前景数を数え直す -->
+<div class="slide-body vision-lesson">
+<p class="eyebrow">
+画素を数える
+</p>
+<h2>等しい8マスが外れ、中心だけが残る</h2>
+<p>元画像の各マスを同じ位置の0か1に置き換える。これが<strong>二値化</strong>。1を前景、0を背景とする。</p>
+<table>
+<thead>
+<tr>
+<th>しきい値</th>
+<th>(1,2) の2</th>
+<th>(2,2) の9</th>
+<th>前景の個数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>8＋1＝9</td>
+</tr>
+<tr>
+<td>2</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td>9</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<p><a href="interactive.html#pixels" target="_blank" rel="noopener">「画素と二値化」でしきい値を1 → 2 → 9にする</a></p>
+</div>
+<audio controls src="./voiceovers/slide_07.mp3" type="audio/mpeg">
+</audio>
+<aside class="notes">
+表の真ん中の行を横に読みましょう。枠の二は境目に等しいのでゼロです。同じ値が周りに八つあり、八つとも外れます。中心の九だけは二を超えるので一です。しきい値を九にすると、その中心も等しくなって外れます。 右端は、この条件を通った画素の数です。操作教材でしきい値だけを動かし、画像の同じ場所に注目すると、表の三行を自分でも確かめられます。
+</aside>
+</section>
+<section>
+<!-- 8: 明るさの加算が上限で飽和することを確かめる -->
+<div class="slide-body vision-lesson">
+<p class="eyebrow">
+画像の見方
+</p>
+<h2>画像全体を少し明るくすると？</h2>
+<p>8ビットのグレースケールでは、黒が0、白が255。RGBのカラー画像は赤・緑・青の3成分を持つ。</p>
+<table>
+<thead>
+<tr>
+<th>元の画素値</th>
+<th>10を足す</th>
+<th>0〜255に収めた画素値</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2</td>
+<td>12</td>
+<td>12</td>
+</tr>
+<tr>
+<td>250</td>
+<td>260</td>
+<td>255</td>
+</tr>
+<tr>
+<td>251</td>
+<td>261</td>
+<td>255</td>
+</tr>
+</tbody>
+</table>
+<p>上限で違いが消えることを<strong>飽和</strong>という。後半の明るさ比較では範囲内の値を使う。</p>
+</div>
+<audio controls src="./voiceovers/slide_08.mp3" type="audio/mpeg">
+</audio>
+<aside class="notes">
+足し算でも、元の違いを保てるとは限りません。二に十を足せば十二です。ところが、二百五十と二百五十一に十を足すと、八ビットで表せる上限をどちらも超えます。右の列では、両方とも二百五十五です。 後半では明るさを十だけ上げた画像を比べます。そこで「すべての画素が十ずつ増えた」と言えるように、上限に届かない入力を使います。
+</aside>
+</section>
+<section>
+<!-- 9: 窓の左上と出力の座標を対応させる -->
+<div class="slide-body vision-lesson">
+<p class="eyebrow">
+窓で画素の値を変える
+</p>
+<h2>入力の9マスは、出力のどこに届く？</h2>
+<p>中心の点が紙の汚れなら消したい。<strong>濁点の一部なら？</strong></p>
+<div class="grid-pair">
+<table class="pixel-grid">
+<caption>
+入力　太枠が3×3の窓
+</caption>
+<thead>
+<tr>
+<th scope="col">
+行＼列
+</th>
+<th scope="col">
+0
+</th>
+<th scope="col">
+1
+</th>
+<th scope="col">
+2
+</th>
+<th scope="col">
+3
+</th>
+<th scope="col">
+4
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">
+0
+</th>
+<td>
+0
+</td>
+<td>
+0
+</td>
+<td>
+0
+</td>
+<td>
+0
+</td>
+<td>
+0
+</td>
+</tr>
+<tr>
+<th scope="row">
+1
+</th>
+<td>
+0
+</td>
+<td class="in-window north west">
+2
+</td>
+<td class="in-window north">
+2
+</td>
+<td class="in-window north east">
+2
+</td>
+<td>
+0
+</td>
+</tr>
+<tr>
+<th scope="row">
+2
+</th>
+<td>
+0
+</td>
+<td class="in-window west">
+2
+</td>
+<td class="in-window room-bright-point">
+9
+</td>
+<td class="in-window east">
+2
+</td>
+<td>
+0
+</td>
+</tr>
+<tr>
+<th scope="row">
+3
+</th>
+<td>
+0
+</td>
+<td class="in-window south west">
+2
+</td>
+<td class="in-window south">
+2
+</td>
+<td class="in-window south east">
+2
+</td>
+<td>
+0
+</td>
+</tr>
+<tr>
+<th scope="row">
+4
+</th>
+<td>
+0
+</td>
+<td>
+0
+</td>
+<td>
+0
+</td>
+<td>
+0
+</td>
+<td>
+0
+</td>
+</tr>
+</tbody>
+</table>
+<table class="pixel-grid">
+<caption>
+出力の1マス
+</caption>
+<thead>
+<tr>
+<th scope="col">
+行＼列
+</th>
+<th scope="col">
+0
+</th>
+<th scope="col">
+1
+</th>
+<th scope="col">
+2
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">
+0
+</th>
+<td>
+・
+</td>
+<td>
+・
+</td>
+<td>
+・
+</td>
+</tr>
+<tr>
+<th scope="row">
+1
+</th>
+<td>
+・
+</td>
+<td class="in-window north south west east">
+・
+</td>
+<td>
+・
+</td>
+</tr>
+<tr>
+<th scope="row">
+2
+</th>
+<td>
+・
+</td>
+<td>
+・
+</td>
+<td>
+・
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>窓の左上 <strong>(1,1) → 出力 (1,1)</strong>。窓の中心は入力 (2,2)。</p>
+<p>窓が収まる位置だけを1マスずつ進む（valid）。左上は行・列とも0〜2。出力は3×3。</p>
+</div>
+<audio controls src="./voiceovers/slide_09.mp3" type="audio/mpeg">
+</audio>
+<aside class="notes">
+暗い紙に白い字が書いてあるとします。中心の小さな白い点が汚れなら消したいですね。でも「が」の濁点なら、消すと文字の読みが変わります。その点の明るさだけでは役割は決まりません。まずは、周りも使って点の見え方がどう変わるかを試します。 入力の太枠を指でなぞりましょう。行番号が一から三、列番号も一から三の範囲にある九個の値を使います。窓の左上は行一、列一です。出力の表で行一、列一を指してください。九個から計算した一つの結果を書く場所です。点はまだ値を書いていない場所です。 窓のまん中の九は、元画像では行二、列二にあります。結果を置く場所は窓の左上で決めます。窓をはみ出さずに置けるのは縦に三通り、横に三通りです。
+</aside>
+</section>
+<section>
+<!-- 10: 同じ九つから平均と中央値を予想する -->
+<div class="slide-body vision-lesson">
+<p class="eyebrow">
+窓で画素の値を変える
+</p>
+<h2>一つだけ明るい点は残るだろうか</h2>
+<table class="pixel-grid">
+<caption>
+中央の窓を拡大（番号は窓の中）
+</caption>
+<thead>
+<tr>
+<th scope="col">
+行＼列
+</th>
+<th scope="col">
+0
+</th>
+<th scope="col">
+1
+</th>
+<th scope="col">
+2
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">
+0
+</th>
+<td>
+2
+</td>
+<td>
+2
+</td>
+<td>
+2
+</td>
+</tr>
+<tr>
+<th scope="row">
+1
+</th>
+<td>
+2
+</td>
+<td>
+9
+</td>
+<td>
+2
+</td>
+</tr>
+<tr>
+<th scope="row">
+2
+</th>
+<td>
+2
+</td>
+<td>
+2
+</td>
+<td>
+2
+</td>
+</tr>
+</tbody>
+</table>
+<p><strong>平均</strong>は全部を足して9で割る。<strong>メディアン（中央値）</strong>は小さい順に並べて5番目を取る。</p>
+<p>どちらの結果が、周囲の2より大きくなるだろう？</p>
+</div>
+<audio controls src="./voiceovers/slide_10.mp3" type="audio/mpeg">
+</audio>
+<aside class="notes">
+左上から横に三つずつ読みましょう。二が八つと、九が一つあります。真ん中の場所には、どちらの方法でもこの九個から計算した一つの値を入れます。 まず平均です。二が九つ並んでいたところの一つだけが九に増えた、と考えてみましょう。では、小さい順に並べた五番目も大きくなるでしょうか。二つの方法について予想を決めてください。
+</aside>
+</section>
+<section>
+<!-- 11: 平均の分子と分母を同じ窓に結び付ける -->
+<div class="slide-body vision-lesson">
+<p class="eyebrow">
+窓で画素の値を変える
+</p>
+<h2>平均には、中心が増えた分の9分の1が残る</h2>
+<div class="grid-pair">
+<table class="pixel-grid">
+<caption>
+入力　中央の窓
+</caption>
+<thead>
+<tr>
+<th scope="col">
+行＼列
+</th>
+<th scope="col">
+0
+</th>
+<th scope="col">
+1
+</th>
+<th scope="col">
+2
+</th>
+<th scope="col">
+3
+</th>
+<th scope="col">
+4
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">
+0
+</th>
+<td>
+0
+</td>
+<td>
+0
+</td>
+<td>
+0
+</td>
+<td>
+0
+</td>
+<td>
+0
+</td>
+</tr>
+<tr>
+<th scope="row">
+1
+</th>
+<td>
+0
+</td>
+<td class="in-window north west">
+2
+</td>
+<td class="in-window north">
+2
+</td>
+<td class="in-window north east">
+2
+</td>
+<td>
+0
+</td>
+</tr>
+<tr>
+<th scope="row">
+2
+</th>
+<td>
+0
+</td>
+<td class="in-window west">
+2
+</td>
+<td class="in-window">
+9
+</td>
+<td class="in-window east">
+2
+</td>
+<td>
+0
+</td>
+</tr>
+<tr>
+<th scope="row">
+3
+</th>
+<td>
+0
+</td>
+<td class="in-window south west">
+2
+</td>
+<td class="in-window south">
+2
+</td>
+<td class="in-window south east">
+2
+</td>
+<td>
+0
+</td>
+</tr>
+<tr>
+<th scope="row">
+4
+</th>
+<td>
+0
+</td>
+<td>
+0
+</td>
+<td>
+0
+</td>
+<td>
+0
+</td>
+<td>
+0
+</td>
+</tr>
+</tbody>
+</table>
+<table class="pixel-grid">
+<caption>
+各窓の平均
+</caption>
+<thead>
+<tr>
+<th scope="col">
+行＼列
+</th>
+<th scope="col">
+0
+</th>
+<th scope="col">
+1
+</th>
+<th scope="col">
+2
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">
+0
+</th>
+<td>
+15/9
+</td>
+<td>
+19/9
+</td>
+<td>
+15/9
+</td>
+</tr>
+<tr>
+<th scope="row">
+1
+</th>
+<td>
+19/9
+</td>
+<td class="in-window north south west east">
+25/9
+</td>
+<td>
+19/9
+</td>
+</tr>
+<tr>
+<th scope="row">
+2
+</th>
+<td>
+15/9
+</td>
+<td>
+19/9
+</td>
+<td>
+15/9
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>中央は <strong>(2×8＋9) ÷ 9＝25/9 ≈ 2.78</strong>。</p>
+<p>全部が2なら平均は2。中心が7だけ増えた分、平均は <strong>7/9</strong> 上がる。</p>
+</div>
+<audio controls src="./voiceovers/slide_11.mp3" type="audio/mpeg">
+</audio>
+<aside class="notes">
+平均の出力表で太枠の値を見ましょう。分子の二十五は、入力の太枠にある九個の合計です。分母の九は画素の個数です。中心の九は、もとの二より七だけ大きいので、九個の平均には九分の七だけ余分に残ります。 隣の出力にも同じ方法を使います。窓を一つ右へずらすと、中央の九はまだ窓の中にあります。一つの明るい点が、重なるいくつもの窓の平均に影響します。
+</aside>
+</section>
+<section>
+<!-- 12: 同じ窓で中央値と値の幅の意味を読み分ける -->
+<div class="slide-body vision-lesson">
+<p class="eyebrow">
+窓で画素の値を変える
+</p>
+<h2>並べた5番目には、まだ2がある</h2>
+<p>中央の窓を小さい順に並べる。</p>
+<table>
+<thead>
+<tr>
+<th>順位</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th><strong>5</strong></th>
+<th>6</th>
+<th>7</th>
+<th>8</th>
+<th>9</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>値</td>
+<td>2</td>
+<td>2</td>
+<td>2</td>
+<td>2</td>
+<td><strong>2</strong></td>
+<td>2</td>
+<td>2</td>
+<td>2</td>
+<td>9</td>
+</tr>
+</tbody>
+</table>
+<p><strong>中央値＝2</strong>。明るい点は末尾へ移り、5番目は周囲と同じ値。</p>
+<p>同じ窓で <strong>MAX−MIN＝9−2＝7</strong>。こちらは窓の中の明るさの幅。</p>
+</div>
+<audio controls src="./voiceovers/slide_12.mp3" type="audio/mpeg">
+</audio>
+<aside class="notes">
+中央値を決めるときの「真ん中」は、画像のまん中でしょうか。ここで見るのは大きさの順に並べ直した列です。九は右端に来ます。左から五番目で指を止めると、まだ二です。そのため、出力に周りより明るい点は残りません。 同じ並びで、一番右の九から一番左の二を引くと七です。この七は代表の明るさではなく、窓に含まれる最大値と最小値の開きです。
+</aside>
+</section>
+<section>
+<!-- 13: 中心一画素の変更に応じる量を比較する -->
+<div class="slide-body vision-lesson">
+<p class="eyebrow">
+窓で画素の値を変える
+</p>
+<h2>中心を9から2に戻して確かめる</h2>
+<table>
+<thead>
+<tr>
+<th>中央の窓の出力 (1,1)</th>
+<th>中心9</th>
+<th>中心2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>平均</td>
+<td>25/9</td>
+<td>18/9＝2</td>
+</tr>
+<tr>
+<td>メディアン</td>
+<td>2</td>
+<td>2</td>
+</tr>
+<tr>
+<td>MAX−MIN</td>
+<td>7</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<p><a href="interactive.html#smooth" target="_blank" rel="noopener">「平均とメディアン」で中心画素を変更する</a>。同じ窓で方法を切り替え、最後にリセット。</p>
+</div>
+<audio controls src="./voiceovers/slide_13.mp3" type="audio/mpeg">
+</audio>
+<aside class="notes">
+中心の画素を二に戻すと、九個がすべて二になります。合計は二十五から十八へ減りますが、小さい順の五番目は二のままです。一番大きい値と小さい値も同じになり、幅はゼロです。 操作教材ではまず中央の窓のまま、平均の変化を確かめましょう。次に方法をメディアンへ切り替え、中心だけを変えても出力が二のままかを見てください。
+</aside>
+</section>
+<section>
+<!-- 14: 重みを対応させ符号を予想してから積和に進む -->
+<div class="slide-body vision-lesson">
+<p class="eyebrow">
+窓で画素の値を変える
+</p>
+<h2>中心と上下左右、どちらの寄与が大きい？</h2>
+<div class="grid-pair">
+<table class="pixel-grid">
+<caption>
+入力の中央の窓
+</caption>
+<thead>
+<tr>
+<th scope="col">
+行＼列
+</th>
+<th scope="col">
+0
+</th>
+<th scope="col">
+1
+</th>
+<th scope="col">
+2
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">
+0
+</th>
+<td>
+2
+</td>
+<td>
+2
+</td>
+<td>
+2
+</td>
+</tr>
+<tr>
+<th scope="row">
+1
+</th>
+<td>
+2
+</td>
+<td>
+9
+</td>
+<td>
+2
+</td>
+</tr>
+<tr>
+<th scope="row">
+2
+</th>
+<td>
+2
+</td>
+<td>
+2
+</td>
+<td>
+2
+</td>
+</tr>
+</tbody>
+</table>
+<table class="pixel-grid">
+<caption>
+ラプラシアンの重み
+</caption>
+<thead>
+<tr>
+<th scope="col">
+行＼列
+</th>
+<th scope="col">
+0
+</th>
+<th scope="col">
+1
+</th>
+<th scope="col">
+2
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">
+0
+</th>
+<td>
+0
+</td>
+<td>
+1
+</td>
+<td>
+0
+</td>
+</tr>
+<tr>
+<th scope="row">
+1
+</th>
+<td>
+1
+</td>
+<td>
+-4
+</td>
+<td>
+1
+</td>
+</tr>
+<tr>
+<th scope="row">
+2
+</th>
+<td>
+0
+</td>
+<td>
+1
+</td>
+<td>
+0
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>同じ位置どうしを掛けて足す（<strong>積和</strong>）。四隅は重み0。</p>
+<p>上下左右は各2、中心は9。中心だけ重みが−4のとき、合計は正・ゼロ・負のどれ？</p>
+</div>
+<audio controls src="./voiceovers/slide_14.mp3" type="audio/mpeg">
+</audio>
+<aside class="notes">
+重みの表は、どの位置の値を何倍して足すかを決める表で、カーネルとも呼びます。入力の窓の上にある二を、重みの表の同じ位置の一と組にします。上下左右には同じ組が四つあります。角は重みがゼロなので合計に入りません。 残った中心の九にはマイナス四を掛けます。上下左右の分と中心の分を合わせると、どちらが勝ちそうでしょう。まず符号を予想しましょう。
+</aside>
+</section>
+<section>
+<!-- 15: 符号付き応答を周囲と中心の明るさの差で解釈する -->
+<div class="slide-body vision-lesson">
+<p class="eyebrow">
+窓で画素の値を変える
+</p>
+<h2>−28は「中心が周囲より明るい」への応答</h2>
+<table>
+<thead>
+<tr>
+<th>中央の窓で使う位置</th>
+<th>重みを掛けた合計</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>上・下・左・右</td>
+<td>2＋2＋2＋2＝8</td>
+</tr>
+<tr>
+<td>中心</td>
+<td>(−4)×9＝−36</td>
+</tr>
+<tr>
+<td>四隅</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<p><strong>出力 (1,1)＝8−36＝−28</strong>。同じ計算を <strong>4×(周囲4画素の平均 − 中心)</strong> とも書ける。</p>
+<p>この重みでは、中心が周囲の平均より明るいと負、同じなら0。</p>
+</div>
+<audio controls src="./voiceovers/slide_15.mp3" type="audio/mpeg">
+</audio>
+<aside class="notes">
+上下左右から八、中心からマイナス三十六が来ます。合わせるとマイナス二十八です。入力の中心の明るさは九のままです。負になったのは、中心と周囲を比べて得た応答です。 四つの隣の平均は二です。二から中心の九を引き、四倍してもマイナス二十八です。この形で読むと、なぜ負になるのかが分かります。中心も周りも同じ明るさなら差はゼロです。
+</aside>
+</section>
+<section>
+<!-- 16: 値の反転と応答の絶対値を予想する -->
+<div class="slide-body vision-lesson">
+<p class="eyebrow">
+窓で画素の値を変える
+</p>
+<h2>明暗を反対にすると、符号はどうなる？</h2>
+<p>各画素を <strong>9 − 元の値</strong> にする。窓の位置と重みは固定。</p>
+<table>
+<thead>
+<tr>
+<th>中央の窓</th>
+<th>元の値</th>
+<th>反転後</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>中心</td>
+<td>9</td>
+<td>0</td>
+</tr>
+<tr>
+<td>上下左右の各画素</td>
+<td>2</td>
+<td>7</td>
+</tr>
+</tbody>
+</table>
+<p>元の応答は−28。反転後の応答と、その絶対値を予想しよう。</p>
+</div>
+<audio controls src="./voiceovers/slide_16.mp3" type="audio/mpeg">
+</audio>
+<aside class="notes">
+今度は中心だけでなく、画像全体の明暗を反対にします。九から引くので、中央の窓では、中心はゼロ、周りの四つはそれぞれ七になります。重みは動かしません。 先ほどの、周りの平均から中心を引くという読み方を使ってみましょう。今度は明るいのはどちらでしょうか。答えの符号と、大きさだけを読んだ場合の値を考えてください。
+</aside>
+</section>
+<section>
+<!-- 17: 反転と絶対値表示で失われる情報を区別する -->
+<div class="slide-body vision-lesson">
+<p class="eyebrow">
+窓で画素の値を変える
+</p>
+<h2>同じ28でも、明るい側が逆になる</h2>
+<table>
+<thead>
+<tr>
+<th>入力</th>
+<th>中央のラプラシアン応答</th>
+<th>絶対値表示</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>中心9、隣は2</td>
+<td>4×(2−9)＝−28</td>
+<td>28</td>
+</tr>
+<tr>
+<td>中心0、隣は7</td>
+<td>4×(7−0)＝＋28</td>
+<td>28</td>
+</tr>
+</tbody>
+</table>
+<p><strong>符号</strong>を残すと、中心が周りより明るいか暗いかを読み分けられる。</p>
+<p><a href="interactive.html#edges" target="_blank" rel="noopener">「符号付きエッジ」で明暗反転 → 絶対値表示を試す</a></p>
+</div>
+<audio controls src="./voiceovers/slide_17.mp3" type="audio/mpeg">
+</audio>
+<aside class="notes">
+反転後は上下左右から七が四つ、中心からはゼロが来るので、応答はプラス二十八になります。元の応答と大きさは同じで、符号だけが逆です。 右端の列を縦に見ると、どちらも二十八ですね。絶対値だけを表示すると差の大きさは読めますが、どちらが明るかったかは読めません。操作教材で絶対値表示を外すと、符号をもう一度確かめられます。
+</aside>
+</section>
+<section>
+<!-- 18: Sobelの向きと反転なしの積和を具体的に読む -->
+<div class="slide-body vision-lesson">
+<p class="eyebrow">
+窓で画素の値を変える
+</p>
+<h2>重みを替えれば、左右の違いも測れる</h2>
+<div class="grid-pair">
+<table class="pixel-grid">
+<caption>
+入力　左上 (1,0) の窓
+</caption>
+<thead>
+<tr>
+<th scope="col">
+行＼列
+</th>
+<th scope="col">
+0
+</th>
+<th scope="col">
+1
+</th>
+<th scope="col">
+2
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">
+0
+</th>
+<td>
+0
+</td>
+<td>
+2
+</td>
+<td>
+2
+</td>
+</tr>
+<tr>
+<th scope="row">
+1
+</th>
+<td>
+0
+</td>
+<td>
+2
+</td>
+<td>
+9
+</td>
+</tr>
+<tr>
+<th scope="row">
+2
+</th>
+<td>
+0
+</td>
+<td>
+2
+</td>
+<td>
+2
+</td>
+</tr>
+</tbody>
+</table>
+<table class="pixel-grid">
+<caption>
+Sobel x の重み
+</caption>
+<thead>
+<tr>
+<th scope="col">
+行＼列
+</th>
+<th scope="col">
+0
+</th>
+<th scope="col">
+1
+</th>
+<th scope="col">
+2
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">
+0
+</th>
+<td>
+-1
+</td>
+<td>
+0
+</td>
+<td>
+1
+</td>
+</tr>
+<tr>
+<th scope="row">
+1
+</th>
+<td>
+-2
+</td>
+<td>
+0
+</td>
+<td>
+2
+</td>
+</tr>
+<tr>
+<th scope="row">
+2
+</th>
+<td>
+-1
+</td>
+<td>
+0
+</td>
+<td>
+1
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>左列は0、中央列の重みは0。右列から <strong>2＋2×9＋2＝22</strong>。出力 (1,0) は正。</p>
+<p>この教材は重みをその向きのまま重ねる<strong>相関演算</strong>。数学的な畳み込みでは重みを反転する。</p>
+</div>
+<audio controls src="./voiceovers/slide_18.mp3" type="audio/mpeg">
+</audio>
+<aside class="notes">
+今度は、入力で行一、列ゼロから始まる窓を見ます。左の列はすべてゼロで、右の列には上から二、九、二が並んでいます。ソーベルの重みを同じ向きで重ねると、左の明るさを引き、右の明るさを足すことになります。中央列は重みがゼロです。 この窓では右の合計が二十二なので正です。左右の明暗が逆なら符号も逆になります。重みを反転するかどうかで向きの意味が変わるので、この教材では表をそのまま重ねます。
+</aside>
+</section>
+<section>
+<!-- 19: 画素値を作り替える二つの規則の違いを一文にする -->
+<div class="slide-body vision-lesson reflection">
+<p class="eyebrow">
+窓で画素の値を変える
+</p>
+<h2>振り返り　中心の9はどこに残った？</h2>
+<p>同じ中央の9画素から、平均は <strong>25/9</strong>、メディアンは <strong>2</strong> になった。</p>
+<p><strong>一つだけある9を、それぞれの計算はどう使った？</strong></p>
+<p>授業では隣の人に話そう。自習ではノートに一文書いてから進もう。</p>
+</div>
+<audio controls src="./voiceovers/slide_19.mp3" type="audio/mpeg">
+</audio>
+<aside class="notes">
+九個の窓をもう一度、頭の中に描いてみましょう。八つが二で、一つだけ九です。その九をどのように使ったか、平均とメディアンを一文で比べてみてください。 授業では隣の人に、自習ではノートに、どちらかの途中計算を添えて伝えましょう。次は一画素の出力から目を離し、選ばれた領域全体を測ります。
+</aside>
+</section>
+<section>
+<!-- 20: 二値マスクの行別の個数から面積と投影を読む -->
+<div class="slide-body vision-lesson">
+<p class="eyebrow">
+前景の特徴を測る
+</p>
+<h2>今度は前景全体を測ろう</h2>
+<table class="pixel-grid">
+<caption>
+しきい値1で得たマスク。1が前景
+</caption>
+<thead>
+<tr>
+<th scope="col">
+行＼列
+</th>
+<th scope="col">
+0
+</th>
+<th scope="col">
+1
+</th>
+<th scope="col">
+2
+</th>
+<th scope="col">
+3
+</th>
+<th scope="col">
+4
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">
+0
+</th>
+<td>
+0
+</td>
+<td>
+0
+</td>
+<td>
+0
+</td>
+<td>
+0
+</td>
+<td>
+0
+</td>
+</tr>
+<tr>
+<th scope="row">
+1
+</th>
+<td>
+0
+</td>
+<td class="in-window north west">
+1
+</td>
+<td class="in-window north">
+1
+</td>
+<td class="in-window north east">
+1
+</td>
+<td>
+0
+</td>
+</tr>
+<tr>
+<th scope="row">
+2
+</th>
+<td>
+0
+</td>
+<td class="in-window west">
+1
+</td>
+<td class="in-window">
+1
+</td>
+<td class="in-window east">
+1
+</td>
+<td>
+0
+</td>
+</tr>
+<tr>
+<th scope="row">
+3
+</th>
+<td>
+0
+</td>
+<td class="in-window south west">
+1
+</td>
+<td class="in-window south">
+1
+</td>
+<td class="in-window south east">
+1
+</td>
+<td>
+0
+</td>
+</tr>
+<tr>
+<th scope="row">
+4
+</th>
+<td>
+0
+</td>
+<td>
+0
+</td>
+<td>
+0
+</td>
+<td>
+0
+</td>
+<td>
+0
+</td>
+</tr>
+</tbody>
+</table>
+<p>上から各行の1を数えると <strong>[0, 3, 3, 3, 0]</strong>。これが<strong>行投影</strong>。列投影も左から同じ並び。</p>
+<p>合計 <strong>9画素</strong> が、この領域の<strong>面積</strong>。</p>
+</div>
+<audio controls src="./voiceovers/slide_20.mp3" type="audio/mpeg">
+</audio>
+<aside class="notes">
+ここからは、最初に二値化した画像へ戻ります。一がある場所すべてを、ひとまとまりの領域として見ましょう。上の行には一がありません。次の三行には三つずつあり、最後の行にはありません。 行ごとに書いた五つの個数が行投影です。列投影を求めるときは、左の列から順に、上から下までを数えます。行投影の数を全部足せば、一の場所を一度ずつ数えたことになり、面積が九画素と分かります。
+</aside>
+</section>
+<section>
+<!-- 21: 前景の変化から重心の移動と空領域の扱いを予想する -->
+<div class="slide-body vision-lesson">
+<p class="eyebrow">
+前景の特徴を測る
+</p>
+<h2>面積が小さくなると、重心も動く？</h2>
+<p><strong>重心</strong>は前景の位置の平均。行番号と列番号を別々に平均する。</p>
+<table>
+<thead>
+<tr>
+<th>しきい値</th>
+<th>平均に入れる場所</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>中央3×3の9画素</td>
+</tr>
+<tr>
+<td>2</td>
+<td>中心 (2,2) の1画素</td>
+</tr>
+<tr>
+<td>9</td>
+<td>どこにもない</td>
+</tr>
+</tbody>
+</table>
+<p>9画素から1画素になると平均の位置は動く？　最後の1画素も消えたら、どこを指す？</p>
+</div>
+<audio controls src="./voiceovers/slide_21.mp3" type="audio/mpeg">
+</audio>
+<aside class="notes">
+前景の一マス一マスに、同じ重さの小さなおもりを置くつもりで見てください。しきい値を一から二にすると、まわりの八個のおもりがいっぺんに消えて、中央だけが残ります。平均の場所は動きそうでしょうか。 次に、しきい値を九にします。おもりが一つもないときにも、同じように平均の位置を指せるでしょうか。この二つを予想してから、分子と分母を確かめましょう。
+</aside>
+</section>
+<section>
+<!-- 22: 前景の座標を足し重心を最後まで計算する -->
+<div class="slide-body vision-lesson">
+<p class="eyebrow">
+前景の特徴を測る
+</p>
+<h2>行も列も、前景の個数で割る</h2>
+<table>
+<thead>
+<tr>
+<th>前景の行番号</th>
+<th>その行の前景数</th>
+<th>行番号の合計への寄与</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>3</td>
+<td>1×3＝3</td>
+</tr>
+<tr>
+<td>2</td>
+<td>3</td>
+<td>2×3＝6</td>
+</tr>
+<tr>
+<td>3</td>
+<td>3</td>
+<td>3×3＝9</td>
+</tr>
+</tbody>
+</table>
+<p>行の平均は <strong>(3＋6＋9) ÷ 9＝2</strong>。列も各3個ずつなので <strong>18 ÷ 9＝2</strong>。</p>
+<p>9画素の重心は <strong>(2,2)</strong>。中心だけなら <strong>(2÷1, 2÷1)＝(2,2)</strong>。</p>
+</div>
+<audio controls src="./voiceovers/slide_22.mp3" type="audio/mpeg">
+</audio>
+<aside class="notes">
+しきい値が一のときに、前景の行番号だけを読んでみましょう。一が三回、二が三回、三が三回あります。合計は十八です。前景は九個なので、平均の行番号は二です。列番号を別に集めても同じ計算で二になります。 しきい値を二にしたときは、一つ残った画素の行も列も二です。それぞれ一で割れば、重心はやはり行二、列二です。面積が減っても、同じ中心のまわりから対称に消えたので重心は動きません。
+</aside>
+</section>
+<section>
+<!-- 23: 空の重心を原点にある前景と区別する -->
+<div class="slide-body vision-lesson">
+<p class="eyebrow">
+前景の特徴を測る
+</p>
+<h2>前景0画素なら、平均する場所がない</h2>
+<table>
+<thead>
+<tr>
+<th>前景</th>
+<th>面積</th>
+<th>重心 (行,列)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>中心 (2,2) だけ</td>
+<td>1</td>
+<td>(2,2)</td>
+</tr>
+<tr>
+<td>しきい値9で全て背景</td>
+<td>0</td>
+<td><strong>未定義</strong></td>
+</tr>
+<tr>
+<td>もし左上に1画素なら</td>
+<td>1</td>
+<td>(0,0)</td>
+</tr>
+</tbody>
+</table>
+<p>重心の分母は<strong>前景画素数</strong>。0個では割れない。Pythonは <code>None</code>、JSONは <code>null</code>。</p>
+<p><a href="interactive.html#features" target="_blank" rel="noopener">「領域と特徴量」でしきい値を1 → 2 → 9にする</a></p>
+</div>
+<audio controls src="./voiceovers/slide_23.mp3" type="audio/mpeg">
+</audio>
+<aside class="notes">
+真ん中の行を見ましょう。値が最大の九も、しきい値の九を超えないので、前景はゼロ個です。座標の合計はゼロですが、平均を求めるなら、それをゼロで割ることになります。重心を決めることはできません。 仮に左上に一つだけ前景があれば、その重心は確かにゼロ、ゼロです。空のときにも同じ座標を表示すると、この二つを区別できません。プログラムの出力で見かける None や null は、ここでは平均の位置が定まらないことを表します。
+</aside>
+</section>
+<section>
+<!-- 24: 異なる対角線で領域特徴の情報損失を確認する -->
+<div class="slide-body vision-lesson">
+<p class="eyebrow">
+前景の特徴を測る
+</p>
+<h2>同じ面積、同じ重心。では同じ形？</h2>
+<div class="grid-pair">
+<table class="pixel-grid">
+<caption>
+A　右下がり
+</caption>
+<thead>
+<tr>
+<th scope="col">
+行＼列
+</th>
+<th scope="col">
+0
+</th>
+<th scope="col">
+1
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">
+0
+</th>
+<td>
+1
+</td>
+<td>
+0
+</td>
+</tr>
+<tr>
+<th scope="row">
+1
+</th>
+<td>
+0
+</td>
+<td>
+1
+</td>
+</tr>
+</tbody>
+</table>
+<table class="pixel-grid">
+<caption>
+B　右上がり
+</caption>
+<thead>
+<tr>
+<th scope="col">
+行＼列
+</th>
+<th scope="col">
+0
+</th>
+<th scope="col">
+1
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">
+0
+</th>
+<td>
+0
+</td>
+<td>
+1
+</td>
+</tr>
+<tr>
+<th scope="row">
+1
+</th>
+<td>
+1
+</td>
+<td>
+0
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>どちらも面積2、重心 (0.5, 0.5)。行投影も列投影も [1, 1]。</p>
+<p>違うのは<strong>どの行とどの列を組にして1を置いたか</strong>。</p>
+</div>
+<audio controls src="./voiceovers/slide_24.mp3" type="audio/mpeg">
+</audio>
+<aside class="notes">
+図Aの一は左上と右下、図Bの一は右上と左下にあります。それぞれの図を横一行ずつ、今度は縦一列ずつ指でたどると、どちらも毎回一が一つだけです。平均の行と列もどちらも零点五になります。 行別と列別に数えた時点で、行と列の組み合わせが消えました。二つの斜めの向きを見分けたいなら、画素がどの場所どうしに並んでいたかを使う必要があります。
+</aside>
+</section>
+<section>
+<!-- 25: プーリングの画素数と中間出力の意味を具体化する -->
+<div class="slide-body vision-lesson">
+<p class="eyebrow">
+前景の特徴を測る
+</p>
+<h2>CNNでも、入力ごとに特徴を取り出す</h2>
+<div class="grid-pair">
+<table class="pixel-grid">
+<caption>
+別の入力　1〜16
+</caption>
+<thead>
+<tr>
+<th scope="col">
+行＼列
+</th>
+<th scope="col">
+0
+</th>
+<th scope="col">
+1
+</th>
+<th scope="col">
+2
+</th>
+<th scope="col">
+3
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">
+0
+</th>
+<td class="in-window north west">
+1
+</td>
+<td class="in-window north east">
+2
+</td>
+<td>
+3
+</td>
+<td>
+4
+</td>
+</tr>
+<tr>
+<th scope="row">
+1
+</th>
+<td class="in-window south west">
+5
+</td>
+<td class="in-window south east">
+6
+</td>
+<td>
+7
+</td>
+<td>
+8
+</td>
+</tr>
+<tr>
+<th scope="row">
+2
+</th>
+<td>
+9
+</td>
+<td>
+10
+</td>
+<td>
+11
+</td>
+<td>
+12
+</td>
+</tr>
+<tr>
+<th scope="row">
+3
+</th>
+<td>
+13
+</td>
+<td>
+14
+</td>
+<td>
+15
+</td>
+<td>
+16
+</td>
+</tr>
+</tbody>
+</table>
+<table class="pixel-grid">
+<caption>
+最大値プーリング
+</caption>
+<thead>
+<tr>
+<th scope="col">
+行＼列
+</th>
+<th scope="col">
+0
+</th>
+<th scope="col">
+1
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">
+0
+</th>
+<td class="in-window north south west east">
+6
+</td>
+<td>
+8
+</td>
+</tr>
+<tr>
+<th scope="row">
+1
+</th>
+<td>
+14
+</td>
+<td>
+16
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>2×2の最大を取り、次の窓へ2マス進む。<strong>16画素 → 4画素</strong>（行・列は各半分）。</p>
+<p>CNNでは、学習した重みを使って画像を変換する。<strong>その画像の中間層の出力</strong>を特徴として使える。</p>
+</div>
+<audio controls src="./voiceovers/slide_25.mp3" type="audio/mpeg">
+</audio>
+<aside class="notes">
+第七回のプーリングを、別の入力で思い出しましょう。入力の左上の枠の一、二、五、六から一番大きい六を取ります。二マス右に進めば次は八です。縦も横も半分なので、画素数は四分の一です。 CNNで画像を順に取り替えても、学習済みのモデルが計算に使う重みは共通です。一方、その途中の層に出てくる数は、どの画像を入れたかで変わります。その出力を画像ごとの特徴として取り出せます。
+</aside>
+</section>
+<section>
+<!-- 26: しきい値を変えても重心が動かない理由を一文にする -->
+<div class="slide-body vision-lesson reflection">
+<p class="eyebrow">
+前景の特徴を測る
+</p>
+<h2>振り返り　重心だけで広さは分かる？</h2>
+<p>しきい値 <strong>1 → 2</strong> で、面積は <strong>9 → 1</strong>。重心は <strong>(2,2) → (2,2)</strong>。</p>
+<p><strong>どの8画素が消えたから、平均の位置は動かなかった？</strong></p>
+<p>授業では隣の人に話そう。自習ではノートに一文書いてから進もう。</p>
+</div>
+<audio controls src="./voiceovers/slide_26.mp3" type="audio/mpeg">
+</audio>
+<aside class="notes">
+同じ重心をもつ二つの領域を、自分の指で描き分けてみましょう。中央の三行三列から一つだけ残ったとき、どの側からいくつずつ消えましたか。中央をはさんで消えた場所に触れながら、面積と重心を一文で説明しましょう。 次は先ほどの二本の対角線を思い出してください。点の数も重心も同じなのに、斜めの向きは違いましたね。向きまで見分けるには、どの場所どうしを比べるとよいでしょう。
+</aside>
+</section>
+<section>
+<!-- 27: 見本の並びを保って探索窓の左上を予想する -->
+<div class="slide-body vision-lesson">
+<p class="eyebrow">
+見本と似た場所を探す
+</p>
+<h2>この4マスの見本は、画像のどこにある？</h2>
+<div class="grid-pair">
+<table class="pixel-grid">
+<caption>
+探索画像（行↓、列→）
+</caption>
+<thead>
+<tr>
+<th scope="col">
+行＼列
+</th>
+<th scope="col">
+0
+</th>
+<th scope="col">
+1
+</th>
+<th scope="col">
+2
+</th>
+<th scope="col">
+3
+</th>
+<th scope="col">
+4
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">
+0
+</th>
+<td>
+0
+</td>
+<td>
+0
+</td>
+<td>
+0
+</td>
+<td>
+0
+</td>
+<td>
+0
+</td>
+</tr>
+<tr>
+<th scope="row">
+1
+</th>
+<td>
+0
+</td>
+<td>
+0
+</td>
+<td>
+1
+</td>
+<td>
+2
+</td>
+<td>
+0
+</td>
+</tr>
+<tr>
+<th scope="row">
+2
+</th>
+<td>
+0
+</td>
+<td>
+0
+</td>
+<td>
+3
+</td>
+<td>
+4
+</td>
+<td>
+0
+</td>
+</tr>
+<tr>
+<th scope="row">
+3
+</th>
+<td>
+0
+</td>
+<td>
+0
+</td>
+<td>
+0
+</td>
+<td>
+0
+</td>
+<td>
+0
+</td>
+</tr>
+</tbody>
+</table>
+<table class="pixel-grid">
+<caption>
+見本（テンプレート）
+</caption>
+<thead>
+<tr>
+<th scope="col">
+行＼列
+</th>
+<th scope="col">
+0
+</th>
+<th scope="col">
+1
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">
+0
+</th>
+<td>
+1
+</td>
+<td>
+2
+</td>
+</tr>
+<tr>
+<th scope="row">
+1
+</th>
+<td>
+3
+</td>
+<td>
+4
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>点の数が同じでも、並びは違う。見本の上下・左右を保って重ねよう。ぴったり合う窓の<strong>左上 (行,列)</strong> はどこ？</p>
+<p>2×2が収まる場所は、縦3通り × 横4通り＝12か所。</p>
+</div>
+<audio controls src="./voiceovers/slide_27.mp3" type="audio/mpeg">
+</audio>
+<aside class="notes">
+二本の対角線を重ねると、一が置かれた場所の違いに気づけます。今度は同じように、小さな見本を大きな画像に重ねて、同じ場所どうしの値を比べましょう。この見本をテンプレートと呼びます。左上が一、右上が二、その下には三と四が並んでいます。これを回さず、探索画像の上で動かすつもりで探してみてください。 四マスがそっくり重なったら、窓の左上を指します。答えは行、列の順です。人の目で見つけた場所を、今度は十二か所すべてに同じ計算をして探します。
+</aside>
+</section>
+<section>
+<!-- 28: 式の前に二つの窓と同じ位置の値を突き合わせる -->
+<div class="slide-body vision-lesson">
+<p class="eyebrow">
+見本と似た場所を探す
+</p>
+<h2>窓を一つ右にずらすと、ずれは増える？</h2>
+<div class="grid-pair">
+<table class="pixel-grid">
+<caption>
+窓A　左上 (1,1)
+</caption>
+<thead>
+<tr>
+<th scope="col">
+行＼列
+</th>
+<th scope="col">
+0
+</th>
+<th scope="col">
+1
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">
+0
+</th>
+<td>
+0
+</td>
+<td>
+1
+</td>
+</tr>
+<tr>
+<th scope="row">
+1
+</th>
+<td>
+0
+</td>
+<td>
+3
+</td>
+</tr>
+</tbody>
+</table>
+<table class="pixel-grid">
+<caption>
+窓B　左上 (1,2)
+</caption>
+<thead>
+<tr>
+<th scope="col">
+行＼列
+</th>
+<th scope="col">
+0
+</th>
+<th scope="col">
+1
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">
+0
+</th>
+<td>
+1
+</td>
+<td>
+2
+</td>
+</tr>
+<tr>
+<th scope="row">
+1
+</th>
+<td>
+3
+</td>
+<td>
+4
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>見本は上段 <strong>1　2</strong>、下段 <strong>3　4</strong>。それぞれの窓と、同じ場所どうしを比べる。</p>
+<p><strong>差を二乗して足す</strong>と、どちらの窓の値が小さくなる？</p>
+</div>
+<audio controls src="./voiceovers/slide_28.mp3" type="audio/mpeg">
+</audio>
+<aside class="notes">
+窓Aは行一、列一から切り出したものです。まず左上のゼロを、見本の左上の一と比べます。次に右上どうし、左下どうし、右下どうしです。窓Bでもまったく同じ四組を比べます。 差をそのまま足すと、プラスとマイナスが打ち消し合うことがあります。そこで一組ずつ差を二乗してから足します。どちらの窓の合計が小さそうか、予想してみましょう。
+</aside>
+</section>
+<section>
+<!-- 29: 固定位置の値を順に計算し最小を選ぶ理由を示す -->
+<div class="slide-body vision-lesson">
+<p class="eyebrow">
+見本と似た場所を探す
+</p>
+<h2>SSDは4組の差を二乗した合計</h2>
+<table>
+<thead>
+<tr>
+<th>窓の中の位置</th>
+<th>左上</th>
+<th>右上</th>
+<th>左下</th>
+<th>右下</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>見本</td>
+<td>1</td>
+<td>2</td>
+<td>3</td>
+<td>4</td>
+</tr>
+<tr>
+<td>窓A (1,1)</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>3</td>
+</tr>
+<tr>
+<td>窓A − 見本</td>
+<td>−1</td>
+<td>−1</td>
+<td>−3</td>
+<td>−1</td>
+</tr>
+</tbody>
+</table>
+<p><strong>AのSSD＝1＋1＋9＋1＝12</strong>。B (1,2) は全て一致し、<strong>SSD＝0</strong>。</p>
+<p>差の二乗はすべて0以上。ずれの合計なので<strong>小さい方</strong>を選ぶ。</p>
+</div>
+<audio controls src="./voiceovers/slide_29.mp3" type="audio/mpeg">
+</audio>
+<aside class="notes">
+窓Aの左下を見てください。窓のゼロから見本の三を引くとマイナス三です。二乗すれば九です。残りの三か所の二乗は一ずつなので、全部で十二になります。これがこの窓の差の二乗和、SSDです。 右にずらした窓Bでは、四つの差はすべてゼロです。二乗した数をいくら足しても負にはならないので、ゼロは考えられる最小値です。値が小さいほど、同じ位置どうしの画素値がよく合います。
+</aside>
+</section>
+<section>
+<!-- 30: 選んだ窓と最良位置を全マップ上で読み分ける -->
+<div class="slide-body vision-lesson">
+<p class="eyebrow">
+見本と似た場所を探す
+</p>
+<h2>窓の左上を、SSDマップの1マスへ写す</h2>
+<div class="grid-pair">
+<table class="pixel-grid">
+<caption>
+探索画像　窓Aの4画素
+</caption>
+<thead>
+<tr>
+<th scope="col">
+行＼列
+</th>
+<th scope="col">
+0
+</th>
+<th scope="col">
+1
+</th>
+<th scope="col">
+2
+</th>
+<th scope="col">
+3
+</th>
+<th scope="col">
+4
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">
+0
+</th>
+<td>
+0
+</td>
+<td>
+0
+</td>
+<td>
+0
+</td>
+<td>
+0
+</td>
+<td>
+0
+</td>
+</tr>
+<tr>
+<th scope="row">
+1
+</th>
+<td>
+0
+</td>
+<td class="in-window north west">
+0
+</td>
+<td class="in-window north east">
+1
+</td>
+<td>
+2
+</td>
+<td>
+0
+</td>
+</tr>
+<tr>
+<th scope="row">
+2
+</th>
+<td>
+0
+</td>
+<td class="in-window south west">
+0
+</td>
+<td class="in-window south east">
+3
+</td>
+<td>
+4
+</td>
+<td>
+0
+</td>
+</tr>
+<tr>
+<th scope="row">
+3
+</th>
+<td>
+0
+</td>
+<td>
+0
+</td>
+<td>
+0
+</td>
+<td>
+0
+</td>
+<td>
+0
+</td>
+</tr>
+</tbody>
+</table>
+<table class="pixel-grid">
+<caption>
+SSDマップ　窓Aの値
+</caption>
+<thead>
+<tr>
+<th scope="col">
+行＼列
+</th>
+<th scope="col">
+0
+</th>
+<th scope="col">
+1
+</th>
+<th scope="col">
+2
+</th>
+<th scope="col">
+3
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">
+0
+</th>
+<td>
+30
+</td>
+<td>
+23
+</td>
+<td>
+13
+</td>
+<td>
+22
+</td>
+</tr>
+<tr>
+<th scope="row">
+1
+</th>
+<td>
+30
+</td>
+<td class="in-window north south west east">
+12
+</td>
+<td>
+0
+</td>
+<td>
+22
+</td>
+</tr>
+<tr>
+<th scope="row">
+2
+</th>
+<td>
+30
+</td>
+<td>
+27
+</td>
+<td>
+33
+</td>
+<td>
+38
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>探索窓の左上 <strong>(1,1)</strong> → SSDマップの <strong>(1,1) に12</strong>。右へ1マス進むと窓Bの <strong>(1,2) に0</strong>。</p>
+<p><a href="interactive.html#ssd" target="_blank" rel="noopener">「テンプレートとSSD」で「前の窓」「次の窓」を試す</a></p>
+</div>
+<audio controls src="./voiceovers/slide_30.mp3" type="audio/mpeg">
+</audio>
+<aside class="notes">
+探索窓の左上を起点に、SSDマップの同じ行、同じ列まで指を移してください。十二と書かれた一マスが、枠内の四画素から求めた結果です。その右隣のゼロは、窓を一マス右に動かしたときの結果です。 操作教材では最初に行一、列二の窓が選ばれています。「前の窓」でここにある窓Aへ戻り、「次の窓」で窓Bへ進めます。赤い枠が動いても、全十二か所を比べた最小値の位置は同じです。
+</aside>
+</section>
+<section>
+<!-- 31: 選択中の値と全位置から求める最良候補を区別する -->
+<div class="slide-body vision-lesson">
+<p class="eyebrow">
+見本と似た場所を探す
+</p>
+<h2>「選んだ窓」と「一番似た窓」</h2>
+<table>
+<thead>
+<tr>
+<th>問い</th>
+<th>基準画像での答え</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>(1,1) の窓と見本のずれは？</td>
+<td>SSDは12</td>
+</tr>
+<tr>
+<td>12か所でどの窓が最も近い？</td>
+<td>(1,2) だけが最小の0</td>
+</tr>
+</tbody>
+</table>
+<p>SSDを4画素で割った平均が <strong>MSE</strong>。同じ大きさの窓どうしなら順位は同じ。</p>
+<p>最小値が同点なら、教材は全候補を示し、行番号の小さい順、同じ行では列番号の小さい順で先頭を表示。</p>
+</div>
+<audio controls src="./voiceovers/slide_31.mp3" type="audio/mpeg">
+</audio>
+<aside class="notes">
+行一、列一の十二は、指定した一か所についての答えです。どこが一番似ているかという問いには、十二か所すべての値を見渡して答えます。この画像では行一、列二だけがゼロです。 差の二乗の平均を取る場合は、どの窓も同じ四で割るので順位は変わりません。最小値がいくつもある場合は、同点の場所をすべて残し、代表として行、列の順で最初の場所を表示します。
+</aside>
+</section>
+<section>
+<!-- 32: 同じ左上位置で画素差と相対的な明暗を予想する -->
+<div class="slide-body vision-lesson">
+<p class="eyebrow">
+明るさと並びを比べる
+</p>
+<h2>並びを動かさず、画像だけ明るくしたら？</h2>
+<div class="grid-pair">
+<table class="pixel-grid">
+<caption>
+固定した見本
+</caption>
+<thead>
+<tr>
+<th scope="col">
+行＼列
+</th>
+<th scope="col">
+0
+</th>
+<th scope="col">
+1
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">
+0
+</th>
+<td>
+1
+</td>
+<td>
+2
+</td>
+</tr>
+<tr>
+<th scope="row">
+1
+</th>
+<td>
+3
+</td>
+<td>
+4
+</td>
+</tr>
+</tbody>
+</table>
+<table class="pixel-grid">
+<caption>
+窓 (1,2)　全画素に＋10
+</caption>
+<thead>
+<tr>
+<th scope="col">
+行＼列
+</th>
+<th scope="col">
+0
+</th>
+<th scope="col">
+1
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">
+0
+</th>
+<td>
+11
+</td>
+<td>
+12
+</td>
+</tr>
+<tr>
+<th scope="row">
+1
+</th>
+<td>
+13
+</td>
+<td>
+14
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>探索画像だけに10を足した。窓の位置も上下左右の並びも同じ。飽和はない。</p>
+<p>元は <strong>SSD＝0</strong>。同じ場所のSSDはどうなる？　窓の中で一番明るい場所は動いた？</p>
+</div>
+<audio controls src="./voiceovers/slide_32.mp3" type="audio/mpeg">
+</audio>
+<aside class="notes">
+探索窓の左上は一から十一へ、右上は二から十二へ変わりました。見本の四つの値は変えません。まず左上どうしを引いてみてください。他の三組ではどうでしょう。前と同じ場所のSSDがどうなるかを予想してみましょう。 次に、それぞれの窓の中で一番明るい画素を指してください。数が変わったことと、周りより明るい場所が動いたかどうかを、別々に考えてみましょう。
+</aside>
+</section>
+<section>
+<!-- 33: 4画素の差と相対的な並びを分ける -->
+<div class="slide-body vision-lesson">
+<p class="eyebrow">
+明るさと並びを比べる
+</p>
+<h2>同じ位置のSSDが0から400へ上がる</h2>
+<table>
+<thead>
+<tr>
+<th>(1,2) の窓を上段から読む</th>
+<th>左上</th>
+<th>右上</th>
+<th>左下</th>
+<th>右下</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>見本</td>
+<td>1</td>
+<td>2</td>
+<td>3</td>
+<td>4</td>
+</tr>
+<tr>
+<td>加算した窓</td>
+<td>11</td>
+<td>12</td>
+<td>13</td>
+<td>14</td>
+</tr>
+<tr>
+<td>差</td>
+<td>10</td>
+<td>10</td>
+<td>10</td>
+<td>10</td>
+</tr>
+</tbody>
+</table>
+<p><strong>この窓のSSD＝10²＋10²＋10²＋10²＝400</strong>。</p>
+<p>一番明るいのはどちらも右下。各値から<strong>自分の窓の平均</strong>を引いたら、何が残る？</p>
+</div>
+<audio controls src="./voiceovers/slide_33.mp3" type="audio/mpeg">
+</audio>
+<aside class="notes">
+四つの差はどれも十です。一つにつき二乗して百なので、行一、列二の窓のSSDは四百になります。今は場所を一か所に固定して比べています。 一方、どちらの窓でも右下が一番明るいですね。この並びを比べるために、それぞれの画素が、自分の窓の平均よりどれだけ明るいかに注目しましょう。全画素が十ずつ増えたとき、平均もどれだけ増えるか考えてください。
+</aside>
+</section>
+<section>
+<!-- 34: 対応する一画素から全画素へ平均中心化をたどる -->
+<div class="slide-body vision-lesson">
+<p class="eyebrow">
+明るさと並びを比べる
+</p>
+<h2>それぞれの平均を引くと、同じ4数が残る</h2>
+<table>
+<thead>
+<tr>
+<th>上段から順に読む</th>
+<th>平均</th>
+<th>各画素から自分の側の平均を引いた値</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>見本 1, 2, 3, 4</td>
+<td>10÷4＝2.5</td>
+<td>−1.5, −0.5, 0.5, 1.5</td>
+</tr>
+<tr>
+<td>窓 11, 12, 13, 14</td>
+<td>50÷4＝12.5</td>
+<td>−1.5, −0.5, 0.5, 1.5</td>
+</tr>
+</tbody>
+</table>
+<p>左上を追うと <strong>1−2.5＝11−12.5＝−1.5</strong>。</p>
+<p>画素値と平均が一緒に10増えたので、平均からの差は4か所とも元のまま。</p>
+</div>
+<audio controls src="./voiceovers/slide_34.mp3" type="audio/mpeg">
+</audio>
+<aside class="notes">
+見本の四つの値を足して四で割ると、平均は二点五です。明るくした窓の平均は十二点五です。それぞれから自分の側の平均を引きましょう。 最初の画素で確かめます。一は二点五より一点五低く、十一も十二点五より一点五低いですね。右の列を上下に比べると、残り三つもぴったり同じです。どちらがどれだけ平均より明るいか、という並びが取り出せました。
+</aside>
+</section>
+<section>
+<!-- 35: 中心化した積和と長さの積を割り最後まで求める -->
+<div class="slide-body vision-lesson">
+<p class="eyebrow">
+明るさと並びを比べる
+</p>
+<h2>ZNCCの1は、この窓と見本の相関</h2>
+<p>ZNCC（平均を引いた正規化相関）は、対応する4組の<strong>積の和 ÷ 二つの長さの積</strong>。</p>
+<ul>
+<li>どちらの並びも (−1.5, −0.5, 0.5, 1.5)。</li>
+<li>積の和は 2.25＋0.25＋0.25＋2.25＝5。各側の長さは √5。</li>
+<li><strong>(1,2) のZNCC＝5 ÷ (√5 × √5)＝1</strong>。加算前も加算後も同じ。</li>
+</ul>
+<p>値域は−1〜1。<strong>大きい方</strong>ほど明暗の並びが同じ向きにそろう。飽和や丸めのない一様な加算・正の倍率では相関を保つ。</p>
+</div>
+<audio controls src="./voiceovers/slide_35.mp3" type="audio/mpeg">
+</audio>
+<aside class="notes">
+平均を引いた四つの値を、同じ場所どうしで掛けます。最初はマイナス一点五どうしなので二点二五です。四組を足すと五になります。次に、それぞれの側で四つの値の二乗を足し、平方根を取ります。これを並びの長さと呼びます。この例では両方ともルート五です。 積の和の五を、二つの長さの積の五で割って、一です。これがこの一か所の相関です。平均を引くので一律の加算が消え、長さで割るので正の倍率も打ち消せます。どちらの窓にも濃淡があり、飽和や丸めで並びが崩れない場合の話です。
+</aside>
+</section>
+<section>
+<!-- 36: 固定位置のSSD400と全探索の最小230を区別する -->
+<div class="slide-body vision-lesson">
+<p class="eyebrow">
+明るさと並びを比べる
+</p>
+<h2>全12か所を比べ直すと、どこが選ばれる？</h2>
+<p>探索画像に＋10。テンプレートは固定。元の位置は (1,2)。</p>
+<table>
+<thead>
+<tr>
+<th>加算後に読む値</th>
+<th>SSD（小さい方）</th>
+<th>ZNCC（大きい方）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>元の位置 (1,2)</td>
+<td>400</td>
+<td>1</td>
+</tr>
+<tr>
+<td>全12か所での最良</td>
+<td>230（列0の3か所）</td>
+<td>1（行1、列2）</td>
+</tr>
+</tbody>
+</table>
+<p>列0から始まる三つの窓では、4画素の値が全て10。各窓のSSDは <strong>9²＋8²＋7²＋6²＝230</strong>。</p>
+</div>
+<audio controls src="./voiceovers/slide_36.mp3" type="audio/mpeg">
+</audio>
+<aside class="notes">
+さっき求めた四百は、元の位置の値でした。今度は明るくした探索画像の全位置を比べます。列ゼロから始まる三つの窓は、元は全面がゼロだったので、今は四マスとも十です。見本との差は九、八、七、六。二乗して足すと二百三十で、四百より小さくなります。 SSDが最小の場所は行ゼロ、一、二の列ゼロで同点です。一方、ZNCCでは元の場所が一のまま最良です。同じ画像でも、画素値の差を測るか、平均からの明暗の並びを測るかで、選ぶ位置が変わります。
+</aside>
+</section>
+<section>
+<!-- 37: 一定テンプレートの長さを計算前に予想する -->
+<div class="slide-body vision-lesson">
+<p class="eyebrow">
+明るさと並びを比べる
+</p>
+<h2>見本を全部2にしたら、相関はいくつ？</h2>
+<table class="pixel-grid">
+<caption>
+一定値のテンプレート
+</caption>
+<thead>
+<tr>
+<th scope="col">
+行＼列
+</th>
+<th scope="col">
+0
+</th>
+<th scope="col">
+1
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">
+0
+</th>
+<td>
+2
+</td>
+<td>
+2
+</td>
+</tr>
+<tr>
+<th scope="row">
+1
+</th>
+<td>
+2
+</td>
+<td>
+2
+</td>
+</tr>
+</tbody>
+</table>
+<p>四つの平均は2。各画素から2を引いた並びを書いてみよう。</p>
+<p>その並びの長さは？　<strong>積の和 ÷ 長さの積</strong>という計算を最後まで続けられる？</p>
+</div>
+<audio controls src="./voiceovers/slide_37.mp3" type="audio/mpeg">
+</audio>
+<aside class="notes">
+見本を四マスとも二に取り替えてみましょう。平均は二です。左上から順に、自分の平均を一つずつ引いてみてください。何が四つ並びましたか。 その四つをそれぞれ二乗して足し、平方根を取ると、見本の長さはどうなるでしょう。先ほどの相関の式に入れて、割り算ができるかどうかまで考えてみましょう。
+</aside>
+</section>
+<section>
+<!-- 38: 一定窓と全候補未定義を区別し操作で確かめる -->
+<div class="slide-body vision-lesson">
+<p class="eyebrow">
+明るさと並びを比べる
+</p>
+<h2>分母が0の窓には、順位を付けられない</h2>
+<p>一定の見本　2, 2, 2, 2 → 平均を引くと <strong>0, 0, 0, 0</strong> → 長さ0。</p>
+<p><strong>ZNCCは未定義</strong>。積の和も0だが、0で割れない。</p>
+<ul>
+<li>探索窓だけが一定なら、その窓を候補から外す。</li>
+<li>見本が一定なら全12か所で分母0。表示は「有効な候補なし」。</li>
+</ul>
+<p><a href="interactive.html#zncc" target="_blank" rel="noopener">「明るさと正規化相関」で＋10と一定値テンプレートを試す</a></p>
+</div>
+<audio controls src="./voiceovers/slide_38.mp3" type="audio/mpeg">
+</audio>
+<aside class="notes">
+四つの二から二を引いたので、残るのは四つのゼロです。長さもゼロです。どの探索窓と掛けても分母がゼロになるので、見本が一定なら相関を一か所も求められません。これは相関がゼロという採点結果とは違います。 見本に濃淡があっても、探索窓が一色なら、その場所だけ同じ理由で除きます。操作教材で加算を十にして元の位置の値を読んだあと、一定値テンプレートを選んで、候補の表示がどう変わるかを見ましょう。
+</aside>
+</section>
+<section>
+<!-- 39: 回転による位置対応のずれを評価値と結ぶ -->
+<div class="slide-body vision-lesson">
+<p class="eyebrow">
+明るさと並びを比べる
+</p>
+<h2>回すと、同じ4数でも対応する相手が変わる</h2>
+<div class="grid-pair">
+<table class="pixel-grid">
+<caption>
+元の位置 (1,2) の窓
+</caption>
+<thead>
+<tr>
+<th scope="col">
+行＼列
+</th>
+<th scope="col">
+0
+</th>
+<th scope="col">
+1
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">
+0
+</th>
+<td>
+1
+</td>
+<td>
+2
+</td>
+</tr>
+<tr>
+<th scope="row">
+1
+</th>
+<td>
+3
+</td>
+<td>
+4
+</td>
+</tr>
+</tbody>
+</table>
+<table class="pixel-grid">
+<caption>
+見本を時計回りに90度回転
+</caption>
+<thead>
+<tr>
+<th scope="col">
+行＼列
+</th>
+<th scope="col">
+0
+</th>
+<th scope="col">
+1
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">
+0
+</th>
+<td>
+3
+</td>
+<td>
+1
+</td>
+</tr>
+<tr>
+<th scope="row">
+1
+</th>
+<td>
+4
+</td>
+<td>
+2
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>元の位置のSSDは <strong>(1−3)²＋(2−1)²＋(3−4)²＋(4−2)²＝10</strong>。</p>
+<p>平均はどちらも2.5。平均を引いても向きは戻らない。拡大・縮小や一部の隠れ（遮蔽）も、画素の対応を崩す。</p>
+</div>
+<audio controls src="./voiceovers/slide_39.mp3" type="audio/mpeg">
+</audio>
+<aside class="notes">
+ここまでの明るさの変更では、右下にあった値は右下にとどまっていました。今度は見本だけを時計回りに回します。右下の四が左下へ移り、左上にあった一は右上に移ります。元の位置で比べると、四組の二乗差の合計は十です。 平均を引く計算では一つ一つの数を変えても、場所を動かせません。大きさが違う場合や一部が隠れた場合にも、同じ位置どうしを比べる前提が崩れます。向きや大きさを何通りも試せば、調べる候補はその分増えます。
+</aside>
+</section>
+<section>
+<!-- 40: 同じ位置の二つの値を条件と理由付きで説明する -->
+<div class="slide-body vision-lesson reflection">
+<p class="eyebrow">
+明るさと並びを比べる
+</p>
+<h2>振り返り　400と1は、それぞれ何を測った？</h2>
+<p>窓の左上は (1,2) のまま。見本はそのまま、探索画像だけに＋10。</p>
+<p><strong>SSDは0 → 400、ZNCCは1 → 1。</strong> 何を引いて比べたかを手掛かりに、違いを一文で。</p>
+<p>授業では隣の人に話そう。自習ではノートに一文書いてから進もう。</p>
+</div>
+<audio controls src="./voiceovers/slide_40.mp3" type="audio/mpeg">
+</audio>
+<aside class="notes">
+同じ場所に付いた四百と一を思い出してください。どちらも行一、列二の窓を見本と比べた値です。その違いを説明するとき、「四百の方が大きい」と言うだけでは、何を測ったのかが伝わりません。 授業では隣の人に、自習ではノートに、まずどこに十を足したかを書き、片方の計算でその十がどうなったかを続けてみましょう。
+</aside>
+</section>
+<section>
+<!-- 41: 文字認識・本人照合・画像検索で答える問いを区別する -->
+<div class="slide-body vision-lesson">
+<p class="eyebrow">
+候補から判断へ
+</p>
+<h2>何を答えたいかで、使う手掛かりが変わる</h2>
+<svg class="room-sign room-sign-small" viewBox="0 0 36 13" role="img" aria-label="208の数字を枠で囲んだ教室案内">
+<path class="room-two" transform="translate(3 3)"></path> <path class="room-zero" transform="translate(10 3)"></path> <path class="room-eight" transform="translate(17 3)"></path> <path class="room-arrow" transform="translate(25 3)"></path> <rect class="room-frame" x="2.5" y="2.5" width="20" height="8"></rect>
+</svg>
+<table>
+<thead>
+<tr>
+<th>したいこと</th>
+<th>答える問い</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>案内の文字を読む（OCR）</td>
+<td>数字はどこ？　その位置にある文字は何？</td>
+</tr>
+<tr>
+<td>登録した人と照合する</td>
+<td>写っている顔は、登録した人の顔と一致する？</td>
+</tr>
+<tr>
+<td>似た画像を検索する</td>
+<td>同じ方法で色や形を測ったとき、どの画像が近い？</td>
+</tr>
+</tbody>
+</table>
+</div>
+<audio controls src="./voiceovers/slide_41.mp3" type="audio/mpeg">
+</audio>
+<aside class="notes">
+案内図の枠に戻りましょう。枠が教えてくれるのは、文字のある場所です。最後の文字を八と読むときには、枠の中の線のつながりや、囲まれた部分の形が手掛かりになります。画像の文字を読み取る処理をOCRと呼びます。漢字の「くち」とカタカナの「ロ」のように形が似ている場合には、第十回で学んだ前後の言葉も手掛かりになります。 顔がどこに写っているか分かっても、その人が登録した本人かどうかは別の問いです。似た画像を探す場合には、たとえば色や形を同じ方法で数値にして、近いものを選びます。それぞれ、答えが位置なのか、文字なのか、一致の判断なのか、候補の画像なのかを確かめてみましょう。
+</aside>
+</section>
+<section>
+<!-- 42: 照合値と別データでの性能評価を区別する -->
+<div class="slide-body vision-lesson">
+<p class="eyebrow">
+候補から判断へ
+</p>
+<h2>「相関1」から正解率は分かる？</h2>
+<p><strong>相関1</strong>は、ある窓と見本で、平均からの明暗の並びが同じ向きにそろった値。</p>
+<p>認識の成績を測るには、正解位置を記録した<strong>別の画像</strong>を使う。</p>
+<ul>
+<li>本当にある場所を取りこぼしたか（見逃し）。</li>
+<li>対象がない場所まで選んだか（誤検出）。</li>
+</ul>
+<p>採用する基準を調整した画像とは別に、照明や向きの違う画像でも確かめる。</p>
+</div>
+<audio controls src="./voiceovers/slide_42.mp3" type="audio/mpeg">
+</audio>
+<aside class="notes">
+どんな画像でも、SSDを計算できる場所が一つでもあれば最小値があります。見本の物体が本当に写っていたかは、その一位という順位からは分かりません。相関の一も、その場所を当てた確率ではありません。 位置を当てたかを調べるなら、先に人が正しい場所を記録した画像を用意します。選んだ場所と重ね合わせて、どこを取りこぼし、どこを余分に選んだかを数えます。その基準を決めたときとは別の画像で調べると、初めて見る条件でも通用するかを確かめられます。
+</aside>
+</section>
+<section>
+<!-- 43: 保存から実行と結果の確認までの入口を示す -->
+<div class="slide-body vision-lesson">
+<p class="eyebrow">
+手元で確かめる
+</p>
+<h2>手元で基準の結果を再現しよう</h2>
+<p><a href="programs/image_recognition.py" download>Pythonを保存</a> ／ <a href="programs/image_recognition.ipynb" download>Notebookを保存</a> ／ <a href="programs/image_recognition.zip" download>一式ZIPを保存</a></p>
+<p>保存・展開先を開き、既存のvenvを有効にして実行する。</p>
+<div class="sourceCode" id="slide-43-cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="slide-43-cb1-1"><a href="#slide-43-cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> image_recognition.py <span class="at">--demo</span></span></code></pre></div>
+<p>Notebookは既存のカーネルを選び、再起動して全セルを実行。<strong>ssd → best</strong> の行1、列2、値0が目印。</p>
+<p><a href="programs/guide.html" target="_blank" rel="noopener">保存・カーネル選択・出力の読み方</a></p>
+</div>
+<audio controls src="./voiceovers/slide_43.mp3" type="audio/mpeg">
+</audio>
+<aside class="notes">
+基準の数値を自分の手元でも確かめましょう。まとめて保存したい場合は一式ZIPを選び、展開した場所で実行します。Pythonでは画面のコマンドを使います。Notebookなら、いつもの仮想環境のカーネルを選び、再起動して上からすべてのセルを実行します。 まずSSDの最良位置を探してください。行一、列二で値がゼロなら、先ほど画像上で見つけた場所と一致します。結果が違うときは、入力を変える前のコピーと、セルを実行した順番を確かめましょう。
+</aside>
+</section>
+<section>
+<!-- 44: 基準を保持し一変更の根拠を記録する -->
+<div class="slide-body vision-lesson">
+<p class="eyebrow">
+手元で確かめる
+</p>
+<h2>一条件だけ変え、同じ場所をもう一度読む</h2>
+<p>元ファイルをコピーし、六つの変更例から一つ選ぶ。</p>
+<table>
+<thead>
+<tr>
+<th>調べるもの</th>
+<th>変更の例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>画素・窓</td>
+<td>しきい値1→2 ／ 中心9→2 ／ 明暗反転</td>
+</tr>
+<tr>
+<td>領域</td>
+<td>特徴量を求めるしきい値1→9</td>
+</tr>
+<tr>
+<td>照合</td>
+<td>見本を90度回転 ／ 探索画像に＋10</td>
+</tr>
+</tbody>
+</table>
+<p>記録例「中心だけを9から2にしたら、出力 (1,1) の平均は25/9から2になった。窓の合計が7減ったからだ。」</p>
+</div>
+<audio controls src="./voiceovers/slide_44.mp3" type="audio/mpeg">
+</audio>
+<aside class="notes">
+まず変更前の結果を残し、元のファイルをコピーしてください。比べたい条件を一つだけ変えます。たとえば中心の画素なら、変更前後とも出力の行一、列一を読むと、同じ窓を比べられます。 記録には、動かした入力、読んだ場所、前後の値、そうなる理由を入れましょう。別の変更を試す前には新しいコピーに戻ります。Notebookはカーネルを再起動して上から実行すると、途中で変えた値を引きずらずに比較できます。
+</aside>
+</section>
+<section>
+<!-- 45: 場所と形の手掛かりを一文で説明し、数値例へ戻る -->
+<div class="slide-body vision-lesson">
+<p class="eyebrow">
+教室案内に戻る
+</p>
+<h2>「数字を見つけた」と「8と読んだ」を説明しよう</h2>
+<svg class="room-sign room-sign-small" viewBox="0 0 36 13" role="img" aria-label="再掲した教室案内。208と右向きの矢印">
+<path class="room-two" transform="translate(3 3)"></path> <path class="room-zero" transform="translate(10 3)"></path> <path class="room-eight" transform="translate(17 3)"></path> <path class="room-arrow" transform="translate(25 3)"></path>
+</svg>
+<p><strong>数字の場所を囲むとき、最後の文字を8と読むとき、それぞれ何を見た？</strong>　「場所は＿＿、8の手掛かりは＿＿」と一文にしよう。</p>
+<p>根拠を確かめ直すなら、<strong>19枚目</strong>で点の残り方、<strong>26枚目</strong>で面積と重心、<strong>40枚目</strong>で明るさを変えたときの照合値を振り返ろう。</p>
+<p>次回はエージェントと強化学習。</p>
+</div>
+<audio controls src="./voiceovers/slide_45.mp3" type="audio/mpeg">
+</audio>
+<aside class="notes">
+最初の教室案内に戻ります。今度は部屋の番号を言うだけでなく、数字をどこで見つけ、最後の文字のどんな形を読んだかまで、一文で話してみてください。自習の人はここでいったん止めて、書いてみましょう。 たとえば、白い記号が並ぶ中で矢印の手前に数字を見つけ、最後の文字には線で囲まれた部分が上下に二つあるので八と読んだ、と言えます。今日の小さな画像でも、明暗を分ける、領域を測る、見本と照合するたびに違う手掛かりを使いました。どれか一つの計算を選んで、自分の説明を数値でも確かめてみてください。
+</aside>
+</section>
+<section>
+<!-- 46: 操作手順と専門的な定義へ戻る入口を示す -->
+<div class="slide-body vision-lesson">
+<p class="eyebrow">
+手元で確かめる
+</p>
+<h2>確かめ直すための資料</h2>
+<p><a href="interactive-guide.html" target="_blank" rel="noopener">6テーマの操作手順とリセット</a> ／ <a href="programs/guide.html" target="_blank" rel="noopener">Python・Notebookの解説と変更例</a></p>
+<ul>
+<li>OpenCVの解説　<a href="https://docs.opencv.org/4.13.0/d7/d4d/tutorial_py_thresholding.html">二値化</a> ／ <a href="https://docs.opencv.org/4.13.0/d4/d13/tutorial_py_filtering.html">平滑化</a> ／ <a href="https://docs.opencv.org/4.13.0/d5/d0f/tutorial_py_gradients.html">画像勾配</a></li>
+<li><a href="https://docs.opencv.org/4.13.0/df/dfb/group__imgproc__object.html">OpenCVのテンプレート照合の式</a></li>
+<li><a href="https://docs.pytorch.org/vision/stable/feature_extraction.html">Torchvisionの中間層からの特徴抽出</a></li>
+</ul>
+<p>人工画像、境界、同点、未定義の扱いは、この教材の計算条件。</p>
+</div>
+<audio controls src="./voiceovers/slide_46.mp3" type="audio/mpeg">
+</audio>
+<aside class="notes">
+同じ計算をもう一度動かすときは、操作手順かプログラムの解説を開いてください。平均とメディアンを比べたいときは、中心の画素を変える例から戻れます。 式や用語をさらに調べたいときは、下の参考資料が入口です。オンラインの参考資料を開くには接続が必要ですが、手元に保存した操作教材は、接続を切っても使えます。
+</aside>
+</section>
+</div>
+        </div>
+        <div class="line top"></div>
+        <div class="line bottom"></div>
+        <div class="line left"></div>
+        <div class="line right"></div>
+        <script src="libs/reveal.js/4.3.1/reveal.js"></script>
+        <script src="libs/reveal.js/4.3.1/plugin/notes/notes.js"></script>
+        <script src="libs/reveal.js/4.3.1/plugin/markdown/markdown.js"></script>
+        <script src="libs/reveal.js/4.3.1/plugin/highlight/highlight.js"></script>
+        <script src="libs/reveal.js/4.3.1/plugin/fullscreen/plugin.js"></script>
+        <script src="libs/reveal.js/4.3.1/plugin/animate/plugin.js"></script>
+        <script src="libs/reveal.js/4.3.1/plugin/animate/svg.min.js"></script>
+        <script src="libs/reveal.js/4.3.1/plugin/anything/plugin.js"></script>
+        <script src="libs/reveal.js/4.3.1/plugin/anything/Chart.min.js"></script>
+        <script src="libs/reveal.js/4.3.1/plugin/anything/d3/d3.v3.min.js"></script>
+        <script src="libs/reveal.js/4.3.1/plugin/anything/d3.patch.js"></script>
+        <script src="libs/reveal.js/4.3.1/plugin/anything/d3/queue.v1.min.js"></script>
+        <script src="libs/reveal.js/4.3.1/plugin/anything/d3/topojson.v1.min.js"></script>
+        <script src="libs/reveal.js/4.3.1/plugin/anything/function-plot.js"></script>
+        <script src="libs/reveal.js/4.3.1/plugin/customcontrols/plugin.js"></script>
+        <script src="libs/reveal.js/4.3.1/plugin/chart/chart.min.js"></script>
+        <script src="libs/reveal.js/4.3.1/plugin/chart/plugin.js"></script>
+        <script src="libs/reveal.js/4.3.1/plugin/verticator/verticator.js"></script>
+        <script src="libs/reveal.js/4.3.1/plugin/zoom/zoom.js"></script>
+        <script src="libs/reveal.js/4.3.1/plugin/search/search.js"></script>
+        <script src="libs/reveal.js/4.3.1/plugin/menu/menu.js"></script>
+        <script src="libs/reveal.js/4.3.1/plugin/chalkboard/plugin.js"></script>
+        <!--    <script src="libs/reveal.js/4.3.1/plugin/audio-slideshow/plugin.js"></script>  -->
+        <!--    <script src="libs/reveal.js/4.3.1/plugin/audio-slideshow/recorder.js"></script>-->
+        <!--    <script src="libs/reveal.js/4.3.1/plugin/audio-slideshow/RecordRTC.js"></script>-->
+        <script>
+  const printPlugins = [
+      RevealNotes,
+      RevealHighlight,
+      RevealAnimate,
+      RevealChalkboard,
+            RevealChart,
+        ];
+
+        const plugins =  [...printPlugins,
+        RevealZoom,
+        RevealSearch,
+                RevealMarkdown,
+                RevealMenu,
+                RevealFullscreen,
+                RevealAnything,
+                //RevealAudioSlideshow,
+                //RevealAudioRecorder,
+                RevealCustomControls,
+                // poll
+                // question
+                // seminar
+                Verticator
+                 ]
+
+
+        // Also available as an ES module, see:
+        // https://revealjs.com/initialization/
+        const portraitSlides = window.matchMedia('screen and (max-width: 700px) and (orientation: portrait)');
+        function slideDimensions() {
+            return portraitSlides.matches && !location.search.includes('print-pdf')
+                ? { width: 640, height: 1080 }
+                : { width: 1280, height: 720 };
+        }
+        Reveal.initialize({
+            controls: true,
+      controlsTutorial: true,
+      controlsLayout: 'bottom-right',
+      controlsBackArrows: 'faded',
+      progress: true,
+      slideNumber: true,
+      //#showSlideNumber "all" "print" "speaker"
+      hash: true, //# hash: false,
+      //# respondToHashChanges: true,
+      //# history: false,
+      keyboard: true,
+      //#keyboardCondition: null,
+      overview: true,
+      center: true,
+      touch: true,
+      loop: false,
+      rtl: false,
+      //#navigationMode: 'default', linear grid
+      shuffle: false,
+      fragments: true,
+      fragmentInURL: false,
+      embedded: false,
+      help: true,
+      //#pause: true
+      showNotes: false,
+      autoPlayMedia: false, // TODO fix this to a nullable value
+      //#preloadIframes: null. true false
+      //#autoAnimate: true
+      //#autoAnimateMatcher: null,
+      //#autoAnimateEasing: 'ease',
+      //autoAnimateDuration: 1.0,
+      //#autoAnimateUnmatched: true
+      //#autoAnimateStyles: []
+      autoSlide: 0, // TODO fix this to a falseable value
+      autoSlideStoppable: true,
+      autoSlideMethod: '0',
+      defaultTiming: 120,
+      mouseWheel: false,
+      //#previewLinks: false
+      //#postMessage: true, // TODO : this can cause issues with the vscode api ???
+      //#postMessageEvents: false,
+      //#focusBodyOnPageVisibilityChange: true,
+      transition: 'slide',
+      transitionSpeed: 'default',
+      backgroundTransition: 'fade',
+      //#pdfMaxPagesPerSlide: Number.POSITIVE_INFINITY,
+      //#pdfSeparateFragments: true,
+      //#pdfPageHeightOffset: -1,
+      viewDistance: 3,
+      //#mobileViewDistance: 2,
+      display: 'block',
+      //#hideInactiveCursor: true,
+      //#hideCursorTime: 5000
+
+      // Parallax Background
+      parallaxBackgroundImage: '',
+      parallaxBackgroundSize: '',
+      parallaxBackgroundHorizontal: 0,
+      parallaxBackgroundVertical: 0,
+
+      //Presentation Size
+      ...slideDimensions(),
+            margin: 0.06,
+      minScale: 0.2,
+      maxScale: 2,
+      disableLayout: false,
+
+      audio: {
+        prefix: 'audio/', // audio files are stored in the "audio" folder
+        suffix: '.ogg', // audio files have the ".ogg" ending
+        textToSpeechURL: null, // the URL to the text to speech converter
+        defaultNotes: false, // use slide notes as default for the text to speech converter
+        defaultText: false, // use slide text as default for the text to speech converter
+        advance: 0, // advance to next slide after given time in milliseconds after audio has played, use negative value to not advance
+        autoplay: false, // automatically start slideshow
+        defaultDuration: 5, // default duration in seconds if no audio is available
+        defaultAudios: true, // try to play audios with names such as audio/1.2.ogg
+        playerOpacity: 0.05, // opacity value of audio player if unfocused
+        playerStyle: 'position: fixed; bottom: 4px; left: 25%; width: 50%; height:75px; z-index: 33;', // style used for container of audio controls
+        startAtFragment: false, // when moving to a slide, start at the current fragment or at the start of the slide
+      },
+
+      chalkboard: { // font-awesome.min.css must be available
+        //src: "chalkboard/chalkboard.json",
+        storage: "chalkboard-demo",
+      },
+
+            customcontrols: {
+                    controls: [
+                            {
+                          id: 'toggle-overview',
+                          title: 'Toggle overview (O)',
+                          icon: '<i class="fa fa-th"></i>',
+                          action: 'Reveal.toggleOverview();'
+                        }
+                        ,
+      {
+        icon: '<i class="fa fa-pen-square"></i>',
+        title: 'Toggle chalkboard (B)',
+        action: 'RevealChalkboard.toggleChalkboard();'
+      },
+      {
+        icon: '<i class="fa fa-pen"></i>',
+        title: 'Toggle notes canvas (C)',
+        action: 'RevealChalkboard.toggleNotesCanvas();'
+      }
+
+                ]
+            },
+            chart: {
+                    defaults: {
+                        color: 'lightgray', // color of labels
+                        scale: {
+                            beginAtZero: true,
+                            ticks: { stepSize: 1 },
+                            grid: { color: "lightgray" } , // color of grid lines
+                        },
+                    },
+                    line: { borderColor: [ "rgba(20,220,220,.8)" , "rgba(220,120,120,.8)", "rgba(20,120,220,.8)" ], "borderDash": [ [5,10], [0,0] ] },
+                    bar: { backgroundColor: [ "rgba(20,220,220,.8)" , "rgba(220,120,120,.8)", "rgba(20,120,220,.8)" ]},
+                    pie: { backgroundColor: [ ["rgba(0,0,0,.8)" , "rgba(220,20,20,.8)", "rgba(20,220,20,.8)", "rgba(220,220,20,.8)", "rgba(20,20,220,.8)"] ]},
+                    radar: { borderColor: [ "rgba(20,220,220,.8)" , "rgba(220,120,120,.8)", "rgba(20,120,220,.8)" ]},
+            },
+                anything: [
+                {
+        className: "plot",
+        defaults: {width:500, height: 500, grid:true},
+        initialize: (function(container, options){ options.target = "#"+container.id; functionPlot(options) })
+     },
+     {
+        className: "chart",
+        initialize: (function(container, options){ container.chart = new Chart(container.getContext("2d"), options);  })
+     },
+     {
+        className: "anything",
+        initialize: (function(container, options){ if (options && options.initialize) { options.initialize(container)} })
+     },
+                    ],
+            // Learn about plugins: https://revealjs.com/plugins/
+            plugins: (window.location.search.match(/print-pdf/gi) ? printPlugins : plugins )
+        });
+        portraitSlides.addEventListener('change', () => Reveal.configure(slideDimensions()));
+
+
+
+        // Change chalkboard theme :
+        function changeTheme(input) {
+            var config = {};
+            config.theme = input.value;
+            Reveal.getPlugin("RevealChalkboard").configure(config);
+            input.blur();
+        }
+
+        // // Handle the message inside the webview
+        // window.addEventListener('message', event => {
+
+        //     const message = event.data; // The JSON data our extension sent
+
+        //     switch (message.command) {
+        //         case 'refactor':
+        //             Reveal.toggleHelp();
+        //     }
+        // });
+
+        if (window.location.search.match(/print-pdf-now/gi)) {
+            setTimeout(() => {
+                window.print();
+              }, 2500);
+
+    }
+        </script>
+    </body>
+</html>
