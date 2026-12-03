@@ -738,3 +738,20 @@ body.image-zoom-open {
   .reveal .nlp-lesson table { font-size: .88em; }
   .reveal .nlp-lesson th, .reveal .nlp-lesson td { padding: .22em .25em; }
 }
+
+/* 概論本編の各部の扉 */
+.reveal .nlp-divider {
+  border-left: .3em solid var(--academic-blue);
+  padding: .85em 1em;
+  background: var(--academic-panel);
+}
+.reveal .nlp-divider h2 {
+  border: 0;
+  font-size: 1.65em;
+  margin-bottom: .6em;
+}
+.reveal .nlp-divider .nlp-example {
+  background: transparent;
+  padding: 0;
+  margin: .6em 0;
+}

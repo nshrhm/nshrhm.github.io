@@ -1,0 +1,805 @@
+{
+  "schema_version": 2,
+  "slides": 64,
+  "audio_files": 64,
+  "scope": "intro-ai/chap08/",
+  "source": "textbook-ai-2026/chap08",
+  "manifest_excludes_itself": true,
+  "files": [
+    {
+      "path": "index.html",
+      "bytes": 116246,
+      "sha256": "32fc4ce627b8c67bdc33269995712f234880d7131895a1aa9a3aa21bef7c50be"
+    },
+    {
+      "path": "interactive-guide.html",
+      "bytes": 13840,
+      "sha256": "b57472aac65e174e8ec8623d389976e23bb89a4ac74cbd28445c60670be1298e"
+    },
+    {
+      "path": "interactive.html",
+      "bytes": 48474,
+      "sha256": "709deb50bfc13d73f999ab1099b8147e1f86ceaaaf1873d96285c57a37e08b33"
+    },
+    {
+      "path": "libs/highlight.js/11.3.1/styles/monokai.min.css",
+      "bytes": 790,
+      "sha256": "cff1e9f20834a9c8a4470018c2d43f76336a1dc5cb79daa308a6f4b335935c45"
+    },
+    {
+      "path": "libs/reveal.js/4.3.1/plugin/animate/plugin.js",
+      "bytes": 14191,
+      "sha256": "195ea0a60e2daac0e036523c05c4ec0d6a00745719ade45151f18f1acc9fd596"
+    },
+    {
+      "path": "libs/reveal.js/4.3.1/plugin/animate/svg.min.js",
+      "bytes": 132018,
+      "sha256": "302bc1ae10ae5fc18db74826bf4ea46788c6222d51d9035a4a469d8d1ce29c5b"
+    },
+    {
+      "path": "libs/reveal.js/4.3.1/plugin/anything/Chart.min.js",
+      "bytes": 172812,
+      "sha256": "478a6a70e615f25b7bb27c4c40efc749b5421513cc76b84014c1febebf608982"
+    },
+    {
+      "path": "libs/reveal.js/4.3.1/plugin/anything/d3/d3.v3.min.js",
+      "bytes": 151665,
+      "sha256": "cec4ba2b1055fb03d2adca54277bed5fb76a5c8d60055f38d7192423328bc529"
+    },
+    {
+      "path": "libs/reveal.js/4.3.1/plugin/anything/d3/queue.v1.min.js",
+      "bytes": 1196,
+      "sha256": "fa51bc0cfa3058e254b9a670605e3e7b21e490bd5ad5903800f18f920849abc8"
+    },
+    {
+      "path": "libs/reveal.js/4.3.1/plugin/anything/d3/topojson.v1.min.js",
+      "bytes": 6222,
+      "sha256": "836d202fcc5a70a93ee551abe9f4f38ddfead0dafa81b8d53040d1cf133470f3"
+    },
+    {
+      "path": "libs/reveal.js/4.3.1/plugin/anything/d3.patch.js",
+      "bytes": 496,
+      "sha256": "bef9e7f6964985a3c96a906aa1af13eb02ea40a0b6b983bd55bb6c1e7454e29f"
+    },
+    {
+      "path": "libs/reveal.js/4.3.1/plugin/anything/function-plot.js",
+      "bytes": 145473,
+      "sha256": "119bee6eaaa39dd949ab65832122ad672460db04bfc37e4e2a22eb186824708f"
+    },
+    {
+      "path": "libs/reveal.js/4.3.1/plugin/anything/plugin.js",
+      "bytes": 2879,
+      "sha256": "ff088d64f64483db1a697ce9cf9433f54e7b524e6d733eef9ddaf9e2c29d973a"
+    },
+    {
+      "path": "libs/reveal.js/4.3.1/plugin/chalkboard/img/blackboard.png",
+      "bytes": 32733,
+      "sha256": "a29572c59cb29034525dfd7962d134984bd05bf1f68375eeea1bc5858b641d05"
+    },
+    {
+      "path": "libs/reveal.js/4.3.1/plugin/chalkboard/img/boardmarker-black.png",
+      "bytes": 1999,
+      "sha256": "a86ce4916d6683a4633dba1749fa046150cd42d0e09351e0b59cde45f997a329"
+    },
+    {
+      "path": "libs/reveal.js/4.3.1/plugin/chalkboard/img/chalk-white.png",
+      "bytes": 2639,
+      "sha256": "fe14e5c7c07c66efea14a356e76e787198e844f1418c0c7e86561dc0863b7ee0"
+    },
+    {
+      "path": "libs/reveal.js/4.3.1/plugin/chalkboard/img/sponge.png",
+      "bytes": 3612,
+      "sha256": "5433ff456b5de3de20659d4ffb8d6132ad22198050247240cace95ffae68992b"
+    },
+    {
+      "path": "libs/reveal.js/4.3.1/plugin/chalkboard/plugin.js",
+      "bytes": 58953,
+      "sha256": "6b83a49d4d0fbc2734b31e5119c14beaedd67c2dcb56a499347ce465f511e91b"
+    },
+    {
+      "path": "libs/reveal.js/4.3.1/plugin/chalkboard/style.css",
+      "bytes": 724,
+      "sha256": "4c5416f00684826fb5320495391bc7378848ffc020a0394b5cbd2a6eedb9ff3d"
+    },
+    {
+      "path": "libs/reveal.js/4.3.1/plugin/chart/chart.min.js",
+      "bytes": 182016,
+      "sha256": "a2f9c59803a782d1e69616733f21aba1f7b1cf829d8a4e241286dcf01f6bd589"
+    },
+    {
+      "path": "libs/reveal.js/4.3.1/plugin/chart/plugin.js",
+      "bytes": 5916,
+      "sha256": "fc8b5231786b0f70c0f456f283fbf06a9b1ea1389ff26777134f95edbde8b58c"
+    },
+    {
+      "path": "libs/reveal.js/4.3.1/plugin/customcontrols/plugin.js",
+      "bytes": 2217,
+      "sha256": "7e8777d0da0612527b3c705537e75319b4f42be83be534c9a7b5142ccbd958b9"
+    },
+    {
+      "path": "libs/reveal.js/4.3.1/plugin/customcontrols/style.css",
+      "bytes": 1063,
+      "sha256": "c611a605d874cc31c3addebe352b9c72a45bb6c031974b83806b2d96df25659b"
+    },
+    {
+      "path": "libs/reveal.js/4.3.1/plugin/embed-tweet/plugin.js",
+      "bytes": 1633,
+      "sha256": "90d3d581c56116947c4e0804e793474c727cd0758d2483ca52ed7470b0652e48"
+    },
+    {
+      "path": "libs/reveal.js/4.3.1/plugin/fullscreen/plugin.js",
+      "bytes": 1417,
+      "sha256": "b6b9f811a936af5c6af160a97c6339f2b0bd649b0affceb894eef9696bb8dfbc"
+    },
+    {
+      "path": "libs/reveal.js/4.3.1/plugin/highlight/highlight.js",
+      "bytes": 940037,
+      "sha256": "47bcfa195929fc2c30309eb02ef2022f1e6acaec4e7d6aa2d5a32227d0a6567c"
+    },
+    {
+      "path": "libs/reveal.js/4.3.1/plugin/markdown/markdown.js",
+      "bytes": 91331,
+      "sha256": "5b023d6665ef91cb2a1e80c91af092014495ce8f1d11892566eadbc8c20a6d86"
+    },
+    {
+      "path": "libs/reveal.js/4.3.1/plugin/math/math.js",
+      "bytes": 31388,
+      "sha256": "5293d6074f9377baa58348ab07d8471f7287b78868a36b284203fcf16cb07530"
+    },
+    {
+      "path": "libs/reveal.js/4.3.1/plugin/menu/font-awesome/css/all.css",
+      "bytes": 45687,
+      "sha256": "ce91e2144ea27f82292ef2c87c5d9e1d0b9994df63836130293865aca18fc550"
+    },
+    {
+      "path": "libs/reveal.js/4.3.1/plugin/menu/font-awesome/webfonts/fa-brands-400.eot",
+      "bytes": 115052,
+      "sha256": "eebd12ec00a2dbdebba4cb55e15cb6f5a5fc57036718388c0167815cd4a6db27"
+    },
+    {
+      "path": "libs/reveal.js/4.3.1/plugin/menu/font-awesome/webfonts/fa-brands-400.svg",
+      "bytes": 613297,
+      "sha256": "07d841265db8bdbe1cab605ab715df9ef9fb4c3b91d158ee5138c94019699b21"
+    },
+    {
+      "path": "libs/reveal.js/4.3.1/plugin/menu/font-awesome/webfonts/fa-brands-400.ttf",
+      "bytes": 114816,
+      "sha256": "54e3158f5e55ba02b21658e7d2fc661fec3c286d27834d99e56396ed66870580"
+    },
+    {
+      "path": "libs/reveal.js/4.3.1/plugin/menu/font-awesome/webfonts/fa-brands-400.woff",
+      "bytes": 73920,
+      "sha256": "c82c3aa4c57f8ee8ce750e18822cba0f265a66fda67a1620e42c749dadef6b74"
+    },
+    {
+      "path": "libs/reveal.js/4.3.1/plugin/menu/font-awesome/webfonts/fa-brands-400.woff2",
+      "bytes": 63376,
+      "sha256": "62b5e7ae9e2ed60dcd7cb2e0823dd0884575f2176aff629f2df1e912dfae20e1"
+    },
+    {
+      "path": "libs/reveal.js/4.3.1/plugin/menu/font-awesome/webfonts/fa-regular-400.eot",
+      "bytes": 40744,
+      "sha256": "3836ea5ffb2099e508f2ea451bf04841543cf7461a9b48c2254f505c828d852e"
+    },
+    {
+      "path": "libs/reveal.js/4.3.1/plugin/menu/font-awesome/webfonts/fa-regular-400.svg",
+      "bytes": 137710,
+      "sha256": "270b2bac9c35a87c99ad7e407cacac8cf14a1e12d1dd1294c4999056c6bdf3b4"
+    },
+    {
+      "path": "libs/reveal.js/4.3.1/plugin/menu/font-awesome/webfonts/fa-regular-400.ttf",
+      "bytes": 40516,
+      "sha256": "400d73d1aa3a677117ea9749b84c3877d4473cb034800a9daa7b23d5b6ddbe15"
+    },
+    {
+      "path": "libs/reveal.js/4.3.1/plugin/menu/font-awesome/webfonts/fa-regular-400.woff",
+      "bytes": 18212,
+      "sha256": "7e9f081c56acc9b1f1b4c7eae32acc5124146f8002ba89ab64046d78069be1f2"
+    },
+    {
+      "path": "libs/reveal.js/4.3.1/plugin/menu/font-awesome/webfonts/fa-regular-400.woff2",
+      "bytes": 14952,
+      "sha256": "1669bec36f12c35a00a2d23cf71b6061c85b8435f5c26445aab338f88dfe6629"
+    },
+    {
+      "path": "libs/reveal.js/4.3.1/plugin/menu/font-awesome/webfonts/fa-solid-900.eot",
+      "bytes": 160768,
+      "sha256": "b415dcb0cc4f8eac654a4f3cfbe2d36fcd401dd2cedcad06a2fe2abf0b73af23"
+    },
+    {
+      "path": "libs/reveal.js/4.3.1/plugin/menu/font-awesome/webfonts/fa-solid-900.svg",
+      "bytes": 574886,
+      "sha256": "fe249e55d6168623dbf21ec9a04788bd0a21ce98db7c2e8428c951391a4092c0"
+    },
+    {
+      "path": "libs/reveal.js/4.3.1/plugin/menu/font-awesome/webfonts/fa-solid-900.ttf",
+      "bytes": 160548,
+      "sha256": "6cb9a9f7dbb6e66f08b1615612d5db166e08621dd84b945d6bd554a60f814c17"
+    },
+    {
+      "path": "libs/reveal.js/4.3.1/plugin/menu/font-awesome/webfonts/fa-solid-900.woff",
+      "bytes": 76632,
+      "sha256": "414aa75a28572ae9ae2a84f4d5f055593ecb425c48924a183f9bdf0aed4f9bfc"
+    },
+    {
+      "path": "libs/reveal.js/4.3.1/plugin/menu/font-awesome/webfonts/fa-solid-900.woff2",
+      "bytes": 59572,
+      "sha256": "a83079124373d924ad1402fbc08d2e24d0043234d4c26565f1c368745f55f5d9"
+    },
+    {
+      "path": "libs/reveal.js/4.3.1/plugin/menu/menu.css",
+      "bytes": 8192,
+      "sha256": "d1f53c1ca2da4e38337da57d0a04aa6ec37c8a5037ce8eb32b533aae58142ddf"
+    },
+    {
+      "path": "libs/reveal.js/4.3.1/plugin/menu/menu.js",
+      "bytes": 37473,
+      "sha256": "975e1d92515c5b99966abeb0ffd29a5b47d655eadfde662bed6b74fab5f31400"
+    },
+    {
+      "path": "libs/reveal.js/4.3.1/plugin/notes/notes.js",
+      "bytes": 104684,
+      "sha256": "b3e598656f6bdc1b8accd9c20480a191922f428d8a127641bbe3494fd30fffcb"
+    },
+    {
+      "path": "libs/reveal.js/4.3.1/plugin/search/search.js",
+      "bytes": 17245,
+      "sha256": "a3607816a4d21d69727d62ce4e997ba32a720765a46c123f9ee4052d9a463d45"
+    },
+    {
+      "path": "libs/reveal.js/4.3.1/plugin/verticator/verticator.css",
+      "bytes": 4267,
+      "sha256": "533dad9f2d343b0c4dc59665556353938df2d5b9f2fe051154c4ad1642dc7b7d"
+    },
+    {
+      "path": "libs/reveal.js/4.3.1/plugin/verticator/verticator.js",
+      "bytes": 11347,
+      "sha256": "ca6c0247b019118d784417663601e75d33211413987c2c4cde29a52fc7fc7411"
+    },
+    {
+      "path": "libs/reveal.js/4.3.1/plugin/zoom/zoom.js",
+      "bytes": 2951,
+      "sha256": "c8e0985b56e66476212c84c170a63ab4a495fcbae54777f1cf6adb0c68c6c934"
+    },
+    {
+      "path": "libs/reveal.js/4.3.1/reset.css",
+      "bytes": 871,
+      "sha256": "1aa8e84c9cabcbfe4d95b19879fe48b9c2c5e6d54574cbe679bc22edb9fe12b6"
+    },
+    {
+      "path": "libs/reveal.js/4.3.1/reveal.css",
+      "bytes": 47135,
+      "sha256": "2bd952ec94b0a308a2e276c827a1415cb436bcc57d845aafd633f162113690ac"
+    },
+    {
+      "path": "libs/reveal.js/4.3.1/reveal.js",
+      "bytes": 145831,
+      "sha256": "028fe6706c37e4c010e7be04cd93d00662851ff8460a2f5c651adbd02d586a4b"
+    },
+    {
+      "path": "libs/reveal.js/4.3.1/theme/black.css",
+      "bytes": 7037,
+      "sha256": "bcf17d7fe0a676512aa2cb9eae9d237a37c09bc979c548b3f3a76e8b691c425c"
+    },
+    {
+      "path": "libs/reveal.js/4.3.1/theme/fonts/source-sans-pro/source-sans-pro-italic.eot",
+      "bytes": 75720,
+      "sha256": "ad4b0799608b5dc860cc3bd7ff4781f2d9e13144e48a2e3d9321ce57c5a12f2a"
+    },
+    {
+      "path": "libs/reveal.js/4.3.1/theme/fonts/source-sans-pro/source-sans-pro-italic.ttf",
+      "bytes": 238084,
+      "sha256": "d13268affb2204223a1b6b8483afd989a0e2b20bff853eae05fe5d0d32de8ed9"
+    },
+    {
+      "path": "libs/reveal.js/4.3.1/theme/fonts/source-sans-pro/source-sans-pro-italic.woff",
+      "bytes": 98556,
+      "sha256": "05d3615fdbe7d35c62d6a1308dc48e3985016b69e65926ed37b99fe7e6b297dc"
+    },
+    {
+      "path": "libs/reveal.js/4.3.1/theme/fonts/source-sans-pro/source-sans-pro-regular.eot",
+      "bytes": 88070,
+      "sha256": "dce8869d25c3abcecb33a3486a3c70bb76aed17c21a74069ee83949b1d209c9b"
+    },
+    {
+      "path": "libs/reveal.js/4.3.1/theme/fonts/source-sans-pro/source-sans-pro-regular.ttf",
+      "bytes": 288008,
+      "sha256": "c1865d89d798bc2119872b17774361c7406974b9568121a617007e02af344981"
+    },
+    {
+      "path": "libs/reveal.js/4.3.1/theme/fonts/source-sans-pro/source-sans-pro-regular.woff",
+      "bytes": 114324,
+      "sha256": "d4eaa48ba450f4dd2d024ab5b0e895c73c81475718e5453fd1890254c16b7a57"
+    },
+    {
+      "path": "libs/reveal.js/4.3.1/theme/fonts/source-sans-pro/source-sans-pro-semibold.eot",
+      "bytes": 89897,
+      "sha256": "ebb8918da92bae172dfe322a3947929b3df2330dccc6f13c7d8e8ed3815e1696"
+    },
+    {
+      "path": "libs/reveal.js/4.3.1/theme/fonts/source-sans-pro/source-sans-pro-semibold.ttf",
+      "bytes": 284640,
+      "sha256": "a53e27232eff5f0bc1ba1c0af7e0759f0aaaf5c0636370b4c54f83c4652ba924"
+    },
+    {
+      "path": "libs/reveal.js/4.3.1/theme/fonts/source-sans-pro/source-sans-pro-semibold.woff",
+      "bytes": 115648,
+      "sha256": "b0abd2736335424f9fd3eb27974a36d03783b3db141e0801dca7d3a635218b46"
+    },
+    {
+      "path": "libs/reveal.js/4.3.1/theme/fonts/source-sans-pro/source-sans-pro-semibolditalic.eot",
+      "bytes": 75706,
+      "sha256": "dfe0b47abfa0fdb0504d7be14015fa3f1cf9647b97ffd8b3bfcceb25c60f4fa6"
+    },
+    {
+      "path": "libs/reveal.js/4.3.1/theme/fonts/source-sans-pro/source-sans-pro-semibolditalic.ttf",
+      "bytes": 240944,
+      "sha256": "e8ec22b619599ef4088c788ec410ea3e70481acc9ec43cc0a7fcd00da6441646"
+    },
+    {
+      "path": "libs/reveal.js/4.3.1/theme/fonts/source-sans-pro/source-sans-pro-semibolditalic.woff",
+      "bytes": 98816,
+      "sha256": "7225cacc06c2f360367c138daa4ce727c2a0d26e42875b1f9e802f181fdb81c5"
+    },
+    {
+      "path": "libs/reveal.js/4.3.1/theme/fonts/source-sans-pro/source-sans-pro.css",
+      "bytes": 1457,
+      "sha256": "5292b4fb38f4e609bf20cd98b3e5c039dbd7271d1c9174302305fbaaf42035cc"
+    },
+    {
+      "path": "libs/reveal.js/4.3.1/theme/white.css",
+      "bytes": 7024,
+      "sha256": "bf59df9ecd8563ac1da668571397dd454048f493e0feddcc565df7eedc40fad4"
+    },
+    {
+      "path": "libs/styles/iota.css",
+      "bytes": 3756,
+      "sha256": "7b648e1b5261851c396aa1475280642db4ccc1ade8ddcd5ce5cf47705b4fe2a8"
+    },
+    {
+      "path": "libs/styles/layout.css",
+      "bytes": 1938,
+      "sha256": "9ad8bff4e777a4d9f3732f7d6eb88669a778595da74e5c99cad554aaa30b61ca"
+    },
+    {
+      "path": "libs/styles/tasklist.css",
+      "bytes": 1773,
+      "sha256": "fa0d51dff231a57b447371f6facc78908914b9fc5f96db73678e706783265fef"
+    },
+    {
+      "path": "programs/guide.html",
+      "bytes": 20859,
+      "sha256": "97cc5181c8fd71ae050f2f305a812e01a9eaac42c71fc774d4ac5debc2a6ef2f"
+    },
+    {
+      "path": "programs/natural_language_processing.ipynb",
+      "bytes": 49184,
+      "sha256": "a233555910ab0bf38230461ee6d9c9e20b7f9c0c61af0d4614e1ba91d35545fb"
+    },
+    {
+      "path": "programs/natural_language_processing.py",
+      "bytes": 19597,
+      "sha256": "6375bee5953a319e1801baec2bf0336c48d4535a50a69fd65aad432671d3dd6e"
+    },
+    {
+      "path": "programs/natural_language_processing.zip",
+      "bytes": 49636,
+      "sha256": "085ad50312ab251d7aa6af9d87d343ea35e4b91fc37d72ad10fcaed725649b4c"
+    },
+    {
+      "path": "programs/requirements.txt",
+      "bytes": 50327,
+      "sha256": "0190c3dff27404b243c0f85f9ee2ee5715e57a13866a2ac7f2ac7eebe28349b4"
+    },
+    {
+      "path": "style.css",
+      "bytes": 16796,
+      "sha256": "556d8d13b5b5bce75c3f8fa7ff6e453779b2a993659c49f6fc036c2f0eccf0a1"
+    },
+    {
+      "path": "voiceovers/slide_01.mp3",
+      "bytes": 251712,
+      "sha256": "4a1397a8fea2c0d803b9b098140b340de0961fd77e7b839024081928fbce2066"
+    },
+    {
+      "path": "voiceovers/slide_02.mp3",
+      "bytes": 222912,
+      "sha256": "8beb4669ee8f6a93ea3503d90cc928711ae9ec2466ce0aa55065077489a50aff"
+    },
+    {
+      "path": "voiceovers/slide_03.mp3",
+      "bytes": 270144,
+      "sha256": "422accf614327fee5fd683a36b7a72ce2585f4c335b350d515694f2b5817d934"
+    },
+    {
+      "path": "voiceovers/slide_04.mp3",
+      "bytes": 152496,
+      "sha256": "cf69daf98ec3727843e7ca5e890b1f385bc407c5be6a3d5124e33b79710a31ee"
+    },
+    {
+      "path": "voiceovers/slide_05.mp3",
+      "bytes": 257328,
+      "sha256": "c837cde465c0af5c876273d783737b08c664a2fc4196d0abda6fbc38b279c395"
+    },
+    {
+      "path": "voiceovers/slide_06.mp3",
+      "bytes": 262368,
+      "sha256": "a6d2b58cd2c3401365e44d9d64e8583643e584c0cbeed6d6d36d63f37d5be1fb"
+    },
+    {
+      "path": "voiceovers/slide_07.mp3",
+      "bytes": 273456,
+      "sha256": "d45b8d9c19e88c5f2e156a323f1413ace2143aaa47c262c499e5ad5b96f5e5f5"
+    },
+    {
+      "path": "voiceovers/slide_08.mp3",
+      "bytes": 182880,
+      "sha256": "68312a3f927abb88895c7dc9d6f3d544786dfaefcb56eca6c750d477c19eb389"
+    },
+    {
+      "path": "voiceovers/slide_09.mp3",
+      "bytes": 219024,
+      "sha256": "f35e0789b39d6eba99c553f6ed056a088874a0dfdcc66b5643f5503f4dd443ac"
+    },
+    {
+      "path": "voiceovers/slide_10.mp3",
+      "bytes": 249840,
+      "sha256": "bacfac4000dae0c1afa842229d956fa8a7efbda46cd941087f167f78a4f301aa"
+    },
+    {
+      "path": "voiceovers/slide_11.mp3",
+      "bytes": 189216,
+      "sha256": "888244643a586be0439007f380ebc8f9c29efa315e314ef4e1aef15dfe72bd2d"
+    },
+    {
+      "path": "voiceovers/slide_12.mp3",
+      "bytes": 202896,
+      "sha256": "8fee26ece8579f90287e3d086ef45ad1ae9f1773c3f905dd70c202457b8f2a39"
+    },
+    {
+      "path": "voiceovers/slide_13.mp3",
+      "bytes": 290304,
+      "sha256": "7f835f6923028f9d742d44cb62f17432473c6c11dc7086f777b2e67744b6ca91"
+    },
+    {
+      "path": "voiceovers/slide_14.mp3",
+      "bytes": 313488,
+      "sha256": "f3a8ab542e89b1eada9eac0ed851e656915b7e83476e056fe8be53e86741e694"
+    },
+    {
+      "path": "voiceovers/slide_15.mp3",
+      "bytes": 284256,
+      "sha256": "178fea8c292b22c7f85c8133386c76a9cec5b94e463e71ce15b1c01cf8b1500d"
+    },
+    {
+      "path": "voiceovers/slide_16.mp3",
+      "bytes": 149760,
+      "sha256": "7beb40f3f44e968e7d07c88754f10b98522622541b5a181afdaab41582dc52c6"
+    },
+    {
+      "path": "voiceovers/slide_17.mp3",
+      "bytes": 202176,
+      "sha256": "5d1060b3f76993dea0f3bec637d1d221964799fcf58390610363294a9ea13eed"
+    },
+    {
+      "path": "voiceovers/slide_18.mp3",
+      "bytes": 287568,
+      "sha256": "0d9d511b11d3a399ad1175fbd09ecd2869285596ac1c818d7bf63de89c678871"
+    },
+    {
+      "path": "voiceovers/slide_19.mp3",
+      "bytes": 213696,
+      "sha256": "f67b03bb329e7394818185bfa2809a789a3f99c713c3f65908ecb76a00539c8e"
+    },
+    {
+      "path": "voiceovers/slide_20.mp3",
+      "bytes": 165888,
+      "sha256": "aa9025a271a8877edc81313e0913d83798b9b1f1fdbedc30bdb68c01ba269e46"
+    },
+    {
+      "path": "voiceovers/slide_21.mp3",
+      "bytes": 271440,
+      "sha256": "4f63a24341b479c2cab3c0358270089b8f2260717820e14318bdd150879ef919"
+    },
+    {
+      "path": "voiceovers/slide_22.mp3",
+      "bytes": 186336,
+      "sha256": "3c42fcd0c7ad10ca7604b6d3d29e80075e3df308558154b0fddc7e22e317bd06"
+    },
+    {
+      "path": "voiceovers/slide_23.mp3",
+      "bytes": 293760,
+      "sha256": "f03ee80e92cabf898de03256640a2496ade6b2fd964cec1c1436b3ae7844a922"
+    },
+    {
+      "path": "voiceovers/slide_24.mp3",
+      "bytes": 285696,
+      "sha256": "e8602c8a0dc7373a541d0e6d9f4341136a353db3c76ca587491a585d7c1f8ea5"
+    },
+    {
+      "path": "voiceovers/slide_25.mp3",
+      "bytes": 185760,
+      "sha256": "aa24dd4586b028e511c641d46063c2a6faf5a5794888e0cd356b8f3296b361ef"
+    },
+    {
+      "path": "voiceovers/slide_26.mp3",
+      "bytes": 202752,
+      "sha256": "23be7065ecfe9400842c29fb97177b6ef04728b7f0dc831192096e9480f9b85c"
+    },
+    {
+      "path": "voiceovers/slide_27.mp3",
+      "bytes": 206064,
+      "sha256": "e42b10046f2a5d5fbf5cc1c4bf3b50b7744f2e965bba78281634ccac000026df"
+    },
+    {
+      "path": "voiceovers/slide_28.mp3",
+      "bytes": 255024,
+      "sha256": "a195db565ba5a6e32016d5b0dd085c8e7a3a43d769bd686337a8a4d08c9c6e63"
+    },
+    {
+      "path": "voiceovers/slide_29.mp3",
+      "bytes": 314496,
+      "sha256": "b16b0c2a43cc1b2f7207e8b7a10f2bd0a446bf5b941b4b03103d2dd2015dcfee"
+    },
+    {
+      "path": "voiceovers/slide_30.mp3",
+      "bytes": 258192,
+      "sha256": "e74f934a2630e43aa7ffef28a1a41aae4f7dc90cecd564e74bc0c5380926929b"
+    },
+    {
+      "path": "voiceovers/slide_31.mp3",
+      "bytes": 183168,
+      "sha256": "e3679b284d055b30139eaaf6dc307ccccf8ab03e9d6beb6fe8ad47421092c92d"
+    },
+    {
+      "path": "voiceovers/slide_32.mp3",
+      "bytes": 209808,
+      "sha256": "900200ca7bc0d6cb3a9631a008df28081bb3f6c388186fdff046b504c1ad63c1"
+    },
+    {
+      "path": "voiceovers/slide_33.mp3",
+      "bytes": 183024,
+      "sha256": "50b525d6b67b6a5705e85bc24017c449f1d0e8aa6b9101b01b67ffd94201eacf"
+    },
+    {
+      "path": "voiceovers/slide_34.mp3",
+      "bytes": 276768,
+      "sha256": "12c4bfb8bd3ae91280ab452728cd6550ed4a4ce7bd3a8419bf982e27cf8346dc"
+    },
+    {
+      "path": "voiceovers/slide_35.mp3",
+      "bytes": 281808,
+      "sha256": "027050f24be6042f8390b2447a0d3a20e89ad3870b0fe6f791f55235be1df8c9"
+    },
+    {
+      "path": "voiceovers/slide_36.mp3",
+      "bytes": 261792,
+      "sha256": "6e2e364f01863659180389ada882fc6e067502815640aeb8174f60e03ccbcf12"
+    },
+    {
+      "path": "voiceovers/slide_37.mp3",
+      "bytes": 199152,
+      "sha256": "5fe7f9e75a89af2c60d0511b3bbe4969d99445597182d36b76dff58e40627c73"
+    },
+    {
+      "path": "voiceovers/slide_38.mp3",
+      "bytes": 238032,
+      "sha256": "c143af23e8eb937c81beb4dc7d97594f0e19bb933a4632fd2e0216b8c0f4f91b"
+    },
+    {
+      "path": "voiceovers/slide_39.mp3",
+      "bytes": 200016,
+      "sha256": "81dff2f86b9349b3b9743170c2cd827745166d440a43835b402936fb919c882f"
+    },
+    {
+      "path": "voiceovers/slide_40.mp3",
+      "bytes": 294192,
+      "sha256": "cc73724537702e29a2b1c936cf0f9db2239cd373ad70193da7bd5b5c3eb588e8"
+    },
+    {
+      "path": "voiceovers/slide_41.mp3",
+      "bytes": 467712,
+      "sha256": "7503bcc5c1859b3186a9a216708826dcd2220182a354e9d77f61d437e6410b2e"
+    },
+    {
+      "path": "voiceovers/slide_42.mp3",
+      "bytes": 284544,
+      "sha256": "12ef7417c6fa5a576a237d01498e41b1454ae6377feb002213dfc8064b1a6569"
+    },
+    {
+      "path": "voiceovers/slide_43.mp3",
+      "bytes": 279792,
+      "sha256": "ca5b22278af41eeb9480e5592e389a9da21805f825279fee502eedb6ee9b2630"
+    },
+    {
+      "path": "voiceovers/slide_44.mp3",
+      "bytes": 317808,
+      "sha256": "9ea62efcf474f1b69270ab82df2e576a8e7c308daa140d0c8db8bc3f83ec8509"
+    },
+    {
+      "path": "voiceovers/slide_45.mp3",
+      "bytes": 293472,
+      "sha256": "74530c0e477e0999e39de249c89d1e2500a093e182c372c38867ecef8ddb379a"
+    },
+    {
+      "path": "voiceovers/slide_46.mp3",
+      "bytes": 296784,
+      "sha256": "d74aaa49f9b8af0a599747c29b01dda5dc4e17d858f48ceee59c0f2f3b53cb60"
+    },
+    {
+      "path": "voiceovers/slide_47.mp3",
+      "bytes": 245520,
+      "sha256": "2d37f0b2b5489608d5b5036de4857db202ee088fb36a630e4fe4328739fe66f2"
+    },
+    {
+      "path": "voiceovers/slide_48.mp3",
+      "bytes": 335376,
+      "sha256": "216feca090c92e13005ef029f6475e13cee562b3a6d481e584a886968a41088a"
+    },
+    {
+      "path": "voiceovers/slide_49.mp3",
+      "bytes": 279072,
+      "sha256": "1cd236111b572559d619e649b84b0d5bc37e8d4b39e84fb911c1bd3dd53d3423"
+    },
+    {
+      "path": "voiceovers/slide_50.mp3",
+      "bytes": 183600,
+      "sha256": "47b8f3d1b3e0c80a3bf6deef12eea1b996ff90e585d1db44b5927ec951970844"
+    },
+    {
+      "path": "voiceovers/slide_51.mp3",
+      "bytes": 248400,
+      "sha256": "48ea4185a17df8cb50ba2a059aa39c0e957766b37de4bbb75d229475e2f229b4"
+    },
+    {
+      "path": "voiceovers/slide_52.mp3",
+      "bytes": 304272,
+      "sha256": "e3e8eb89126549da38f96a2fe107f016197f8b91960f31600f1f7fad9189acc6"
+    },
+    {
+      "path": "voiceovers/slide_53.mp3",
+      "bytes": 203472,
+      "sha256": "fe980dc1c575ec170b66db898940b41fd91d42ba1b576ac242d6095177c8e45c"
+    },
+    {
+      "path": "voiceovers/slide_54.mp3",
+      "bytes": 261648,
+      "sha256": "7e9df8331045e6233132b34e7c61ec9073320236ab04dfcc619bec6554ec5db1"
+    },
+    {
+      "path": "voiceovers/slide_55.mp3",
+      "bytes": 203184,
+      "sha256": "9c6ae8e8c78395f1993c0cabde536a35d9134a8ccf3b72eabdf503afa9cc1bdc"
+    },
+    {
+      "path": "voiceovers/slide_56.mp3",
+      "bytes": 264528,
+      "sha256": "c24a0022c0068678499c9ba3c7e1a53ad6155ede712d933d44177e82018e1192"
+    },
+    {
+      "path": "voiceovers/slide_57.mp3",
+      "bytes": 242784,
+      "sha256": "27264aaea43b23dd52390153c6892bff79ac7f8c7b67992516c030998ca46c89"
+    },
+    {
+      "path": "voiceovers/slide_58.mp3",
+      "bytes": 316368,
+      "sha256": "53011f17b7c1e8057dbd6d2b2a7b9315e00bee27a2e6af89d9f21ba6a456aeea"
+    },
+    {
+      "path": "voiceovers/slide_59.mp3",
+      "bytes": 251568,
+      "sha256": "0d08829e6d33c9ff27d0942ca8eaac15636d1855b03c6b16b56ddf139a1f5cdf"
+    },
+    {
+      "path": "voiceovers/slide_60.mp3",
+      "bytes": 258624,
+      "sha256": "d13dc8e7174f41bf3a080a00a6ae0ad40c8e9667403606abfdcbb18310c05207"
+    },
+    {
+      "path": "voiceovers/slide_61.mp3",
+      "bytes": 234144,
+      "sha256": "ae0285accaa469b1deb463e5b92aa56c6dde882ee419afe1546fe4d9ece6b9a2"
+    },
+    {
+      "path": "voiceovers/slide_62.mp3",
+      "bytes": 171216,
+      "sha256": "c2fd7e923ce3474d0c8adee26a3a3b164e1924ab58f5dac8eb241532fd0684ef"
+    },
+    {
+      "path": "voiceovers/slide_63.mp3",
+      "bytes": 233424,
+      "sha256": "c48e49ce62993b1ec179732913a4f807f5d492c5417c6d404bdfd3d7fd37ffd9"
+    },
+    {
+      "path": "voiceovers/slide_64.mp3",
+      "bytes": 311904,
+      "sha256": "5c1ac9da05f7373365a941e80c28bf7704ff9e07d2fd943b4d84a0c609920d67"
+    }
+  ],
+  "source_hashes": {
+    "slide.md": "93af0a76831a10ef3b86be1e2b26fa8f7391328f33bd0ec4278f74288bc68356",
+    "style.css": "556d8d13b5b5bce75c3f8fa7ff6e453779b2a993659c49f6fc036c2f0eccf0a1",
+    "interactive.html": "709deb50bfc13d73f999ab1099b8147e1f86ceaaaf1873d96285c57a37e08b33",
+    "interactive-guide.md": "8a6b0f492f826e3c4033fa6805a6a73753fc5140418bce026591c0cdacebfcc9",
+    "guide.css": "c2e24df84d99cf32b7762e207a9ff6a1e0a9d7975a99e1b33aaec498cce3a555",
+    "reveal-template.html": "c5a663574d623a839d18fb66c64869079ae616d5a2574c6053cc06bb97ea7af5",
+    "learning-bundle.json": "7bec7d38200c16cf482de443976ba794a00ba374ed63d9df8335407a7bfc9574",
+    "programs/guide.md": "83c10789f2bb853715edbba0d51c7409cc752cc50d45dae591da5c2c712927fd",
+    "programs/natural_language_processing.py": "6375bee5953a319e1801baec2bf0336c48d4535a50a69fd65aad432671d3dd6e",
+    "programs/natural_language_processing.ipynb": "a233555910ab0bf38230461ee6d9c9e20b7f9c0c61af0d4614e1ba91d35545fb",
+    "programs/requirements.txt": "0190c3dff27404b243c0f85f9ee2ee5715e57a13866a2ac7f2ac7eebe28349b4",
+    "voiceovers/slide_01.mp3": "4a1397a8fea2c0d803b9b098140b340de0961fd77e7b839024081928fbce2066",
+    "voiceovers/slide_02.mp3": "8beb4669ee8f6a93ea3503d90cc928711ae9ec2466ce0aa55065077489a50aff",
+    "voiceovers/slide_03.mp3": "422accf614327fee5fd683a36b7a72ce2585f4c335b350d515694f2b5817d934",
+    "voiceovers/slide_04.mp3": "cf69daf98ec3727843e7ca5e890b1f385bc407c5be6a3d5124e33b79710a31ee",
+    "voiceovers/slide_05.mp3": "c837cde465c0af5c876273d783737b08c664a2fc4196d0abda6fbc38b279c395",
+    "voiceovers/slide_06.mp3": "a6d2b58cd2c3401365e44d9d64e8583643e584c0cbeed6d6d36d63f37d5be1fb",
+    "voiceovers/slide_07.mp3": "d45b8d9c19e88c5f2e156a323f1413ace2143aaa47c262c499e5ad5b96f5e5f5",
+    "voiceovers/slide_08.mp3": "68312a3f927abb88895c7dc9d6f3d544786dfaefcb56eca6c750d477c19eb389",
+    "voiceovers/slide_09.mp3": "f35e0789b39d6eba99c553f6ed056a088874a0dfdcc66b5643f5503f4dd443ac",
+    "voiceovers/slide_10.mp3": "bacfac4000dae0c1afa842229d956fa8a7efbda46cd941087f167f78a4f301aa",
+    "voiceovers/slide_11.mp3": "888244643a586be0439007f380ebc8f9c29efa315e314ef4e1aef15dfe72bd2d",
+    "voiceovers/slide_12.mp3": "8fee26ece8579f90287e3d086ef45ad1ae9f1773c3f905dd70c202457b8f2a39",
+    "voiceovers/slide_13.mp3": "7f835f6923028f9d742d44cb62f17432473c6c11dc7086f777b2e67744b6ca91",
+    "voiceovers/slide_14.mp3": "f3a8ab542e89b1eada9eac0ed851e656915b7e83476e056fe8be53e86741e694",
+    "voiceovers/slide_15.mp3": "178fea8c292b22c7f85c8133386c76a9cec5b94e463e71ce15b1c01cf8b1500d",
+    "voiceovers/slide_16.mp3": "7beb40f3f44e968e7d07c88754f10b98522622541b5a181afdaab41582dc52c6",
+    "voiceovers/slide_17.mp3": "5d1060b3f76993dea0f3bec637d1d221964799fcf58390610363294a9ea13eed",
+    "voiceovers/slide_18.mp3": "0d9d511b11d3a399ad1175fbd09ecd2869285596ac1c818d7bf63de89c678871",
+    "voiceovers/slide_19.mp3": "f67b03bb329e7394818185bfa2809a789a3f99c713c3f65908ecb76a00539c8e",
+    "voiceovers/slide_20.mp3": "aa9025a271a8877edc81313e0913d83798b9b1f1fdbedc30bdb68c01ba269e46",
+    "voiceovers/slide_21.mp3": "4f63a24341b479c2cab3c0358270089b8f2260717820e14318bdd150879ef919",
+    "voiceovers/slide_22.mp3": "3c42fcd0c7ad10ca7604b6d3d29e80075e3df308558154b0fddc7e22e317bd06",
+    "voiceovers/slide_23.mp3": "f03ee80e92cabf898de03256640a2496ade6b2fd964cec1c1436b3ae7844a922",
+    "voiceovers/slide_24.mp3": "e8602c8a0dc7373a541d0e6d9f4341136a353db3c76ca587491a585d7c1f8ea5",
+    "voiceovers/slide_25.mp3": "aa24dd4586b028e511c641d46063c2a6faf5a5794888e0cd356b8f3296b361ef",
+    "voiceovers/slide_26.mp3": "23be7065ecfe9400842c29fb97177b6ef04728b7f0dc831192096e9480f9b85c",
+    "voiceovers/slide_27.mp3": "e42b10046f2a5d5fbf5cc1c4bf3b50b7744f2e965bba78281634ccac000026df",
+    "voiceovers/slide_28.mp3": "a195db565ba5a6e32016d5b0dd085c8e7a3a43d769bd686337a8a4d08c9c6e63",
+    "voiceovers/slide_29.mp3": "b16b0c2a43cc1b2f7207e8b7a10f2bd0a446bf5b941b4b03103d2dd2015dcfee",
+    "voiceovers/slide_30.mp3": "e74f934a2630e43aa7ffef28a1a41aae4f7dc90cecd564e74bc0c5380926929b",
+    "voiceovers/slide_31.mp3": "e3679b284d055b30139eaaf6dc307ccccf8ab03e9d6beb6fe8ad47421092c92d",
+    "voiceovers/slide_32.mp3": "900200ca7bc0d6cb3a9631a008df28081bb3f6c388186fdff046b504c1ad63c1",
+    "voiceovers/slide_33.mp3": "50b525d6b67b6a5705e85bc24017c449f1d0e8aa6b9101b01b67ffd94201eacf",
+    "voiceovers/slide_34.mp3": "12c4bfb8bd3ae91280ab452728cd6550ed4a4ce7bd3a8419bf982e27cf8346dc",
+    "voiceovers/slide_35.mp3": "027050f24be6042f8390b2447a0d3a20e89ad3870b0fe6f791f55235be1df8c9",
+    "voiceovers/slide_36.mp3": "6e2e364f01863659180389ada882fc6e067502815640aeb8174f60e03ccbcf12",
+    "voiceovers/slide_37.mp3": "5fe7f9e75a89af2c60d0511b3bbe4969d99445597182d36b76dff58e40627c73",
+    "voiceovers/slide_38.mp3": "c143af23e8eb937c81beb4dc7d97594f0e19bb933a4632fd2e0216b8c0f4f91b",
+    "voiceovers/slide_39.mp3": "81dff2f86b9349b3b9743170c2cd827745166d440a43835b402936fb919c882f",
+    "voiceovers/slide_40.mp3": "cc73724537702e29a2b1c936cf0f9db2239cd373ad70193da7bd5b5c3eb588e8",
+    "voiceovers/slide_41.mp3": "7503bcc5c1859b3186a9a216708826dcd2220182a354e9d77f61d437e6410b2e",
+    "voiceovers/slide_42.mp3": "12ef7417c6fa5a576a237d01498e41b1454ae6377feb002213dfc8064b1a6569",
+    "voiceovers/slide_43.mp3": "ca5b22278af41eeb9480e5592e389a9da21805f825279fee502eedb6ee9b2630",
+    "voiceovers/slide_44.mp3": "9ea62efcf474f1b69270ab82df2e576a8e7c308daa140d0c8db8bc3f83ec8509",
+    "voiceovers/slide_45.mp3": "74530c0e477e0999e39de249c89d1e2500a093e182c372c38867ecef8ddb379a",
+    "voiceovers/slide_46.mp3": "d74aaa49f9b8af0a599747c29b01dda5dc4e17d858f48ceee59c0f2f3b53cb60",
+    "voiceovers/slide_47.mp3": "2d37f0b2b5489608d5b5036de4857db202ee088fb36a630e4fe4328739fe66f2",
+    "voiceovers/slide_48.mp3": "216feca090c92e13005ef029f6475e13cee562b3a6d481e584a886968a41088a",
+    "voiceovers/slide_49.mp3": "1cd236111b572559d619e649b84b0d5bc37e8d4b39e84fb911c1bd3dd53d3423",
+    "voiceovers/slide_50.mp3": "47b8f3d1b3e0c80a3bf6deef12eea1b996ff90e585d1db44b5927ec951970844",
+    "voiceovers/slide_51.mp3": "48ea4185a17df8cb50ba2a059aa39c0e957766b37de4bbb75d229475e2f229b4",
+    "voiceovers/slide_52.mp3": "e3e8eb89126549da38f96a2fe107f016197f8b91960f31600f1f7fad9189acc6",
+    "voiceovers/slide_53.mp3": "fe980dc1c575ec170b66db898940b41fd91d42ba1b576ac242d6095177c8e45c",
+    "voiceovers/slide_54.mp3": "7e9df8331045e6233132b34e7c61ec9073320236ab04dfcc619bec6554ec5db1",
+    "voiceovers/slide_55.mp3": "9c6ae8e8c78395f1993c0cabde536a35d9134a8ccf3b72eabdf503afa9cc1bdc",
+    "voiceovers/slide_56.mp3": "c24a0022c0068678499c9ba3c7e1a53ad6155ede712d933d44177e82018e1192",
+    "voiceovers/slide_57.mp3": "27264aaea43b23dd52390153c6892bff79ac7f8c7b67992516c030998ca46c89",
+    "voiceovers/slide_58.mp3": "53011f17b7c1e8057dbd6d2b2a7b9315e00bee27a2e6af89d9f21ba6a456aeea",
+    "voiceovers/slide_59.mp3": "0d08829e6d33c9ff27d0942ca8eaac15636d1855b03c6b16b56ddf139a1f5cdf",
+    "voiceovers/slide_60.mp3": "d13dc8e7174f41bf3a080a00a6ae0ad40c8e9667403606abfdcbb18310c05207",
+    "voiceovers/slide_61.mp3": "ae0285accaa469b1deb463e5b92aa56c6dde882ee419afe1546fe4d9ece6b9a2",
+    "voiceovers/slide_62.mp3": "c2fd7e923ce3474d0c8adee26a3a3b164e1924ab58f5dac8eb241532fd0684ef",
+    "voiceovers/slide_63.mp3": "c48e49ce62993b1ec179732913a4f807f5d492c5417c6d404bdfd3d7fd37ffd9",
+    "voiceovers/slide_64.mp3": "5c1ac9da05f7373365a941e80c28bf7704ff9e07d2fd943b4d84a0c609920d67"
+  },
+  "html": {
+    "after_sha256": "32fc4ce627b8c67bdc33269995712f234880d7131895a1aa9a3aa21bef7c50be"
+  },
+  "asset_repairs": [],
+  "publication_adjustments": [
+    "Teacher-only source-map link kept as plain text",
+    "Only allowlisted runtime, media and student materials are included"
+  ]
+}
