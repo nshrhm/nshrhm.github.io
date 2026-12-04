@@ -3,22 +3,22 @@
 
 <section class="slide level1">
 
-<!-- 1: 第8回：知らない値を、どう予測する？ -->
+<!-- 1: 第8回 機械学習　電力計を読む前に予測できる？ -->
 <div class="slide-body">
-<h2
-id="第8回知らない値をどう予測する">第8回：知らない値を、どう予測する？</h2>
-<p><strong>機械学習：平均による基準予測</strong></p>
-<ul>
-<li>予測の規則を作る。</li>
-<li>別のデータで誤差を確かめる。</li>
-<li>PythonとRで独立に照合する。</li>
-</ul>
-<p>0〜10分：準備・復習</p>
+<h2 id="第8回-機械学習-電力計を読む前に予測できる">第8回
+機械学習　電力計を読む前に予測できる？</h2>
+<p>設備を1回動かしました。<strong>電力計を見る前に、何kWh使ったと予測しますか？</strong></p>
+<p>たとえば1000
+Wのドライヤーをその出力で合計1時間使うと、電力量は1キロワット時（kWh）です。</p>
+<p>過去の記録から予測の規則を作り、別の記録で試します。今日の規則は「過去の平均で予測する」です。</p>
+<p class="operation-place">
+授業の目安：0〜10分／準備・復習
+</p>
 </div>
 <audio controls src="./voiceovers/slide_01.mp3" type="audio/mpeg" preload="none">
 </audio>
 <aside class="notes">
-第7回までは記録の要約と説明を行いました。今日は、まだ値を知らない記録に対して予測し、そのずれを確認します。複雑なモデルの前に、平均だけを使う基準予測を作りましょう。
+電力計の値を隠してみましょう。千ワットのドライヤーを同じ出力で合計一時間使うと、一キロワット時です。設備が使った電力量もこの単位で表します。過去の記録から予測する規則を決め、その規則が別の記録でも通用するか確かめます。今日は最初の規則として平均を使います。
 </aside>
 </section>
 <section class="slide level1">
@@ -26,6 +26,8 @@ id="第8回知らない値をどう予測する">第8回：知らない値を、
 <!-- 2: 教材を保存し、work全体を開く -->
 <div class="slide-body">
 <h2 id="教材を保存しwork全体を開く">教材を保存し、work全体を開く</h2>
+<p><strong>教材ZIPひとつで実習に必要なファイルがそろいます。</strong>
+個別リンクは取り直したいときに使えます。</p>
 <p><a download="lesson08-student.zip" href="downloads/lesson08-student.zip">教材ZIP</a>
 ／
 <a download="lecture_note_08.md" href="downloads/lecture_note_08.md">学生ノート</a></p>
@@ -33,653 +35,836 @@ id="第8回知らない値をどう予測する">第8回：知らない値を、
 ／ <a download="lesson08.R" href="downloads/lesson08.R">R主例</a> ／
 <a download="equipment.csv" href="downloads/equipment.csv">CSV</a></p>
 <ol type="1">
-<li>ZIPの <code>lesson08</code> を <code>work/exercises/</code>
-へ。</li>
-<li>ノートをCtrl+Shift+Vでプレビュー。</li>
-<li>両主例を授業タスクで実行する。</li>
+<li>展開した <code>lesson08</code> を <code>work/exercises/</code>
+に置き、VS Codeで <code>work</code> 全体を開く。</li>
+<li><code>exercises/lesson08/data/equipment.csv</code>
+が見えるか確認する。</li>
+<li><code>lesson08</code> の <code>lecture_note_08.md</code>
+を開き、Ctrl+Shift+Vで読む。</li>
 </ol>
-<p><strong>ZIPにノートの参照資料とデータも含まれます。</strong></p>
+<p>コードは11枚目で予想を書いてから実行します。</p>
 </div>
 <audio controls src="./voiceovers/slide_02.mp3" type="audio/mpeg" preload="none">
 </audio>
 <aside class="notes">
-まず教材ジップを保存し、レッスン08フォルダーをワークのエクササイズの中に置いてください。コードだけでは準備が終わりません。個別に保存する場合も、データはレッスン08のデータフォルダーへ置きます。詳しい配置と実行方法は学生ノートの第1節にあります。
+まず教材ジップを一つ保存して展開します。ワーク全体を開き、エクササイズ、レッスン08、データとたどって設備のシーエスブイが見えれば準備できています。レッスン08が二重になっていないか確認してください。学生ノートはコントロール、シフト、ブイでプレビューできます。実行は十一枚目で予想を書いてからです。
 </aside>
 </section>
 <section class="slide level1">
 
-<!-- 3: 今日できるようになること -->
+<!-- 3: 今日のゴールを三つの問いで確かめよう -->
 <div class="slide-body">
-<h2 id="今日できるようになること">今日できるようになること</h2>
+<h2
+id="今日のゴールを三つの問いで確かめよう">今日のゴールを三つの問いで確かめよう</h2>
 <ol type="1">
-<li>列と分割の役割を区別する。</li>
-<li>訓練平均を固定し、両MAEを求める。</li>
-<li>他言語と具体的な行で確認し、説明する。</li>
+<li>どの記録を使って、予測する数を決めた？</li>
+<li>別の記録で確かめると、1件あたり何kWhずれた？</li>
+<li>もう一方の言語と手計算で、自分の結果をどう確かめた？</li>
 </ol>
-<p><strong>予想 → 実行 → 小変更 → 独立した確認</strong></p>
+<p>手計算 → 予想 → PythonとRで実行 → 演習と照合 → 自分の言葉で説明</p>
 </div>
 <audio controls src="./voiceovers/slide_03.mp3" type="audio/mpeg" preload="none">
 </audio>
 <aside class="notes">
-今日の目標は三つです。どの値を予測したいか、何を学習に使ったか、何で確かめたかを言えるようにします。AIを利用しても、この予想と確認と自分の説明は省きません。
+この三つの問いをゴールにします。まず小さな例を紙で計算し、配布データではどうなるか予想します。それから二つの言語でプログラムを動かし、結果を照合します。最後にこの三つの問いに戻って、自分の言葉で説明しましょう。
 </aside>
 </section>
 <section class="slide level1">
 
-<!-- 4: 第6・7回の道具を再利用する -->
+<!-- 4: CSVの1行は、設備を1回動かした記録 -->
 <div class="slide-body">
-<h2 id="第67回の道具を再利用する">第6・7回の道具を再利用する</h2>
-<table>
+<h2
+id="csvの1行は設備を1回動かした記録">CSVの1行は、設備を1回動かした記録</h2>
+<p>配布CSVには、教材用に作った架空の運転記録が80件あります。先頭の1件を読んでみましょう。</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 22%" />
+<col style="width: 22%" />
+<col style="width: 22%" />
+<col style="width: 16%" />
+</colgroup>
 <thead>
 <tr>
-<th>既習</th>
-<th>今回</th>
+<th>記録ID</th>
+<th style="text-align: right;">稼働時間（時間）</th>
+<th style="text-align: right;">処理した個数（個）</th>
+<th style="text-align: right;">消費電力量（kWh）</th>
+<th>行の用途</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>CSV・条件抽出</td>
-<td>分割ラベルで行を選ぶ</td>
-</tr>
-<tr>
-<td>列の平均</td>
-<td>訓練行だけの平均を使う</td>
-</tr>
-<tr>
-<td>独立した照合</td>
-<td>対象ID・予測値・MAEを照合</td>
+<td>E001</td>
+<td style="text-align: right;">5.5</td>
+<td style="text-align: right;">36</td>
+<td style="text-align: right;"><strong>27.52</strong></td>
+<td>train</td>
 </tr>
 </tbody>
 </table>
-<p>詳しい復習先は学生ノート§4。</p>
+<p>数値の欄には数字だけが入ります。E001で予測したい値は27.52
+kWh。5列目の用途は6〜8枚目で使います。</p>
+<p>復習：平均は第4回、行の抽出は第6回（学生ノート§4）。</p>
 </div>
 <audio controls src="./voiceovers/slide_04.mp3" type="audio/mpeg" preload="none">
 </audio>
 <aside class="notes">
-読み込み、行の抽出、列の平均は既習の道具です。今回は道具を増やすことより、どの行を使うかに注意します。ノートに第4回と第6回の参照資料を同梱しました。
+配布する八十件のうち、一件目を横に読みます。イーゼロゼロいちは記録の目印です。五・五時間動かして三十六個処理し、使った電力量は二十七・五二キロワット時でした。数値の欄には数字だけが入るので、列名を見て単位を読み添えます。最後のトレインはこの行の使い道です。
 </aside>
 </section>
 <section class="slide level1">
 
-<!-- 5: 機械学習の三つの入口 -->
+<!-- 5: 同じ設備でも、問いによって調べ方が変わる -->
 <div class="slide-body">
-<h2 id="機械学習の三つの入口">機械学習の三つの入口</h2>
+<h2
+id="同じ設備でも問いによって調べ方が変わる">同じ設備でも、問いによって調べ方が変わる</h2>
 <table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
 <thead>
 <tr>
-<th>種類</th>
-<th>問い</th>
+<th>設備について知りたいこと</th>
+<th>手法</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>回帰</td>
-<td>数値はいくつか</td>
+<td>消費電力量は何kWhになる？</td>
+<td>回帰（数値を予測）</td>
 </tr>
 <tr>
-<td>分類</td>
-<td>どの種類か</td>
+<td>正常と故障のどちら？</td>
+<td>分類（種類を予測）</td>
 </tr>
 <tr>
-<td>教師なし学習</td>
-<td>どんなまとまりがあるか</td>
+<td>似た運転記録にはどんな組がある？</td>
+<td>グループ分け（教師なし学習の一例）</td>
 </tr>
 </tbody>
 </table>
-<p><strong>今日は消費電力量という数値を予測する。</strong></p>
-<p>10〜25分：概念と小例</p>
+<p>回帰と分類は、過去の記録に付いた<strong>答えをお手本にして学ぶ「教師あり学習」</strong>です。今日は回帰を扱います。</p>
+<p class="operation-place">
+授業の目安：10〜25分／概念と手計算・学生ノート§2〜5
+</p>
 </div>
 <audio controls src="./voiceovers/slide_05.mp3" type="audio/mpeg" preload="none">
 </audio>
 <aside class="notes">
-回帰と分類は、正解に相当する目的変数を使って規則を決めます。教師なし学習はまとまりや特徴を探します。今日は回帰の入口として、数値を予測する最小限の規則を作ります。
+教師あり学習でお手本になるのは、過去の記録で分かっている答えです。回帰の答えは数値、分類の答えは種類です。似た記録を探す問いでは、正解のグループ名を先に教えずに、記録どうしの似方で分けます。今回の実習は、電力量という数値を予測する回帰です。
 </aside>
 </section>
 <section class="slide level1">
 
-<!-- 6: どの列が、何のためにある？ -->
+<!-- 6: どの列を予測する？　どの列が手がかり？ -->
 <div class="slide-body">
-<h2 id="どの列が何のためにある">どの列が、何のためにある？</h2>
+<h2
+id="どの列を予測する-どの列が手がかり">どの列を予測する？　どの列が手がかり？</h2>
 <table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
 <thead>
 <tr>
-<th>列</th>
-<th>意味・単位</th>
+<th>CSVの列名</th>
+<th>この実習での役割</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>operating_hours</td>
-<td>稼働時間［時間］</td>
+<td><code>energy_kwh</code></td>
+<td>消費電力量。予測したい答え＝<strong>目的変数</strong></td>
 </tr>
 <tr>
-<td>throughput_units</td>
-<td>処理量［個］</td>
+<td><code>operating_hours</code> ／ <code>throughput_units</code></td>
+<td>稼働時間／処理個数。予測の手がかり＝<strong>説明変数</strong>の候補</td>
 </tr>
 <tr>
-<td>energy_kwh</td>
-<td><strong>目的変数</strong>［kWh］</td>
-</tr>
-<tr>
-<td>id / split</td>
-<td>照合用ID／分割ラベル</td>
+<td><code>id</code> ／ <code>split</code></td>
+<td>記録の目印／行の用途。どちらも管理用</td>
 </tr>
 </tbody>
 </table>
-<p>稼働時間・処理量は、次回以降の説明変数候補。</p>
+<p>今回は説明変数を使わず、訓練用の電力量を平均します。新しい行の
+<code>energy_kwh</code> は、予測を決めた後の答え合わせで開きます。</p>
 </div>
 <audio controls src="./voiceovers/slide_06.mp3" type="audio/mpeg" preload="none">
 </audio>
 <aside class="notes">
-目的変数は予測したい消費電力量です。稼働時間と処理量は予測に使える入力候補ですが、今日はまだ使いません。IDと分割ラベルは分析を管理する列で、予測の説明変数にはしません。
+稼働時間や処理個数は、予測する時点で分かれば手がかりとして使えます。アイディーとスプリットは行を管理する印です。今回は訓練用の消費電力量を平均するだけで予測できます。新しい行の電力量は予測したい答えですから、予測を書いた後に開いて確かめます。
 </aside>
 </section>
 <section class="slide level1">
 
-<!-- 7: 平均だけで予測してもよい？ -->
+<!-- 7: 毎回同じ数を予測したら、どれくらい当たる？ -->
 <div class="slide-body">
-<h2 id="平均だけで予測してもよい">平均だけで予測してもよい？</h2>
-<ul>
-<li>訓練行から、消費電力量の平均を一つ求める。</li>
-<li>どの行にも同じ値を予測する。</li>
-<li>後のモデルと比べる基準になる。</li>
-</ul>
-<p><strong>今回は説明変数を使わない基準モデル。</strong></p>
+<h2
+id="毎回同じ数を予測したらどれくらい当たる">毎回同じ数を予測したら、どれくらい当たる？</h2>
+<p><strong>モデル</strong>は予測値を返す規則です。今日の規則は「どの運転にも訓練平均を返す」。</p>
+<ol type="1">
+<li><code>split</code> が <code>train</code>
+の行を選ぶ。これが規則を決める<strong>訓練</strong>用の記録。</li>
+<li>選んだ行の消費電力量を平均する。これが<strong>訓練平均</strong>。</li>
+<li>新しい記録すべてに、この一つの数を予測値として書く。</li>
+</ol>
+<p>この<strong>基準モデル</strong>のずれを測っておくと、次回、稼働時間を使う方法でどれだけ改善したか比べられます。</p>
 </div>
 <audio controls src="./voiceovers/slide_07.mp3" type="audio/mpeg" preload="none">
 </audio>
 <aside class="notes">
-全て同じ予測では役に立たないように思えるかもしれません。それでも、もっと複雑な方法がどれだけ改善したかを比べる出発点になります。平均をデータから決めることが、今回の学習です。
+モデルは、新しい記録に対して予測値を返す規則です。今日は、どんな運転でも同じ数を返します。まずこの方法でどれくらいずれるか調べておけば、次回、稼働時間を使う方法でずれが小さくなったかを比べられます。この比較の出発点を基準モデルと呼びます。
 </aside>
 </section>
 <section class="slide level1">
 
-<!-- 8: 何で学び、何で確かめる？ -->
+<!-- 8: 予測値を決める60件と、確かめる20件 -->
 <div class="slide-body">
-<h2 id="何で学び何で確かめる">何で学び、何で確かめる？</h2>
-<p><img class="zoomable-image" src="images/splits.svg" alt="訓練60行で規則を決め、検証20行で確認。最終確認20行は未配布" width="920" height="360"></p>
-<p>学生ノート§3：分割は両言語で共通。</p>
+<h2
+id="予測値を決める60件と確かめる20件">予測値を決める60件と、確かめる20件</h2>
+<p>練習問題で決めた解き方を、初めて見る問題で試すと考えましょう。</p>
+<p><img class="zoomable-image" src="images/splits.svg" alt="訓練60行で規則を決め、検証20行で確認。最終確認20行は未配布" width="805" height="315"></p>
+<p>配布80件：<strong>訓練</strong>（<code>train</code>）60件で予測値を決め、<strong>検証</strong>（<code>validation</code>）20件で試す。全100件の残り20件は、第12回の最終確認用です。</p>
 </div>
 <audio controls src="./voiceovers/slide_08.mp3" type="audio/mpeg" preload="none">
 </audio>
 <aside class="notes">
-訓練60行で平均を計算し、それを固定して検証20行へ進みます。最終確認20行は今回は配布していません。後の候補比較にも使う検証行を、完全に未使用のテストと呼ばないようにしましょう。図はクリックで拡大できます。
+青の六十件が練習問題に当たります。そこで決めた予測値をそのまま持って、緑の二十件で初めて答え合わせをします。緑は今後も方法を比べるのに使います。最後まで取っておくのは灰色の二十件で、今回は配布していません。図はクリックで拡大できます。
 </aside>
 </section>
 <section class="slide level1">
 
-<!-- 9: 小例：予測値と絶対誤差 -->
+<!-- 9: 手計算　10と14から、次の2件を予測しよう -->
 <div class="slide-body">
-<h2 id="小例予測値と絶対誤差">小例：予測値と絶対誤差</h2>
-<p><img class="zoomable-image" src="images/baseline.svg" alt="訓練平均12 kWhを固定すると検証値9と16の絶対誤差は3と4" width="920" height="360"></p>
+<h2
+id="手計算-10と14から次の2件を予測しよう">手計算　10と14から、次の2件を予測しよう</h2>
+<p>練習用の4件（kWh）　<strong>訓練：10、14　／　検証：9、16</strong></p>
+<p>① 訓練の2件だけを平均する。②
+その予測値と、9と16それぞれとの距離を紙に書く。</p>
+<p><img class="zoomable-image" src="images/baseline.svg" alt="予測12 kWhの線と、実測9・16 kWhの点を結ぶ縦線がずれの大きさを表す" width="805" height="315"></p>
+<p>青い線は予測、点は実測。縦の線の長さが、紙に書いた距離です。</p>
 </div>
 <audio controls src="./voiceovers/slide_09.mp3" type="audio/mpeg" preload="none">
 </audio>
 <aside class="notes">
-訓練値が10と14なら、平均は12です。検証値が9と16でも、予測値は12のままです。図の線と点の距離が絶対誤差で、この例では3と4になります。これは考え方の小例で、配布データの答えではありません。
+まず訓練の十と十四だけを使って予測値を決めてください。二つの平均は十二です。次に、検証の九と十六が十二からどれだけ離れているか、紙に書きましょう。図の青い線が十二です。九の点まで下に三、十六の点まで上に四だけ離れています。
 </aside>
 </section>
 <section class="slide level1">
 
-<!-- 10: MAE：絶対値を取ってから平均 -->
+<!-- 10: 手計算　1件あたり何kWhずれた？ -->
 <div class="slide-body">
-<h2 id="mae絶対値を取ってから平均">MAE：絶対値を取ってから平均</h2>
-<p><img class="zoomable-image" src="images/mae.svg" alt="誤差の平均0.5と絶対誤差の平均3.5の違い" width="920" height="360"></p>
+<h2 id="手計算-1件あたり何kwhずれた">手計算　1件あたり何kWhずれた？</h2>
+<p><strong>誤差＝実測 − 予測</strong>。9 − 12 ＝ −3、16 − 12 ＝
+＋4。そのまま平均すると0.5
+kWhになり、逆向きのずれが打ち消し合います。</p>
+<p><img class="zoomable-image" src="images/mae.svg" alt="誤差の平均0.5と絶対誤差の平均3.5の違い" width="805" height="315"></p>
+<p><strong>平均絶対誤差（MAE）</strong>は符号を外した大きさの平均。今回は
+(3＋4) ÷ 2 ＝ <strong>3.5
+kWh</strong>。同じ記録なら、小さいほど予測が実測に近いと読めます。</p>
 </div>
 <audio controls src="./voiceovers/slide_10.mp3" type="audio/mpeg" preload="none">
 </audio>
 <aside class="notes">
-符号付きの誤差をそのまま足すと、過大予測と過小予測が打ち消し合います。今回は一つずつ絶対値にしてから平均します。エムエーイーは平均絶対誤差で、単位は元の消費電力量と同じキロワット時です。
+九引く十二はマイナス三、十六引く十二はプラス四です。実際には三、四と離れているのに、そのまま平均すると〇・五になってしまいます。そこで、一件ずつ符号を外してから平均します。三と四の平均は三・五キロワット時です。平均絶対誤差は、英語のミーン・アブソリュート・エラーの頭文字を取ってエムエーイーとも呼びます。
 </aside>
 </section>
 <section class="slide level1">
 
-<!-- 11: 予想：検証MAEはどうなる？ -->
+<!-- 11: 実行前に、配布80件でのずれを予想する -->
 <div class="slide-body">
-<h2 id="予想検証maeはどうなる">予想：検証MAEはどうなる？</h2>
-<ul>
-<li>訓練MAEより大きい？ 小さい？</li>
-<li>そう思う理由を一文メモする。</li>
-<li>実行後に、実測値と比べる。</li>
-</ul>
-<p><strong>大小関係が必ず決まるわけではない。</strong></p>
+<h2
+id="実行前に配布80件でのずれを予想する">実行前に、配布80件でのずれを予想する</h2>
+<p><strong>次の画面で実行する前に</strong>、訓練と検証のどちらのMAEが大きそうか、理由と一緒に一文書きましょう。</p>
+<p>予測値はどちらも訓練60件の平均です。もし検証20件に、その数から<strong>遠い記録</strong>が多かったら？　同じくらいの距離の記録が多かったら？</p>
+<p>「訓練が大きい／検証が大きい／ほぼ同じ」から自分の予想を選びます。25枚目で結果と比べます。</p>
 </div>
 <audio controls src="./voiceovers/slide_11.mp3" type="audio/mpeg" preload="none">
 </audio>
 <aside class="notes">
-まだ実行結果を見ていない人は、先に予想を一文書いてください。すでに見た人は、どの行の違いが影響したかを考えましょう。検証の方が必ず大きいという一般則はありません。
+次の画面でプログラムを動かすと結果が表示されます。その前に、自分の予想を一文残しましょう。小例では、実測値と予測値の距離を平均しました。検証の記録に予測値から遠いものが多ければ、その平均はどうなるでしょうか。距離が似ていればどうでしょう。ここではどんな場合を想像したかを言葉にできれば十分です。
 </aside>
 </section>
 <section class="slide level1">
 
-<!-- 12: 主例を両方実行する -->
+<!-- 12: PythonとRで同じCSVを開けたか確かめる -->
 <div class="slide-body">
-<h2 id="主例を両方実行する">主例を両方実行する</h2>
-<ul>
-<li><code>lesson08.py</code> → Python実行タスク。</li>
-<li><code>lesson08.R</code> → Rファイル実行タスク。</li>
-<li>読み込み80行・5列、欠損0件を確認。</li>
-<li>途中からでなく、ファイル全体を実行。</li>
-</ul>
-<p>25〜50分：主例。読み方は学生ノート§4〜5。</p>
+<h2
+id="pythonとrで同じcsvを開けたか確かめる">PythonとRで同じCSVを開けたか確かめる</h2>
+<p>予想を書いたら、VS Codeで <code>work</code>
+全体を開く。下のファイルを一つずつエディターに表示し、［ターミナル］→［タスクの実行…］へ。</p>
+<table>
+<thead>
+<tr>
+<th>開くファイル</th>
+<th>選ぶタスク</th>
+<th>最初の表示</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>lesson08.py</code></td>
+<td>授業: Pythonファイルを実行</td>
+<td><code>(80, 5)</code></td>
+</tr>
+<tr>
+<td><code>lesson08.R</code></td>
+<td>授業: Rファイルを実行</td>
+<td><code>[1] 80  5</code></td>
+</tr>
+</tbody>
+</table>
+<p>出力の先頭まで上にスクロール。<strong>80行・5列、各列の欠損0件</strong>を確認します。Rの
+<code>[1]</code>
+は表示の開始位置。CSVが見つからないときは2枚目の配置へ。</p>
+<p class="operation-place">
+授業の目安：25〜50分／両言語の主例・学生ノート§4〜5
+</p>
 </div>
 <audio controls src="./voiceovers/slide_12.mp3" type="audio/mpeg" preload="none">
 </audio>
 <aside class="notes">
-まず保存して、主例のファイル全体を実行します。PythonとRの両方で同じCSVを読んでいることを確かめます。80行5列と欠損がないことを確認してから、計算結果を読みましょう。
+エクスプローラーで実行したいファイルをクリックし、そのタブを表示したまま授業タスクを選びます。出力が流れたらターミナルを上へ戻ってください。アールの先頭の角括弧の一は表示の開始位置です。八十行、五列、各列の欠損がゼロなら次へ進みます。ファイルが見つからなければ、二枚目でワークからの置き場所を確認します。
 </aside>
 </section>
 <section class="slide level1">
 
-<!-- 13: Python：行を分け、平均を決める -->
+<!-- 13: Python　60件を選び、一つの予測値を決める -->
 <div class="slide-body">
-<h2 id="python行を分け平均を決める">Python：行を分け、平均を決める</h2>
+<h2
+id="python-60件を選び一つの予測値を決める">Python　60件を選び、一つの予測値を決める</h2>
+<p><code>records</code> は <code>pd.read_csv</code>
+で読み込んだ80行の表です。</p>
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>train <span class="op">=</span> records[records[<span class="st">&quot;split&quot;</span>] <span class="op">==</span> <span class="st">&quot;train&quot;</span>].copy()</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>validation <span class="op">=</span> records[records[<span class="st">&quot;split&quot;</span>] <span class="op">==</span> <span class="st">&quot;validation&quot;</span>].copy()</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>baseline <span class="op">=</span> train[<span class="st">&quot;energy_kwh&quot;</span>].mean()</span></code></pre></div>
-<ul>
-<li>条件が真の行だけを抽出する。</li>
-<li><code>.mean()</code> の入力は訓練行の列。</li>
-<li>戻り値は一つの予測値。</li>
-</ul>
+<ol type="1">
+<li>内側の <code>==</code> は「同じ？」。E001はTrue、E004はFalse。外側の
+<code>records[...]</code> がTrueの行を選ぶ。</li>
+<li><code>.copy()</code> は選んだ行を別の表にする。<code>=</code>
+は右の結果を左の名前に入れる。</li>
+<li><code>.mean()</code>
+で訓練60件の電力量を<strong>一つの予測値</strong>にする。</li>
+</ol>
 </div>
 <audio controls src="./voiceovers/slide_13.mp3" type="audio/mpeg" preload="none">
 </audio>
 <aside class="notes">
-分割列がトレインと一致する行だけを取り出します。バリデーションも同じように抽出します。重要なのは平均の前にトレインを選んでいることです。コピーや括弧の読み方は学生ノート第4節で確認できます。
+一行目は内側から読みます。イコール二つでスプリットがトレインか調べると、イーゼロゼロいちは真、イーゼロゼロよんは偽です。外側で真の行だけを選び、コピーで別の表を作ります。イコール一つで、その結果にトレインと名前を付けます。三行目ではこの表の六十個の消費電力量を平均し、一つの予測値にします。
 </aside>
 </section>
 <section class="slide level1">
 
-<!-- 14: R：同じ行から平均を決める -->
+<!-- 14: R　同じ60件から、同じ予測値を決める -->
 <div class="slide-body">
-<h2 id="r同じ行から平均を決める">R：同じ行から平均を決める</h2>
+<h2
+id="r-同じ60件から同じ予測値を決める">R　同じ60件から、同じ予測値を決める</h2>
+<p>主例の冒頭で <code>library(dplyr)</code>
+を実行してから、条件に合う行を選びます。</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>train <span class="ot">&lt;-</span> <span class="fu">filter</span>(records, split <span class="sc">==</span> <span class="st">&quot;train&quot;</span>)</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>validation <span class="ot">&lt;-</span> <span class="fu">filter</span>(records, split <span class="sc">==</span> <span class="st">&quot;validation&quot;</span>)</span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>baseline <span class="ot">&lt;-</span> <span class="fu">mean</span>(train<span class="sc">$</span>energy_kwh)</span></code></pre></div>
 <ul>
-<li><code>filter(表, 条件)</code> が対象行を返す。</li>
-<li><code>$energy_kwh</code> が数値列を取り出す。</li>
-<li><code>mean</code> の結果は一つの予測値。</li>
+<li><strong>行を選ぶ</strong>：Rの <code>filter(表, 条件)</code>
+はPythonの <code>records[条件]</code> に対応。<code>split</code>
+は列名、<code>"train"</code> は文字列。</li>
+<li><strong>列を取る</strong>：<code>train$energy_kwh</code> はPythonの
+<code>train["energy_kwh"]</code> と同じ列。<code>&lt;-</code>
+は右の結果を左の名前に入れる印。</li>
 </ul>
 </div>
 <audio controls src="./voiceovers/slide_14.mp3" type="audio/mpeg" preload="none">
 </audio>
 <aside class="notes">
-Rでも処理の順番は同じです。フィルターは表と条件を受け取り、条件に合う行を返します。ドル記号で目的変数の列を取り出し、ミーンに渡します。Pythonと同じ60行になっているか、IDも見てください。
+最初の二行はフィルターで条件に合う行を選びます。パイソンで真の行だけを残した操作に対応します。三行目は、トレインという表のドル記号の右にある列、つまり消費電力量を取り出します。その平均を、左向きの矢印でベースラインという名前に入れます。
 </aside>
 </section>
 <section class="slide level1">
 
-<!-- 15: Python：ずれを一行ずつ求める -->
+<!-- 15: Python　60件のずれを、一つのMAEにする -->
 <div class="slide-body">
-<h2 id="pythonずれを一行ずつ求める">Python：ずれを一行ずつ求める</h2>
+<h2
+id="python-60件のずれを一つのmaeにする">Python　60件のずれを、一つのMAEにする</h2>
 <div class="sourceCode" id="cb3"><pre
 class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>train_error <span class="op">=</span> (train[<span class="st">&quot;energy_kwh&quot;</span>] <span class="op">-</span> baseline).<span class="bu">abs</span>()</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>train_mae <span class="op">=</span> train_error.mean()</span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;訓練MAE kWh&quot;</span>, train_mae)</span></code></pre></div>
-<p><code>.abs()</code> は各要素の絶対値。 <code>.mean()</code>
-は絶対誤差の平均。</p>
+<ol type="1">
+<li>括弧の中で、60件の実測値それぞれから同じ <code>baseline</code>
+を引く。</li>
+<li><code>.abs()</code> で各行の符号を外す（−3、＋4 → 3、4）。その60個を
+<code>.mean()</code> で平均すると、訓練MAEが一つ出る。</li>
+</ol>
+<p>MAEは <strong>Mean Absolute
+Error</strong>。コードでは、誤差（error）の大きさ（abs）を先に求め、最後に平均（mean）します。</p>
 </div>
 <audio controls src="./voiceovers/slide_15.mp3" type="audio/mpeg" preload="none">
 </audio>
 <aside class="notes">
-列から一つの数を引くと、各行について同じ予測値との差を計算します。括弧で引き算をまとめてから絶対値を取ります。その60個の絶対誤差の平均が訓練エムエーイーです。
+括弧を先に読んでください。一つのベースラインを六十件の実測値それぞれから引きます。その後ろのアブスが引き算の結果を大きさに直します。手計算でマイナス三を三にした操作です。次の行のミーンが六十個の大きさを平均し、プリントが訓練エムエーイーを表示します。
 </aside>
 </section>
 <section class="slide level1">
 
-<!-- 16: R：同じ順で絶対誤差を平均する -->
+<!-- 16: R　absとmeanを手計算に対応させる -->
 <div class="slide-body">
-<h2 id="r同じ順で絶対誤差を平均する">R：同じ順で絶対誤差を平均する</h2>
+<h2
+id="r-absとmeanを手計算に対応させる">R　absとmeanを手計算に対応させる</h2>
 <div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>train_error <span class="ot">&lt;-</span> <span class="fu">abs</span>(train<span class="sc">$</span>energy_kwh <span class="sc">-</span> baseline)</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>train_mae <span class="ot">&lt;-</span> <span class="fu">mean</span>(train_error)</span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;訓練MAE kWh&quot;</span>, train_mae, <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span></code></pre></div>
-<p><code>abs(数値ベクトル)</code> → 同じ長さの絶対値。
-<code>mean(絶対誤差)</code> → 一つの数値。</p>
+<ol type="1">
+<li>Pythonでは引き算の後ろに <code>.abs()</code> を付け、Rでは引き算を
+<code>abs(...)</code> で包む。どちらも −3、＋4 → 3、4。</li>
+<li><code>mean(train_error)</code> で60個の大きさを平均する。</li>
+<li><code>cat</code> は文字と数値を並べて表示し、<code>"\n"</code>
+はそこで改行する合図。</li>
+</ol>
 </div>
 <audio controls src="./voiceovers/slide_16.mp3" type="audio/mpeg" preload="none">
 </audio>
 <aside class="notes">
-Rのエービーエスは数値ベクトルを受け取り、各値の絶対値を返します。行数を減らす操作ではありません。その結果をミーンへ渡し、キャットで単位とともに表示します。
+パイソンは引き算の後ろにアブスをつなぎます。アールでは同じ引き算をアブスの括弧に入れます。どちらも六十個の絶対誤差を求めてから平均します。最後のキャットは単位の付いた見出しと数値を順に表示します。末尾のバックスラッシュとエヌは改行の合図です。
 </aside>
 </section>
 <section class="slide level1">
 
-<!-- 17: 変えるのは評価する行 -->
+<!-- 17: 検証20件でも、引く数は同じ -->
 <div class="slide-body">
-<h2 id="変えるのは評価する行">変えるのは評価する行</h2>
+<h2 id="検証20件でも引く数は同じ">検証20件でも、引く数は同じ</h2>
+<p><strong>Python</strong></p>
 <div class="sourceCode" id="cb5"><pre
 class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>validation_error <span class="op">=</span> (validation[<span class="st">&quot;energy_kwh&quot;</span>] <span class="op">-</span> baseline).<span class="bu">abs</span>()</span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>validation_mae <span class="op">=</span> validation_error.mean()</span></code></pre></div>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>validation_mae <span class="op">=</span> validation_error.mean()</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;検証MAE kWh&quot;</span>, validation_mae)</span></code></pre></div>
+<p><strong>R</strong></p>
 <div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>validation_error <span class="ot">&lt;-</span> <span class="fu">abs</span>(validation<span class="sc">$</span>energy_kwh <span class="sc">-</span> baseline)</span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>validation_mae <span class="ot">&lt;-</span> <span class="fu">mean</span>(validation_error)</span></code></pre></div>
-<p><strong>baselineを計算し直さない。</strong></p>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>validation_mae <span class="ot">&lt;-</span> <span class="fu">mean</span>(validation_error)</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;検証MAE kWh&quot;</span>, validation_mae, <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span></code></pre></div>
+<p>検証では表を <code>validation</code> に替え、<code>baseline</code>
+は固定します。検証の答えで予測を決め直すと、答えが予測に混ざります。</p>
 </div>
 <audio controls src="./voiceovers/slide_17.mp3" type="audio/mpeg" preload="none">
 </audio>
 <aside class="notes">
-トレインをバリデーションに変えて、評価する行だけを変更します。平均を求め直す行は追加しません。検証の答えから平均を作り直してしまうと、確認したい未知の値を予測規則に混ぜたことになります。
+上がパイソン、下がアールです。どちらも実測値を読む表はバリデーションに替わります。引く数は訓練平均のままです。後で確かめる答えを使って予測を決めると、データ漏洩になります。最後にプリントまたはキャットで検証エムエーイーを表示します。演習では計算した数がターミナルにも出たか確かめてください。
 </aside>
 </section>
 <section class="slide level1">
 
-<!-- 18: 結果を読む順番 -->
+<!-- 18: 出力のどの数が、自分の問いへの答え？ -->
 <div class="slide-body">
-<h2 id="結果を読む順番">結果を読む順番</h2>
-<ol type="1">
-<li>訓練60行・検証20行とIDを確認。</li>
-<li>訓練平均が共通か確認。</li>
-<li>両MAEをkWhで読む。</li>
-<li>予想と実測を比べる。</li>
-</ol>
-<p>表示末尾の丸め差と、内部計算の差を区別する。</p>
+<h2
+id="出力のどの数が自分の問いへの答え">出力のどの数が、自分の問いへの答え？</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>出力を見る順番</th>
+<th>この数は何を表す？</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>① ID・件数</td>
+<td>訓練60件・検証20件。先頭と末尾のIDを見て、23枚目で全IDを照合する。</td>
+</tr>
+<tr>
+<td>② 訓練平均</td>
+<td>全行に書く<strong>予測値そのもの</strong>（kWh）。表示の末尾が違っても、計算では四捨五入せず使う。</td>
+</tr>
+<tr>
+<td>③ 訓練MAE・検証MAE</td>
+<td><strong>実測との距離の平均</strong>（kWh）。各組で1件あたりどれだけ外れたかを表す。</td>
+</tr>
+</tbody>
+</table>
+<p>11枚目の予想と比べて、気づいたことを一言メモします。</p>
 </div>
 <audio controls src="./voiceovers/slide_18.mp3" type="audio/mpeg" preload="none">
 </audio>
 <aside class="notes">
-最初に数値の大きさだけを見るのではなく、行の範囲から確認しましょう。表示の最後の桁に少し差がある場合は丸めの違いかもしれません。途中で平均を丸めず、内部では元の値を使います。
+同じキロワット時でも、二種類の数が出ています。各行に予測として書く数が訓練平均です。一件あたりのずれの大きさがエムエーイーです。プログラムでは平均を四捨五入せず、そのまま誤差の計算に使います。訓練と検証についてそれぞれのずれを読んだら、先ほどの予想を見返しましょう。
 </aside>
 </section>
 <section class="slide level1">
 
-<!-- 19: 主言語と照合言語を選ぶ -->
+<!-- 19: 演習で使う2本のファイル -->
 <div class="slide-body">
-<h2 id="主言語と照合言語を選ぶ">主言語と照合言語を選ぶ</h2>
+<h2 id="演習で使う2本のファイル">演習で使う2本のファイル</h2>
 <table>
 <thead>
 <tr>
-<th>主言語</th>
-<th>完成する2本</th>
+<th>開くファイル</th>
+<th>すること</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Python</td>
-<td>exercise08.py ＋ verify.R</td>
+<td><code>exercise08.py</code></td>
+<td>検証データの誤差を計算し、結果をCSVに保存する</td>
 </tr>
 <tr>
-<td>R</td>
-<td>exercise08.R ＋ verify.py</td>
+<td><code>exercise08.R</code></td>
+<td>元のデータから誤差を計算し、Pythonの結果と比べる</td>
 </tr>
 </tbody>
 </table>
-<p>主言語は分析とCSV保存、他方は独立した照合。</p>
-<p>50〜70分：必須演習。学生ノート§6。</p>
+<p>この2本を全員が編集して提出します。<code>lesson08.py</code> と
+<code>lesson08.R</code> は見本です。</p>
+<p class="operation-place">
+授業の目安：50〜70分／必須演習・学生ノート§6
+</p>
 </div>
 <audio controls src="./voiceovers/slide_19.mp3" type="audio/mpeg" preload="none">
 </audio>
 <aside class="notes">
-ここから主言語を一つ選びます。主言語のエクササイズと、もう一方のベリファイを完成してください。照合側では図やCSVの保存を繰り返す必要はありません。コードは両方とも提出します。
+まずパイソンの演習ファイルを開きます。検証データの誤差を計算し、その内訳を表に保存しましょう。次にアールの演習ファイルを開き、元の設備データから計算して二つの結果を見比べます。提出するのはこの二本です。
 </aside>
 </section>
 <section class="slide level1">
 
-<!-- 20: 必須演習：訓練から検証へ -->
+<!-- 20: ひな形に、検証20件の計算を足す -->
 <div class="slide-body">
-<h2 id="必須演習訓練から検証へ">必須演習：訓練から検証へ</h2>
-<ul>
-<li>ひな形の訓練MAEまでを確認する。</li>
-<li>予測値を固定し、検証MAEを追加する。</li>
-<li>両区分のID・件数・MAEを表示する。</li>
-<li>検証20行の結果をCSVへ保存する。</li>
-</ul>
+<h2
+id="ひな形に検証20件の計算を足す">ひな形に、検証20件の計算を足す</h2>
+<ol type="1">
+<li><code>exercise08.py</code>
+を<strong>配布されたまま</strong>実行し、訓練MAEまで出るか確かめる。</li>
+<li>末尾の「1」で、17枚目を参考に絶対誤差20個と平均1個を計算し、<code>print</code>
+の行の <code>#</code> を外す。</li>
+<li>保存して再実行。ID・件数・訓練平均・訓練MAEに加え、<strong>「検証MAE
+kWh」</strong>が出たら計算は完了。</li>
+<li>コメント「2」に進み、検証20件をCSVに保存する（次の2枚）。</li>
+</ol>
 </div>
 <audio controls src="./voiceovers/slide_20.mp3" type="audio/mpeg" preload="none">
 </audio>
 <aside class="notes">
-ひな形は訓練の誤差まで動く状態です。主例と学生ノートを参照しながら検証の計算を追加します。主例を利用しても構いませんが、なぜ平均を変えないかを説明できるようにしてください。
+最初は何も書き換えずに演習ファイルを実行してください。訓練エムエーイーまで表示されれば出発点が確認できています。次に末尾のコメント一を見つけ、十七枚目のパイソンの例を参考に計算と表示を加えます。再実行して検証エムエーイーが一行増えたら、二十件の内訳を保存する工程へ進みます。
 </aside>
 </section>
 <section class="slide level1">
 
-<!-- 21: 保存する表を確認する -->
+<!-- 21: 検証1件につき、どの4項目を保存する？ -->
 <div class="slide-body">
-<h2 id="保存する表を確認する">保存する表を確認する</h2>
+<h2
+id="検証1件につきどの4項目を保存する">検証1件につき、どの4項目を保存する？</h2>
 <table>
 <thead>
 <tr>
-<th>列</th>
-<th>内容</th>
+<th>保存する列</th>
+<th>E004の行に入るもの</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>id</td>
-<td>元の記録ID</td>
+<td><code>id</code></td>
+<td>E004</td>
 </tr>
 <tr>
-<td>energy_kwh</td>
-<td>実測値</td>
+<td><code>energy_kwh</code></td>
+<td>20.72（実測値、kWh）</td>
 </tr>
 <tr>
-<td>prediction_kwh</td>
-<td>訓練平均による一定予測</td>
+<td><code>prediction_kwh</code></td>
+<td>自分のコードが求めた訓練平均</td>
 </tr>
 <tr>
-<td>absolute_error_kwh</td>
-<td>各行の絶対誤差</td>
+<td><code>absolute_error_kwh</code></td>
+<td>20.72と訓練平均の距離</td>
 </tr>
 </tbody>
 </table>
-<p>保存先：<code>output/validation_predictions.csv</code></p>
+<p><strong>保存先</strong>（<code>work</code>
+から）　<code>exercises/lesson08/output/validation_predictions.csv</code></p>
+<p>元の <code>data/equipment.csv</code>
+は上書きせず、後の照合に使います。</p>
 </div>
 <audio controls src="./voiceovers/slide_21.mp3" type="audio/mpeg" preload="none">
 </audio>
 <aside class="notes">
-検証20行について四つの列を保存します。予測の列は全て同じ数になるはずです。絶対誤差は実測値ごとに変わります。元CSVに上書きせず、レッスン08のアウトプットフォルダーに保存します。
+検証行のうちイーゼロゼロよんを例に、保存する四つの列を読みます。目印と実測値の二十・七二は元の記録から、予測値とずれは自分の計算から入れます。元の設備データは次の照合にも使うので、結果はアウトプットフォルダーに別の名前で保存してください。
 </aside>
 </section>
 <section class="slide level1">
 
-<!-- 22: CSV保存はノートの部品を使う -->
+<!-- 22: 保存したCSVを開いて、1行読んでみよう -->
 <div class="slide-body">
-<h2 id="csv保存はノートの部品を使う">CSV保存はノートの部品を使う</h2>
-<ul>
-<li>Python：列を選ぶ → 列追加 → <code>to_csv</code>。</li>
-<li>R：<code>select</code> → 列追加 → <code>write_csv</code>。</li>
-<li>保存先フォルダーを作る。</li>
-<li>ファイルを開き、20行と列名を確認。</li>
-</ul>
-<p><strong>学生ノート§6に引数と戻り値を説明。</strong></p>
+<h2
+id="保存したcsvを開いて1行読んでみよう">保存したCSVを開いて、1行読んでみよう</h2>
+<p>学生ノート§6「必須演習：評価する行を変更する」の部品を使います。</p>
+<ol type="1">
+<li>前の画面の4列をそろえる → <code>output</code> フォルダーを作る →
+CSVを保存。Pythonの <code>to_csv</code> に <code>index=False</code>
+を指定する。</li>
+<li>VS Codeで保存した <code>validation_predictions.csv</code>
+を開く。<strong>見出し1行＋データ20行＝21行、4列</strong>あるか確かめる。</li>
+<li>E004とE005を横に読む。予測の規則を思い出すと、どの列が同じ値になる？</li>
+</ol>
 </div>
 <audio controls src="./voiceovers/slide_22.mp3" type="audio/mpeg" preload="none">
 </audio>
 <aside class="notes">
-保存のためのコード部品は学生ノート第6節にあります。フォルダー作成の指定も確認してください。コードが終了しただけで終わらず、ファイルができていることと行数・列名を確かめましょう。
+保存には三つの手順があります。四列の表を作り、出力フォルダーを作り、そこへ書き込みます。パイソンのインデックス・イコール・フォルスは余分な行番号の列を付けない指定です。保存したファイルで内容のある行を数えると、先頭は見出しで、その下の二十行がデータです。イーゼロゼロよんとイーゼロゼロごの予測値を見比べてください。
 </aside>
 </section>
 <section class="slide level1">
 
-<!-- 23: 他方の言語で、元CSVから照合 -->
+<!-- 23: Rで計算し、Pythonの結果と比べる -->
 <div class="slide-body">
-<h2 id="他方の言語で元csvから照合">他方の言語で、元CSVから照合</h2>
-<ul>
-<li>主言語の出力CSVを読み込まない。</li>
-<li>訓練・検証のIDと件数を確認。</li>
-<li>訓練平均と両MAEを独立に計算。</li>
-<li>一致しない項目と理由も記録する。</li>
-</ul>
-<p>70〜80分：照合・説明。学生ノート§7。</p>
+<h2
+id="rで計算しpythonの結果と比べる">Rで計算し、Pythonの結果と比べる</h2>
+<p><code>exercise08.R</code> を開いて実行します。ひな形は、元の
+<code>exercises/lesson08/data/equipment.csv</code>
+を読んで訓練MAEまで表示します。</p>
+<ol type="1">
+<li>末尾の「1」で絶対誤差20個と平均1個を計算し、<code>cat</code> の行の
+<code>#</code> を外して再実行する（17枚目）。</li>
+<li>PythonとRで訓練60件・検証20件か、各組で選んだIDが同じかを確かめる。</li>
+<li>訓練平均と両MAEの表示を見比べる。Rの作業はここまで。</li>
+</ol>
+<p class="operation-place">
+授業の目安：70〜80分／照合と説明・学生ノート§7
+</p>
 </div>
 <audio controls src="./voiceovers/slide_23.mp3" type="audio/mpeg" preload="none">
 </audio>
 <aside class="notes">
-照合側では元の配布CSVから計算をやり直します。相手の結果を読み込んで同じ値を表示しても独立した確認にはなりません。同じ誤りでも一致することがあるので、指定した対象IDとの照合も必要です。
+アールの演習ファイルを開きます。元の設備データの読み込みと訓練データの計算は、ひな形に入っています。十七枚目を見ながら検証分の計算を足して実行しましょう。まずアイディーと件数を見比べて、同じ行を使ったことを確かめます。次に予測値と誤差を見比べましょう。
 </aside>
 </section>
 <section class="slide level1">
 
-<!-- 24: 3行を手計算で確かめる -->
+<!-- 24: 手計算で照合する　まずE004を探そう -->
 <div class="slide-body">
-<h2 id="行を手計算で確かめる">3行を手計算で確かめる</h2>
-<p><strong>E004・E005・E011</strong></p>
+<h2
+id="手計算で照合する-まずe004を探そう">手計算で照合する　まずE004を探そう</h2>
 <ol type="1">
-<li>元CSVから実測値を読む。</li>
-<li>訓練平均との差の絶対値を求める。</li>
-<li>保存CSVの同じIDと照合する。</li>
+<li>元の <code>data/equipment.csv</code> を開き、Ctrl+Fで
+<strong>E004</strong> を探す。実測値は20.72 kWh。</li>
+<li>電卓で「20.72 −
+自分の訓練平均」を計算。負なら符号を外し、保存CSVの同じID・予測値・絶対誤差と比べる。</li>
+<li><strong>E005、E011</strong>
+でも試し、3件それぞれの実測・予測・絶対誤差をメモする。</li>
 </ol>
-<p>この3行の平均を20行のMAEと混同しない。</p>
+<p>この3件は1行ずつの点検用。<strong>検証MAEには20件すべて</strong>の絶対誤差を使います。</p>
 </div>
 <audio controls src="./voiceovers/slide_24.mp3" type="audio/mpeg" preload="none">
 </audio>
 <aside class="notes">
-指定した三つのIDを探し、自分で求めた訓練平均との差を電卓などで確かめます。これはコードやAIの提案から独立した確認です。三つの行の平均だけでは検証20行の平均にならない点にも注意してください。
+元の設備データを開き、コントロールとエフでイーゼロゼロよんを検索します。実測から自分の訓練平均を引き、マイナスなら符号を外して、保存した表の同じ行を確かめます。残る二つの目印でも試してください。三件の点検は計算の確かめです。検証全体のエムエーイーは二十件を使って求めます。
 </aside>
 </section>
 <section class="slide level1">
 
-<!-- 25: 答え合わせ：何を学び、何で確認した？ -->
+<!-- 25: 答え合わせ　7.0862 kWhを言葉で読む -->
 <div class="slide-body">
-<h2
-id="答え合わせ何を学び何で確認した">答え合わせ：何を学び、何で確認した？</h2>
-<ul>
-<li>訓練平均：<strong>31.236 kWh</strong></li>
-<li>訓練MAE：<strong>6.8092 kWh</strong></li>
-<li>検証MAE：<strong>7.0862 kWh</strong></li>
-</ul>
-<p>訓練60行で予測値を決め、検証20行で確認。
-数値だけでなく、対象行と計算過程も確かめる。</p>
+<h2 id="答え合わせ-7.0862-kwhを言葉で読む">答え合わせ　7.0862
+kWhを言葉で読む</h2>
+<table>
+<thead>
+<tr>
+<th>配布データでの結果</th>
+<th style="text-align: right;">値（kWh）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>60件の訓練平均（全行の予測値）</td>
+<td style="text-align: right;">31.236</td>
+</tr>
+<tr>
+<td>訓練60件のMAE</td>
+<td style="text-align: right;">6.8092</td>
+</tr>
+<tr>
+<td>検証20件のMAE</td>
+<td style="text-align: right;"><strong>7.0862</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>約31.2 kWhと予測して、検証では1件あたり平均約7.1
+kWhずれました。</strong>
+今回は検証の方が少し大きい結果です。11枚目の予想と比べましょう。</p>
+<p>訓練平均の表示はPythonで <code>31.235999999999997</code>、Rで
+<code>31.236</code>。この末尾の差は小数の表現と表示桁によるもので、同じ訓練平均と読めます。</p>
 </div>
 <audio controls src="./voiceovers/slide_25.mp3" type="audio/mpeg" preload="none">
 </audio>
 <aside class="notes">
-ここで答え合わせをします。訓練平均は31.236、訓練エムエーイーは6.8092、検証エムエーイーは7.0862です。いずれも単位はキロワット時です。正しい値を固定して表示することが目的ではなく、どの行からどう計算したかを確認します。
+どの運転にも約三十一・二キロワット時と予測しました。その値から実測までの距離は、検証の二十件では平均約七・一キロワット時でした。今回は検証のずれの方が少し大きくなりましたが、大小関係はデータによって変わります。訓練平均はパイソンで末尾に九が並んでも、この例では実質同じ値です。
 </aside>
 </section>
 <section class="slide level1">
 
-<!-- 26: よくある誤りを点検する -->
+<!-- 26: 実行が止まったとき、数が合わないとき -->
 <div class="slide-body">
-<h2 id="よくある誤りを点検する">よくある誤りを点検する</h2>
-<ul>
-<li>全80行の平均を予測に使う。</li>
-<li>検証平均で予測値を作り直す。</li>
-<li>絶対値を取らずに誤差を平均する。</li>
-<li>同じ結果なら対象IDは見なくてよいと思う。</li>
-</ul>
+<h2
+id="実行が止まったとき数が合わないとき">実行が止まったとき、数が合わないとき</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>画面の症状・エラーメッセージの例</th>
+<th>確かめる場所</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CSVがない：Python <code>FileNotFoundError</code> ／ R
+<code>does not exist</code></td>
+<td><code>work</code> を開き、23枚目の入力パスと比べる。</td>
+</tr>
+<tr>
+<td>名前が見つからない：Python <code>NameError</code> ／ R
+<code>object '…' not found</code></td>
+<td>変数名の綴りを確認。17枚目の順に、ファイル全体を実行。</td>
+</tr>
+<tr>
+<td>検証の件数が80になった</td>
+<td><code>split</code> が <code>validation</code> の20件を選べた？</td>
+</tr>
+<tr>
+<td>MAEが予想外に小さい</td>
+<td>訓練平均を固定し、各行で絶対値を取ってから平均した？</td>
+</tr>
+</tbody>
+</table>
 </div>
 <audio controls src="./voiceovers/slide_26.mp3" type="audio/mpeg" preload="none">
 </audio>
 <aside class="notes">
-この四つは数値が出ていても見落としやすい誤りです。間違いを見つけたら、入力の対象、予測値、絶対値、平均の順に戻って確認しましょう。言語間の一致と課題条件への適合は別に確かめます。
+まず止まった行のメッセージを読みます。ファイルを指していれば保存場所、変数名を指していれば綴りと計算順を確かめます。数が出ても、検証が八十件なら元の表全体を使った可能性があります。ずれが妙に小さいときは、符号付きのまま平均して互いに打ち消していないか、一件ずつ確かめましょう。
 </aside>
 </section>
 <section class="slide level1">
 
-<!-- 27: 確認問題：理由を説明できる？ -->
+<!-- 27: 確認問題　理由も一言添えよう -->
 <div class="slide-body">
-<h2 id="確認問題理由を説明できる">確認問題：理由を説明できる？</h2>
+<h2 id="確認問題-理由も一言添えよう">確認問題　理由も一言添えよう</h2>
 <ol type="1">
-<li>検証平均を使うと、何を先に知ったことになる？</li>
-<li>誤差−3と4の平均とMAEは？</li>
-<li>両言語の一致だけで正しいと言える？</li>
+<li>検証20件を見て予測値を決め直すと、何を先に使ったことになる？</li>
+<li>誤差が −3 と ＋4 kWh。符号付きの平均は？　MAEは？</li>
+<li>両言語で同じ値が出たら、選んだ行（IDと件数）の確認は省いてよい？</li>
 </ol>
+<p>まず理由を一言書きましょう。答え合わせは<strong>問1→17枚目、問2→10枚目、問3→23枚目</strong>。この画面の音声でも確認できます。</p>
 </div>
 <audio controls src="./voiceovers/slide_27.mp3" type="audio/mpeg" preload="none">
 </audio>
 <aside class="notes">
-確認問題を短く考えましょう。一つ目は予測したい答えを予測規則に混ぜる問題です。二つ目は平均誤差が0.5、エムエーイーが3.5です。三つ目は同じ誤りでも一致するので、対象行や手計算の確認が必要です。
+自分で答えを書いたら確かめましょう。一問目は、隠しておくはずの検証の実測値を使ってしまいます。二問目は、符号付きの平均が〇・五、平均絶対誤差が三・五キロワット時です。三問目は、二つの言語で同じ行を間違えて選ぶこともあるので、アイディーと件数の確認が必要です。それぞれ十七枚目、十枚目、二十三枚目でも確かめられます。
 </aside>
 </section>
 <section class="slide level1">
 
-<!-- 28: Formsへ提出する -->
+<!-- 28: Formsへ提出するものをそろえる -->
 <div class="slide-body">
-<h2 id="formsへ提出する">Formsへ提出する</h2>
-<ul>
-<li>主言語・両コード全文・実行状況。</li>
-<li>予想と実測、指定3行の確認、固定する理由。</li>
-<li>PDF・CSVの添付提出は不要。</li>
-<li>配点・締切・URLは担当教員の案内を確認。</li>
-</ul>
-<p>80〜90分：提出・質問。学生ノート§8。</p>
+<h2
+id="formsへ提出するものをそろえる">Formsへ提出するものをそろえる</h2>
+<ol type="1">
+<li>VS Codeで <strong><code>exercise08.py</code></strong>
+を開き、コードの中をクリック。Ctrl+A →
+Ctrl+Cで全文をコピーし、Formsの「Pythonのソース全文」に貼る。</li>
+<li><strong><code>exercise08.R</code></strong>
+を開き、同じ手順で「Rのソース全文」に貼る。</li>
+</ol>
+<p>CSVと手計算のメモは手元での確認に使います。提出先と締切は担当教員の案内を確認してください。</p>
+<p class="operation-place">
+授業の目安：80〜90分／提出と質問・学生ノート§8
+</p>
 </div>
 <audio controls src="./voiceovers/slide_28.mp3" type="audio/mpeg" preload="none">
 </audio>
 <aside class="notes">
-保存したコードの全文を、両方ともフォームに貼ってください。実行結果やマークダウンの囲みは貼りません。短い振り返りには予想、実測、三行の確認、訓練平均を固定する理由を含めます。提出先と期限は教員の正式案内に従います。
+パイソンの演習ファイルを開き、エディターのコードをクリックします。コントロールとエーで全体を選び、コントロールとシーでコピーします。フォームのパイソンの欄に貼ります。次にアールの演習ファイルを開き、同じ手順でアールの欄に貼りましょう。
 </aside>
 </section>
 <section class="slide level1">
 
-<!-- 29: 提出前の自己チェック -->
+<!-- 29: 送信前に、自分の提出物を点検する -->
 <div class="slide-body">
-<h2 id="提出前の自己チェック">提出前の自己チェック</h2>
-<ul class="task-list">
-<li><label><input
-type="checkbox" />列と分割の役割を説明できる。</label></li>
-<li><label><input
-type="checkbox" />60行・20行と訓練平均を確認した。</label></li>
-<li><label><input
-type="checkbox" />絶対誤差を平均し、単位を付けた。</label></li>
-<li><label><input
-type="checkbox" />他言語と指定3行で確かめた。</label></li>
-<li><label><input
-type="checkbox" />最初から再実行し、全文2本を用意した。</label></li>
+<h2
+id="送信前に自分の提出物を点検する">送信前に、自分の提出物を点検する</h2>
+<ul>
+<li>両言語で、訓練・検証のID一覧 → 各件数 → 訓練平均 → 訓練MAE →
+検証MAEの順に確認。</li>
+<li>Pythonで保存したCSVは検証20行。最後の列には各行の絶対誤差が入っている。</li>
+<li>Formsの各欄に <code>exercise08.py</code> と
+<code>exercise08.R</code> の全文を貼る。</li>
 </ul>
+<p>確認できたら送信します。途中で止まった人も、書いたコードを貼って提出し、止まった行を教員に見せてください。</p>
+<p><strong>各50点の内訳</strong>　Pythonは抽出と表示・訓練平均・訓練MAE・検証MAE・CSVが各10点。Rは最初の2項目が各10点、両MAEが各15点。</p>
 </div>
 <audio controls src="./voiceovers/slide_29.mp3" type="audio/mpeg" preload="none">
 </audio>
 <aside class="notes">
-提出前に五つを確認します。AIの利用そのものは加点や減点の条件ではありません。実行できなかった場合も、どこまで確認できて何に支援が必要かを伝えてください。
+二つの実行結果を上から見ます。訓練と検証のアイディーと件数、訓練平均、訓練と検証のエムエーイーの順です。パイソンで保存した表の最後の列は、一行ごとの絶対誤差です。パイソンはこの表を含む五項目を各十点、アールは抽出と表示、訓練平均が各十点、二つのエムエーイーが各十五点です。フォームには各ファイルのコードを最初から最後まで貼って送信します。
 </aside>
 </section>
 <section class="slide level1">
 
-<!-- 30: 補足：RMSEという別の尺度 -->
+<!-- 30: 補足　大きなずれに注目したいとき -->
 <div class="slide-body">
-<h2 id="補足rmseという別の尺度">補足：RMSEという別の尺度</h2>
-<p>誤差を <strong>二乗 → 平均 → 平方根</strong>。</p>
-<ul>
-<li>単位は元のkWhに戻る。</li>
-<li>大きいずれをMAEより強く反映する。</li>
-<li>詳細は第10回。今回はMAEが必修。</li>
-</ul>
+<h2
+id="補足-大きなずれに注目したいとき">補足　大きなずれに注目したいとき</h2>
+<p>9〜10枚目と同じ誤差 <strong>−3、＋4 kWh</strong>。MAEは (3＋4) ÷ 2 ＝
+3.5 kWhでした。</p>
+<p><strong>RMSE</strong> は、二乗する（9、16）→ 平均する（12.5）→
+平方根を取る（約 <strong>3.54 kWh</strong>）。</p>
+<p>もし誤差が <strong>0と10 kWh</strong> なら、MAEは5 kWh、RMSEは約7.07
+kWh。二乗するので、大きく外れた1件が強く響きます。</p>
+<p>今回の提出に使うのはMAEです。RMSEは第10回で扱います。</p>
 </div>
 <audio controls src="./voiceovers/slide_30.mp3" type="audio/mpeg" preload="none">
 </audio>
 <aside class="notes">
-余裕があれば別の誤差尺度も紹介します。ルートエムエスイーは二乗して平均してから平方根を取ります。大きなずれを強く反映しますが、異なる尺度の数値を直接比べて優劣を決めるものではありません。
+ここは補足です。マイナス三とプラス四を二乗すると九と十六です。その平均は十二・五、平方根は約三・五四です。一方、片方がぴったりで、もう片方が十キロワット時外れたらどうでしょう。ずれの大きさの平均は五、二乗して平均した五十の平方根は約七・〇七です。大きなずれが強く効くことが分かります。今回の提出では平均絶対誤差を使います。
 </aside>
 </section>
 <section class="slide level1">
 
-<!-- 31: 次回：同じ行で回帰直線を試す -->
+<!-- 31: 次回　稼働時間が分かれば、予測は変わる？ -->
 <div class="slide-body">
-<h2 id="次回同じ行で回帰直線を試す">次回：同じ行で回帰直線を試す</h2>
-<ul>
-<li>第9回は稼働時間から数値を予測する。</li>
-<li>同じ訓練・検証IDを使う。</li>
-<li>今日の基準予測との比較につなげる。</li>
-</ul>
-<p>合成データの結果から実設備の性能・因果は主張しない。</p>
+<h2
+id="次回-稼働時間が分かれば予測は変わる">次回　稼働時間が分かれば、予測は変わる？</h2>
+<p>今回は、<strong>2時間の運転にも6時間の運転にも、約31.2 kWh</strong>
+と予測しました。</p>
+<p>次回は稼働時間を手がかりに、運転ごとの予測値を直線から読みます。</p>
+<p>同じ架空の設備記録、同じ検証20件で、今日の基準モデルよりずれが減るかを調べます。</p>
 </div>
 <audio controls src="./voiceovers/slide_31.mp3" type="audio/mpeg" preload="none">
 </audio>
 <aside class="notes">
-次回は一本の回帰直線を使います。データと分割はそのまま使い、平均一定予測と比べる準備をします。今回は教材用の架空データであり、現実の設備の性能や因果関係について結論するものではありません。
+今回の予測では、二時間動かした場合も六時間動かした場合も、訓練平均の約三十一・二キロワット時です。次回は稼働時間に応じて予測を変えます。同じ架空の記録を使い、同じ二十件でずれを確かめるので、方法を変えた効果を比べられます。
 </aside>
 </section>
 <section class="slide level1">
 
-<!-- 32: まとめ：何を使い、何で確かめた？ -->
+<!-- 32: まとめ　電力計を隠しても説明できる？ -->
 <div class="slide-body">
 <h2
-id="まとめ何を使い何で確かめた">まとめ：何を使い、何で確かめた？</h2>
-<p><strong>訓練で決める → 固定して予測 → 別の行で評価</strong></p>
-<ul>
-<li>予測値を決めた行を説明する。</li>
-<li>MAEを求めた行と単位を説明する。</li>
-<li>再実行と独立した確認を残す。</li>
-</ul>
-<p>詳しい説明・公式資料への参照：学生ノート。</p>
+id="まとめ-電力計を隠しても説明できる">まとめ　電力計を隠しても説明できる？</h2>
+<ol type="1">
+<li><strong>決める</strong>　訓練60件の消費電力量を平均し、予測値を一つ作る。</li>
+<li><strong>予測する</strong>　その値を検証20件それぞれに書く。</li>
+<li><strong>確かめる</strong>　各行で実測との距離を求め、その平均をkWhで読む。</li>
+</ol>
+<p>3枚目の問いに戻りましょう。「私は＿＿から予測値を決め、＿＿で確かめた」。もう一方の言語と手計算で何を照合したかも、一言添えてください。</p>
 </div>
 <audio controls src="./voiceovers/slide_32.mp3" type="audio/mpeg" preload="none">
 </audio>
 <aside class="notes">
-今日の中心は、何を学習に使い、何で確かめたかを分けて説明することです。訓練平均を固定し、対象行を変えて評価できれば、次回のモデル比較への土台になります。疑問が残るところはノートの該当節とコードを示して質問してください。
+最初の電力計を思い出しましょう。どの記録から予測値を決め、どの記録でどれくらいずれたか確かめましたか。さらに、別の言語で計算し直したことと、三件を手で確かめたことを一言添えてください。三枚目に戻って、三つの問いを自分の言葉で説明できれば今日のゴールです。
 </aside>
 
 
