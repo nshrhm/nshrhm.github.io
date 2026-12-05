@@ -1,0 +1,269 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第12週 花の形からグループを見つける</title><link rel="stylesheet" href="reveal/reveal.css"><link rel="stylesheet" href="reveal/theme/white.css"><link rel="stylesheet" href="style.css"></head>
+<body><div class="reveal"><div class="slides">
+
+
+<section class="slide level1">
+
+<!-- 1: 12月22日・第12週　名前を隠した花を、どう分けよう？ -->
+<div class="slide-body">
+<h2
+id="月22日第12週-名前を隠した花をどう分けよう">12月22日・第12週　名前を隠した花を、どう分けよう？</h2>
+<p>花の名前を見ずに、花弁の長さと幅だけで仲間を探します。今日は群数を指定する人も、結果に名前を付ける人も皆さんです。</p>
+</div>
+<audio controls src="./voiceovers/slide_01.mp3" type="audio/mpeg" preload="none">
+</audio>
+<aside class="notes">
+前週の電力量には予測したい実測値がありました。今日は答えの列を先に決めず、測定値の似た花を探します。これをクラスタ分析と呼びます。目的は花の種類を当てることではなく、点の分布の見方を増やすことです。提出フォームのない体験演習です。
+</aside>
+</section>
+<section class="slide level1">
+
+<!-- 2: 教材を保存してwork全体を開く -->
+<div class="slide-body">
+<h2 id="教材を保存してwork全体を開く">教材を保存してwork全体を開く</h2>
+<p><a download="week12.zip" href="downloads/week12.zip">第12週の教材ZIP</a>
+／
+<a download="lecture_note_12.md" href="downloads/lecture_note_12.md">学生用講義ノート</a></p>
+<p>ZIPの <strong>week12</strong> を <code>work/exercises/</code>
+に置きます。 <code>flowers.py</code> と <code>flowers.R</code>
+を使います。</p>
+</div>
+<audio controls src="./voiceovers/slide_02.mp3" type="audio/mpeg" preload="none">
+</audio>
+<aside class="notes">
+VS
+Codeの左下がWSLのDSProg2026であることと、最上位フォルダーがworkであることを確認します。保存してから、授業のPythonファイルを実行、またはRファイルを実行のタスクを選びます。同じ題名の別週のファイルが開いていないかも確認しましょう。
+</aside>
+</section>
+<section class="slide level1">
+
+<!-- 3: 今日の進め方と合流地点 -->
+<div class="slide-body">
+<h2 id="今日の進め方と合流地点">今日の進め方と合流地点</h2>
+<p><strong>終了時の目安</strong>　2群と3群の図、群別の件数と平均。</p>
+<p>準備10分 → 小例と予想15分 → 両言語で実行25分 → 自分で変更20分 →
+照合・提出または共有20分。</p>
+</div>
+<audio controls src="./voiceovers/slide_03.mp3" type="audio/mpeg" preload="none">
+</audio>
+<aside class="notes">
+最初の実行で困ったら、図や手計算に先に参加できます。後から操作に戻るときは、元のひな形をそのまま実行してから一か所ずつ変えます。最後には2群と3群の図、群別の件数と平均まで進みましょう。
+</aside>
+</section>
+<section class="slide level1">
+
+<!-- 4: 一輪の花を方眼紙の一点にする -->
+<div class="slide-body">
+<h2 id="一輪の花を方眼紙の一点にする">一輪の花を方眼紙の一点にする</h2>
+<p>I001の花弁は長さ1.4 cm、幅0.2
+cm。横に1.4、縦に0.2進んだ場所に印を置きます。隣の行の値も自分で探しましょう。</p>
+</div>
+<audio controls src="./voiceovers/slide_04.mp3" type="audio/mpeg" preload="none">
+</audio>
+<aside class="notes">
+花弁は花びら、がく片はその外側にある部分です。今回使う列は
+petal_length_cm と petal_width_cm です。id
+はどの花かを見失わないための名前です。species
+は品種名で、群分け用の入力に加えません。150件の測定の中には座標が重なる花もあります。
+</aside>
+</section>
+<section class="slide level1">
+
+<!-- 5: 色を消して境目を予想する -->
+<div class="slide-body">
+<h2 id="色を消して境目を予想する">色を消して境目を予想する</h2>
+<p><img class="scientific-figure" src="images/plain.png" alt="花弁の長さと幅による色なし散布図" style="display:block;max-height:295px;max-width:90%;margin:0 auto" /></p>
+<p>どこかに境目を一本置くなら、どことどこの間でしょう。隣の人に、その境目を選んだ理由を伝えてください。</p>
+</div>
+<audio controls src="./voiceovers/slide_05.mp3" type="audio/mpeg" preload="none">
+</audio>
+<aside class="notes">
+点がまばらなところを探す人もいれば、密集した部分を丸で囲む人もいるでしょう。点の間に空間が広くあるところと、なだらかにつながっているところを一つずつ探します。先に予想を作ると、プログラムの色分けを見たときに自分の判断との共通点を探せます。
+</aside>
+</section>
+<section class="slide level1">
+
+<!-- 6: 二つの中心のうち、どちらに近い？ -->
+<div class="slide-body">
+<h2
+id="二つの中心のうちどちらに近い">二つの中心のうち、どちらに近い？</h2>
+<p>説明用の点は (2, 1)。中心Aは (1, 1)、中心Bは (5,
+1)。縦の位置が同じなら、横の差だけでAとBのどちらが近いか分かります。</p>
+</div>
+<audio controls src="./voiceovers/slide_06.mp3" type="audio/mpeg" preload="none">
+</audio>
+<aside class="notes">
+Aまで横に1、Bまで横に3なので、ここではAの仲間にします。縦にも離れた場合は横の差と縦の差の両方を使います。今回の材料は二つともcmで、元の目盛りのまま近さを測ります。長さの散らばりが大きいほど、そちらの違いが群分けに強く効きます。
+</aside>
+</section>
+<section class="slide level1">
+
+<!-- 7: 仲間を集めると中心も動く -->
+<div class="slide-body">
+<h2 id="仲間を集めると中心も動く">仲間を集めると中心も動く</h2>
+<p>同じ群に (1, 1) と (3, 1) が入ったら、新しい中心は (2,
+1)。横の平均と縦の平均を別々に計算します。</p>
+</div>
+<audio controls src="./voiceovers/slide_07.mp3" type="audio/mpeg" preload="none">
+</audio>
+<aside class="notes">
+k-meansのkは用意する群の個数です。始めに中心を置き、近い中心へ一輪ずつ割り当て、仲間の平均で中心を更新します。これを繰り返して所属が落ち着いたところを見ます。初期中心の選び方で違う結果になることがあるので、授業では初期位置をそろえてあります。
+</aside>
+</section>
+<section class="slide level1">
+
+<!-- 8: Pythonの2列はどこから来た？ -->
+<div class="slide-body">
+<h2 id="pythonの2列はどこから来た">Pythonの2列はどこから来た？</h2>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>features <span class="op">=</span> [<span class="st">&quot;petal_length_cm&quot;</span>, <span class="st">&quot;petal_width_cm&quot;</span>]</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>xy <span class="op">=</span> flowers[features]</span></code></pre></div>
+<p>xyは150行×2列。1行に一輪分の横と縦が入ります。</p>
+</div>
+<audio controls src="./voiceovers/slide_08.mp3" type="audio/mpeg" preload="none">
+</audio>
+<aside class="notes">
+flowers はCSV全体が入った表、features
+は使う列名を並べたリストです。fit_predict(xy)
+は各点がどの群に属したかを150個の番号で返します。flowers.groupby(groups)
+は、その番号が同じ行を集める操作です。表の size は件数、mean
+は元の測定値の平均です。
+</aside>
+</section>
+<section class="slide level1">
+
+<!-- 9: Rで同じ二つの列を選ぶ -->
+<div class="slide-body">
+<h2 id="rで同じ二つの列を選ぶ">Rで同じ二つの列を選ぶ</h2>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>features <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;petal_length_cm&quot;</span>, <span class="st">&quot;petal_width_cm&quot;</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>xy <span class="ot">&lt;-</span> flowers[features]</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>groups <span class="ot">&lt;-</span> <span class="fu">kmeans</span>(xy, <span class="at">centers =</span> xy[rows, ],</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>                 <span class="at">algorithm =</span> <span class="st">&quot;Lloyd&quot;</span>)<span class="sc">$</span>cluster</span></code></pre></div>
+</div>
+<audio controls src="./voiceovers/slide_09.mp3" type="audio/mpeg" preload="none">
+</audio>
+<aside class="notes">
+c は二つの列名をまとめます。xy[rows, ]
+は開始位置に使う行とその全列です。kmeansが返す結果から cluster
+を取り出すと、各花の所属が元の行順で並びます。table(groups)
+は群別の件数、aggregate は群ごとの平均を返します。
+</aside>
+</section>
+<section class="slide level1">
+
+<!-- 10: 色番号を見ずに、点の個数を確かめる -->
+<div class="slide-body">
+<h2
+id="色番号を見ずに点の個数を確かめる">色番号を見ずに、点の個数を確かめる</h2>
+<p>Pythonの <code>groups</code> とRの <code>groups</code>
+は、ともに元の花の行数と同じ長さです。Pythonの群別size、Rのtableが示す<strong>件数の合計</strong>を確かめます。</p>
+</div>
+<audio controls src="./voiceovers/slide_10.mp3" type="audio/mpeg" preload="none">
+</audio>
+<aside class="notes">
+点が同じ座標に重なるため、図の印を目で数えると150より少なく見えることがあります。群別件数を足すと全ての花を一度ずつ数えたかを確認できます。2群の主例は51件と99件です。二つの数は「何件ずつか」を表すので、色の順が逆でも同じ内訳です。
+</aside>
+</section>
+<section class="slide level1">
+
+<!-- 11: 2群を保存してから、3群を作る -->
+<div class="slide-body">
+<h2 id="群を保存してから3群を作る">2群を保存してから、3群を作る</h2>
+<p>Pythonの <code>k = 2</code>、Rの <code>k &lt;- 2</code>
+を見つけます。2で実行した図を開いてから3に変え、もう一度実行します。</p>
+</div>
+<audio controls src="./voiceovers/slide_11.mp3" type="audio/mpeg" preload="none">
+</audio>
+<aside class="notes">
+出力先は exercises/week12/output です。flowers-2.png と flowers-3.png
+は別名なので、同じ言語で作った二つの図を開いて比較できます。別言語で同じ群数を実行すると同名図を更新します。図の左側は元の点、右側は同じ点に所属の色を載せた図です。
+</aside>
+</section>
+<section class="slide level1">
+
+<!-- 12: 代表的な一輪と「平均の位置」は違う -->
+<div class="slide-body">
+<h2
+id="代表的な一輪と平均の位置は違う">代表的な一輪と「平均の位置」は違う</h2>
+<p>花弁長が1 cmと3 cm、幅がどちらも1 cmの2輪なら、中心は (2,
+1)。そこに実際の花が一輪もなくても中心と言えます。</p>
+</div>
+<audio controls src="./voiceovers/slide_12.mp3" type="audio/mpeg" preload="none">
+</audio>
+<aside class="notes">
+中心は同じ群の各列を平均してできた計算上の座標です。実データの群平均表で、長さの平均が大きい行が図のどちら側に対応するかを確かめます。表から図に戻ると、色を見分けにくい場合でも説明できます。
+</aside>
+</section>
+<section class="slide level1">
+
+<!-- 13: 群の番号を隠して特徴を伝えよう -->
+<div class="slide-body">
+<h2
+id="群の番号を隠して特徴を伝えよう">群の番号を隠して特徴を伝えよう</h2>
+<p>「第1群」だけでは、聞いた人は位置を想像できません。「花弁が短くて幅の狭い集まり」のように、軸と位置を使って説明します。</p>
+</div>
+<audio controls src="./voiceovers/slide_13.mp3" type="audio/mpeg" preload="none">
+</audio>
+<aside class="notes">
+Pythonの群番号は通常0から、Rは1から始まります。凡例の同じ番号や同じ色が同じ集まりとは限りません。番号の大小も順位を表しません。群の件数と元のcm単位の平均を見て、例えば「平均して最も短い花が入る群」という対応を探すと、二つの結果を比べられます。
+</aside>
+</section>
+<section class="slide level1">
+
+<!-- 14: 境目に近い点を一つ選ぼう -->
+<div class="slide-body">
+<h2 id="境目に近い点を一つ選ぼう">境目に近い点を一つ選ぼう</h2>
+<p><img class="scientific-figure" src="images/groups.png" alt="同じ座標を使った元の散布図と3群の比較" style="display:block;max-height:295px;max-width:90%;margin:0 auto" /></p>
+<p>2群のときに同じ色だった場所を一つ指します。3群にしたとき、その近くの点がどう分かれたか説明できますか。</p>
+</div>
+<audio controls src="./voiceovers/slide_14.mp3" type="audio/mpeg" preload="none">
+</audio>
+<aside class="notes">
+色が変わった点を眺める前に、左右の図の軸の範囲が同じかを確認します。端に離れていた集まりと、中央付近で隣り合う集まりを比べます。どちらがきれいに見えるかは人によって違ってよく、kを3にした事実だけで3群が正しいとは決まりません。
+</aside>
+</section>
+<section class="slide level1">
+
+<!-- 15: 実験をもう一つ　長さと幅を選び直す -->
+<div class="slide-body">
+<h2
+id="実験をもう一つ-長さと幅を選び直す">実験をもう一つ　長さと幅を選び直す</h2>
+<p>時間がある人はfeaturesを二つのsepal列に変更し、kを2に戻して実行します。今回の横軸・縦軸は何を測っていますか？</p>
+</div>
+<audio controls src="./voiceovers/slide_15.mp3" type="audio/mpeg" preload="none">
+</audio>
+<aside class="notes">
+sepalはがく片です。長さと幅に使う二つの列を両方切り替えると、同じ花でも座標が変わります。元の図を別名で控えてから試し、群数を固定して、入力の特徴だけが変わった条件を作ります。比較する対象が何かを一度に一つにすると、結果の違いに理由をつけやすくなります。
+</aside>
+</section>
+<section class="slide level1">
+
+<!-- 16: うまく描けなかった人はここから -->
+<div class="slide-body">
+<h2
+id="うまく描けなかった人はここから">うまく描けなかった人はここから</h2>
+<p>まずkを2に戻し、2列の綴りとデータの場所を確認しましょう。うまくいったら3だけを変えます。件数を全部足して150になれば、全体の花を数えられました。</p>
+</div>
+<audio controls src="./voiceovers/slide_16.mp3" type="audio/mpeg" preload="none">
+</audio>
+<aside class="notes">
+中心に使う行は2群・3群に合わせて用意してあります。まずこの二通りで試しましょう。途中から合流する人は色なしの図で二つの群を予想し、隣の人の図で境目を確かめてから自分のコードで再現します。余裕があれば2列をがく片の長さと幅に替え、同じ手順で点の広がりを比べてください。
+</aside>
+</section>
+<section class="slide level1">
+
+<!-- 17: 自分の図を紹介する -->
+<div class="slide-body">
+<h2 id="自分の図を紹介する">自分の図を紹介する</h2>
+<p>「私は最初に＿＿で分けた。kを＿＿にすると、＿＿付近が分かれて見えた」。長さ、幅、件数のうち一つを根拠にして、相手に図を見せてみましょう。</p>
+</div>
+<audio controls src="./voiceovers/slide_17.mp3" type="audio/mpeg" preload="none">
+</audio>
+<aside class="notes">
+図を見ながら話せれば今日の到達点です。正解を一つ探す課題ではありません。新学期の最初は前の週の設備データに戻り、予測の当たり具合を自分で計算します。休み明けにすぐ再開できるよう、workと保存したフォルダーの場所を確認して終わりましょう。
+</aside>
+
+
+</section></div></div><script src="reveal/reveal.js"></script><script src="image-zoom.js"></script><script src="handout-download.js"></script>
+<script>Reveal.initialize({width:960,height:700,margin:0.04,center:true,slideNumber:true,transition:'none'});</script></body></html>

@@ -1,0 +1,288 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第14週 後半総合演習　平均と直線を比較する</title><link rel="stylesheet" href="reveal/reveal.css"><link rel="stylesheet" href="reveal/theme/white.css"><link rel="stylesheet" href="style.css"></head>
+<body><div class="reveal"><div class="slides">
+
+
+<section class="slide level1">
+
+<!-- 1: 1月12日・第14週　稼働時間を使うと予測誤差は小さくなる？ -->
+<div class="slide-body">
+<h2
+id="月12日第14週-稼働時間を使うと予測誤差は小さくなる">1月12日・第14週　稼働時間を使うと予測誤差は小さくなる？</h2>
+<p>全員が同じ問いに、PythonとRで答えます。比較するのは「訓練平均を答える規則」と「稼働時間から電力量を答える直線」です。</p>
+</div>
+<audio controls src="./voiceovers/slide_01.mp3" type="audio/mpeg" preload="none">
+</audio>
+<aside class="notes">
+今日は第14週の初回提出まで、来週はその回答を修正して提出する時間です。追加で調べたいことがあっても、まずこの一つの問いに戻りましょう。予想を紙に一言書きます。どちらが勝つかという予想自体に点はつきません。
+</aside>
+</section>
+<section class="slide level1">
+
+<!-- 2: 教材を保存してwork全体を開く -->
+<div class="slide-body">
+<h2 id="教材を保存してwork全体を開く">教材を保存してwork全体を開く</h2>
+<p><a download="week14.zip" href="downloads/week14.zip">第14週の教材ZIP</a>
+／
+<a download="lecture_note_14.md" href="downloads/lecture_note_14.md">学生用講義ノート</a></p>
+<p>ZIPの <strong>week14</strong> を <code>work/exercises/</code>
+に置きます。 <code>compare.py</code> と <code>compare.R</code>
+を使います。</p>
+</div>
+<audio controls src="./voiceovers/slide_02.mp3" type="audio/mpeg" preload="none">
+</audio>
+<aside class="notes">
+VS
+Codeの左下がWSLのDSProg2026であることと、最上位フォルダーがworkであることを確認します。保存してから、授業のPythonファイルを実行、またはRファイルを実行のタスクを選びます。同じ題名の別週のファイルが開いていないかも確認しましょう。
+</aside>
+</section>
+<section class="slide level1">
+
+<!-- 3: 今日の進め方と合流地点 -->
+<div class="slide-body">
+<h2 id="今日の進め方と合流地点">今日の進め方と合流地点</h2>
+<p><strong>終了時の目安</strong>　配布コードの二つの変更、初回提出と控え。</p>
+<p>準備10分 → 小例と予想15分 → 両言語で実行25分 → 自分で変更20分 →
+照合・提出または共有20分。</p>
+</div>
+<audio controls src="./voiceovers/slide_03.mp3" type="audio/mpeg" preload="none">
+</audio>
+<aside class="notes">
+最初の実行で困ったら、図や手計算に先に参加できます。後から操作に戻るときは、元のひな形をそのまま実行してから一か所ずつ変えます。最後には配布コードの二つの変更、初回提出と控えまで進みましょう。
+</aside>
+</section>
+<section class="slide level1">
+
+<!-- 4: 提出の流れを先に見ておこう -->
+<div class="slide-body">
+<h2 id="提出の流れを先に見ておこう">提出の流れを先に見ておこう</h2>
+<ol type="1">
+<li>workでcompare.pyとcompare.Rを各1回実行。</li>
+<li>行の選び方と誤差のまとめ方を直して保存。</li>
+<li>小さい例と設備1件で確かめ、同じ最終課題フォームに2本を提出。</li>
+</ol>
+</div>
+<audio controls src="./voiceovers/slide_04.mp3" type="audio/mpeg" preload="none">
+</audio>
+<aside class="notes">
+第13週の練習を提出済みでも、今回は新しいweek14のファイルを使います。フォームのタイトルは「第14・15週
+後半総合演習」です。課題用の評価結果を、来週も同じ課題IDで受け取ります。図、PDF、CSVの添付はありません。
+</aside>
+</section>
+<section class="slide level1">
+
+<!-- 5: 本番のCSVを開いて列の役割を確かめる -->
+<div class="slide-body">
+<h2
+id="本番のcsvを開いて列の役割を確かめる">本番のCSVを開いて列の役割を確かめる</h2>
+<p>idは記録の名札、operating_hoursは入力、energy_kwhは予測したい値、splitは行の用途です。全80行から、訓練60行と検証20行を取り出します。</p>
+</div>
+<audio controls src="./voiceovers/slide_05.mp3" type="audio/mpeg" preload="none">
+</audio>
+<aside class="notes">
+E001はtrain、E004はvalidationです。ひな形を変更する前に、この二つのIDを元CSVで探してメモします。予測の式にIDやsplitを数値にして混ぜる必要はありません。同じ行を何度も数えると件数が合っても中身が違うため、IDでも確かめます。
+</aside>
+</section>
+<section class="slide level1">
+
+<!-- 6: 机上で確認　外れが打ち消し合うと？ -->
+<div class="slide-body">
+<h2
+id="机上で確認-外れが打ち消し合うと">机上で確認　外れが打ち消し合うと？</h2>
+<p>練習用に2件の実測を9、16、予測を12、12とします。差は−3、4。平均すると0.5。外れの<strong>大きさ</strong>の平均はいくつでしょう。</p>
+</div>
+<audio controls src="./voiceovers/slide_06.mp3" type="audio/mpeg" preload="none">
+</audio>
+<aside class="notes">
+実測9は予測より3小さく、16は4大きいので、予測は合計で7
+kWh外れました。2件で割って3.5
+kWhです。符号付き平均との差0.5だけを見てよく当たったと書くと、正負の打ち消しを見落とします。これがひな形の変更②を見つける手がかりです。
+</aside>
+</section>
+<section class="slide level1">
+
+<!-- 7: 学習と評価を入れ替えずに2本の規則を作る -->
+<div class="slide-body">
+<h2
+id="学習と評価を入れ替えずに2本の規則を作る">学習と評価を入れ替えずに2本の規則を作る</h2>
+<p>平均を作る行も、直線を学習する行もtrainです。予測を当てはめる先がcheckです。E004の電力量は、この規則を決める時点では隠します。</p>
+</div>
+<audio controls src="./voiceovers/slide_07.mp3" type="audio/mpeg" preload="none">
+</audio>
+<aside class="notes">
+Pythonのfitの二つの引数は訓練行の時間表と電力量です。Rのlmに渡すdataもtrainです。平均予測はcheckの件数が何件になっても同じ値です。一方、線の予測はcheckの稼働時間ごとに異なるため、PREDにはCHECKと同じ個数の数が並びます。
+</aside>
+</section>
+<section class="slide level1">
+
+<!-- 8: 図で確かめる　符号付きの平均と絶対値の平均を比較する -->
+<div class="slide-body">
+<h2
+id="図で確かめる-符号付きの平均と絶対値の平均を比較する">図で確かめる　符号付きの平均と絶対値の平均を比較する</h2>
+<p><img class="scientific-figure" src="images/errors.svg" alt="符号付きの平均と絶対値の平均を比較する" style="display:block;max-height:295px;max-width:90%;margin:0 auto" /></p>
+<p>左から右へ数字かラベルを一つ追い、隣の人にその意味を説明しましょう。</p>
+</div>
+<audio controls src="./voiceovers/slide_08.mp3" type="audio/mpeg" preload="none">
+</audio>
+<aside class="notes">
+Pythonのfitの二つの引数は訓練行の時間表と電力量です。図の矢印を一本ずつ指して、入口の値と最後に読み取る値を対応づけてください。
+</aside>
+</section>
+<section class="slide level1">
+
+<!-- 9: Pythonの変更①　取り出す行を確認する -->
+<div class="slide-body">
+<h2
+id="pythonの変更①-取り出す行を確認する">Pythonの変更①　取り出す行を確認する</h2>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>train <span class="op">=</span> records[records[<span class="st">&quot;split&quot;</span>] <span class="op">==</span> <span class="st">&quot;train&quot;</span>]</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>check <span class="op">=</span> records[records[<span class="st">&quot;split&quot;</span>] <span class="op">==</span> <span class="st">&quot;train&quot;</span>]</span></code></pre></div>
+<p>二つ目の条件を何にすべきか、CSVのE004の行を根拠に決めてください。</p>
+</div>
+<audio controls src="./voiceovers/slide_09.mp3" type="audio/mpeg" preload="none">
+</audio>
+<aside class="notes">
+ひな形は変更前でも動きます。練習用にどちらも訓練行を選んであるためです。まず片方の言語で条件を直し、CHECKの先頭付近にE004が入り、TRAINと共通のIDがないことを確かめます。もう一方の言語でも同じ行を選んでください。
+</aside>
+</section>
+<section class="slide level1">
+
+<!-- 10: Rの変更①　subsetはどの表を返す？ -->
+<div class="slide-body">
+<h2
+id="rの変更①-subsetはどの表を返す">Rの変更①　subsetはどの表を返す？</h2>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>train <span class="ot">&lt;-</span> <span class="fu">subset</span>(records, split <span class="sc">==</span> <span class="st">&quot;train&quot;</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>check <span class="ot">&lt;-</span> <span class="fu">subset</span>(records, split <span class="sc">==</span> <span class="st">&quot;train&quot;</span>)</span></code></pre></div>
+<p>subsetの第1引数は元の表、第2引数は各行に対する条件です。</p>
+</div>
+<audio controls src="./voiceovers/slide_10.mp3" type="audio/mpeg" preload="none">
+</audio>
+<aside class="notes">
+二つの結果の行数はどうなってほしいか、先に紙に60と20を書きます。check側の条件を直してcatでIDを読むと、条件が真だった行に対応するIDだけが見えます。実行した結果が想定と違うなら、計算を先へ進める前にこの二つの表を確認してください。
+</aside>
+</section>
+<section class="slide level1">
+
+<!-- 11: Rの変更②　平均を取る直前に何が必要？ -->
+<div class="slide-body">
+<h2
+id="rの変更②-平均を取る直前に何が必要">Rの変更②　平均を取る直前に何が必要？</h2>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>actual <span class="ot">&lt;-</span> check<span class="sc">$</span>energy_kwh</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>error_average <span class="ot">&lt;-</span> <span class="fu">mean</span>(actual <span class="sc">-</span> average)</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>error_line <span class="ot">&lt;-</span> <span class="fu">mean</span>(actual <span class="sc">-</span> predicted)</span></code></pre></div>
+<p>−3と4から3.5を得るには、どの段階で符号を外しますか。</p>
+</div>
+<audio controls src="./voiceovers/slide_11.mp3" type="audio/mpeg" preload="none">
+</audio>
+<aside class="notes">
+同じ考えを平均予測と直線予測の両方へ適用します。片方だけを変えると異なる定義の数値を比べてしまいます。PythonではSeriesのabsとmean、Rではベクトルのabsとmeanを使えます。各自のプログラムで、中間の値の個数が20から最後に一つになる様子を追います。
+</aside>
+</section>
+<section class="slide level1">
+
+<!-- 12: Pythonの変更②　計算の区切りを指で追う -->
+<div class="slide-body">
+<h2
+id="pythonの変更②-計算の区切りを指で追う">Pythonの変更②　計算の区切りを指で追う</h2>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>residual <span class="op">=</span> actual <span class="op">-</span> predicted</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>size <span class="op">=</span> residual.<span class="bu">abs</span>()</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(size.head())</span></code></pre></div>
+<p>これは直線側の途中確認です。mean()を呼ぶ直前に、負の値が残っていますか。</p>
+</div>
+<audio controls src="./voiceovers/slide_12.mp3" type="audio/mpeg" preload="none">
+</audio>
+<aside class="notes">
+headは先頭の数件を見やすく表示します。この表示用の数件だけの平均を取ると検証全体のMAEにはなりません。平均予測側でも、同じactualから何を引くかを見直します。提出版の2つの指標はそれぞれ検証行すべてを使います。
+</aside>
+</section>
+<section class="slide level1">
+
+<!-- 13: 画面に出る6行を読む -->
+<div class="slide-body">
+<h2 id="画面に出る6行を読む">画面に出る6行を読む</h2>
+<p>TRAIN・CHECKは使ったID。BASEは訓練平均。PREDはCHECK順の予測。MAEは<strong>平均予測、直線予測</strong>の順。CHOICEはどちらの誤差が小さいかです。</p>
+</div>
+<audio controls src="./voiceovers/slide_13.mp3" type="audio/mpeg" preload="none">
+</audio>
+<aside class="notes">
+ラベルは配布コードに印刷処理が入っています。数値を直接打ち込まず、計算した変数を渡してください。順番や変数名を変えても、CHECKとPREDを同じ順にします。MAEは計算途中で丸めず十分な桁で表示し、文章で報告するときに単位を添えます。
+</aside>
+</section>
+<section class="slide level1">
+
+<!-- 14: 結論を数値から選ぶ -->
+<div class="slide-body">
+<h2 id="結論を数値から選ぶ">結論を数値から選ぶ</h2>
+<p>説明用のMAEが3.5と1.5ならline。1.5と3.5ならmean。同値ならtie。実データでも同じ条件式でどの結果にも対応できるようにします。</p>
+</div>
+<audio controls src="./voiceovers/slide_14.mp3" type="audio/mpeg" preload="none">
+</audio>
+<aside class="notes">
+左の値を平均予測、右の値を直線予測として比べます。右のほうが小さければlineです。lineという文字を先に固定しても、別のデータで線の予測がよく当たるとは限りません。結論は「今回の検証行でどちらの平均絶対誤差が小さかったか」に限定します。
+</aside>
+</section>
+<section class="slide level1">
+
+<!-- 15: 採点項目と自分で取れる証拠 -->
+<div class="slide-body">
+<h2 id="採点項目と自分で取れる証拠">採点項目と自分で取れる証拠</h2>
+<table>
+<thead>
+<tr>
+<th>各言語50点</th>
+<th>自分の画面で見るもの</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>行選択10・平均10</td>
+<td>TRAIN、CHECK、BASE</td>
+</tr>
+<tr>
+<td>直線予測10</td>
+<td>CHECKと同じ順のPRED</td>
+</tr>
+<tr>
+<td>MAE15・結論5</td>
+<td>二つの誤差とCHOICE</td>
+</tr>
+</tbody>
+</table>
+</div>
+<audio controls src="./voiceovers/slide_15.mp3" type="audio/mpeg" preload="none">
+</audio>
+<aside class="notes">
+行選択は訓練・検証の各5点、MAEは平均予測の7点と直線予測の8点です。選んだ行を誤っても、そこから何を正しく計算したかは項目別に確認します。途中で止まった場合も表示できたところまで記録が残ります。採点には同じ列構成の別入力も使います。
+</aside>
+</section>
+<section class="slide level1">
+
+<!-- 16: 1件に戻って検算しよう -->
+<div class="slide-body">
+<h2 id="件に戻って検算しよう">1件に戻って検算しよう</h2>
+<p>E004の場所をCHECK内で探します。同じ位置のPREDを読み、20.72から引いて絶対値を取ります。別の言語でも同じ設備を確かめましょう。</p>
+</div>
+<audio controls src="./voiceovers/slide_16.mp3" type="audio/mpeg" preload="none">
+</audio>
+<aside class="notes">
+ここで計算したのは1件の外れで、MAEは20件全体の平均です。二つの値が違っても正常です。入力が入れ替わると同じ設備の予測値は別の位置に出るため、Pythonの何番目とRの何番目かを機械的に合わせず、IDから始めます。
+</aside>
+</section>
+<section class="slide level1">
+
+<!-- 17: 初回提出を終えて、来週の再開地点を残す -->
+<div class="slide-body">
+<h2
+id="初回提出を終えて来週の再開地点を残す">初回提出を終えて、来週の再開地点を残す</h2>
+<p>compare.pyとcompare.Rを保存し直し、各ファイル全体を実行します。両方の全文をフォームに貼り、受付画面を確認します。</p>
+</div>
+<audio controls src="./voiceovers/slide_17.mp3" type="audio/mpeg" preload="none">
+</audio>
+<aside class="notes">
+提出時点の2本を自分のworkに残します。エラーが解決しなかった人は、最後に表示できたラベルとエラーが出た行を手元に控えます。次週は新しいプログラムを一から書かず、この答案から再開します。締切日時は先生がClassroomで案内します。
+</aside>
+
+
+</section></div></div><script src="reveal/reveal.js"></script><script src="image-zoom.js"></script><script src="handout-download.js"></script>
+<script>Reveal.initialize({width:960,height:700,margin:0.04,center:true,slideNumber:true,transition:'none'});</script></body></html>
