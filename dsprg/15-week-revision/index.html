@@ -1,0 +1,263 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第15週 後半総合演習　直して提出する</title><link rel="stylesheet" href="reveal/reveal.css"><link rel="stylesheet" href="reveal/theme/white.css"><link rel="stylesheet" href="style.css"></head>
+<body><div class="reveal"><div class="slides">
+
+
+<section class="slide level1">
+
+<!-- 1: 1月19日・第15週　前回の自分の答案から、どこを直せばよい？ -->
+<div class="slide-body">
+<h2
+id="月19日第15週-前回の自分の答案からどこを直せばよい">1月19日・第15週　前回の自分の答案から、どこを直せばよい？</h2>
+<p>前回保存したweek14の2本と、返却された項目別コメントを開きます。一つ直して再実行したところでいったん止め、何が変わったかを確かめます。</p>
+</div>
+<audio controls src="./voiceovers/slide_01.mp3" type="audio/mpeg" preload="none">
+</audio>
+<aside class="notes">
+新しいコードを書き起こす必要はありません。初回提出が済んだ人は提出版を使います。まだ着手できていない人には、第14週と同じひな形と課題案内があります。すでに通った項目のコードを保存してから変更すると、直したところを追いやすくなります。
+</aside>
+</section>
+<section class="slide level1">
+
+<!-- 2: 教材を保存してwork全体を開く -->
+<div class="slide-body">
+<h2 id="教材を保存してwork全体を開く">教材を保存してwork全体を開く</h2>
+<p><a download="week15.zip" href="downloads/week15.zip">第15週の教材ZIP</a>
+／
+<a download="lecture_note_15.md" href="downloads/lecture_note_15.md">学生用講義ノート</a>
+／
+<a download="week14.zip" href="downloads/week14.zip">未着手の人用・第14週ひな形</a></p>
+<p>今までのコードはweek14にあります。既に提出した人はそのファイルを開きます。
+<code>compare.py</code> と <code>compare.R</code> を使います。</p>
+</div>
+<audio controls src="./voiceovers/slide_02.mp3" type="audio/mpeg" preload="none">
+</audio>
+<aside class="notes">
+VS
+Codeの左下がWSLのDSProg2026であることと、最上位フォルダーがworkであることを確認します。保存してから、授業のPythonファイルを実行、またはRファイルを実行のタスクを選びます。同じ題名の別週のファイルが開いていないかも確認しましょう。
+</aside>
+</section>
+<section class="slide level1">
+
+<!-- 3: 今日の進め方と合流地点 -->
+<div class="slide-body">
+<h2 id="今日の進め方と合流地点">今日の進め方と合流地点</h2>
+<p><strong>終了時の目安</strong>　同じ最終課題への提出と受付の確認。</p>
+<p>準備10分 → 小例と予想15分 → 両言語で実行25分 → 自分で変更20分 →
+照合・提出または共有20分。</p>
+</div>
+<audio controls src="./voiceovers/slide_03.mp3" type="audio/mpeg" preload="none">
+</audio>
+<aside class="notes">
+最初の実行で困ったら、図や手計算に先に参加できます。後から操作に戻るときは、元のひな形をそのまま実行してから一か所ずつ変えます。最後には同じ最終課題への提出と受付の確認まで進みましょう。
+</aside>
+</section>
+<section class="slide level1">
+
+<!-- 4: 再開地点を三つから選ぶ -->
+<div class="slide-body">
+<h2 id="再開地点を三つから選ぶ">再開地点を三つから選ぶ</h2>
+<p><strong>未着手・起動できない</strong> →
+workとファイルの場所を確認。<br />
+<strong>一部の点が取れた</strong> → コメントの最初の不一致へ。<br />
+<strong>全項目を確認済み</strong> → 手計算と提出版の照合へ。</p>
+</div>
+<audio controls src="./voiceovers/slide_04.mp3" type="audio/mpeg" preload="none">
+</audio>
+<aside class="notes">
+途中から参加した人も同じ課題を完成させます。元のコードがある人は、そのファイルに配布ZIPを展開して上書きしないでください。未着手の人だけ、新しい場所に展開したweek14フォルダーをwork/exercisesへ置きます。まず片方を最後まで動かし、次にもう一方で同じ行を確認します。
+</aside>
+</section>
+<section class="slide level1">
+
+<!-- 5: 起動で止まったとき　エラーの最初の行へ -->
+<div class="slide-body">
+<h2
+id="起動で止まったとき-エラーの最初の行へ">起動で止まったとき　エラーの最初の行へ</h2>
+<p>CSVが見つからないときは、VS
+Codeで開いた最上位がworkか確認。Pythonはcompare.py、Rはcompare.Rを開いて対応する授業タスクを選びます。</p>
+</div>
+<audio controls src="./voiceovers/slide_05.mp3" type="audio/mpeg" preload="none">
+</audio>
+<aside class="notes">
+ファイルの保存場所はwork/exercises/week14、データはその中のdata/equipment.csvです。week14だけをワークスペースとして開くと、実行時の相対パスの先頭exercisesが見つかりません。エラーが解消したら、今回実行したファイル名とTRAINから始まる出力を一緒に確認します。
+</aside>
+</section>
+<section class="slide level1">
+
+<!-- 6: selection を直す　件数とIDの両方を見る -->
+<div class="slide-body">
+<h2 id="selection-を直す-件数とidの両方を見る">selection
+を直す　件数とIDの両方を見る</h2>
+<p>訓練60件、検証20件。TRAINとCHECKの両方にE004が見つかったら、どの行選択を見直しますか？</p>
+</div>
+<audio controls src="./voiceovers/slide_06.mp3" type="audio/mpeg" preload="none">
+</audio>
+<aside class="notes">
+E004は元CSVのsplitがvalidationです。まずCSV上の該当行を見つけます。TRAINにあるならtrainを作る式、CHECKに足りないならcheckを作る式を見ます。行を並べ替えても、IDと電力量と時間を同じ行に保てば比較できます。列を別々に並べ替えると予測と実測の対応が壊れます。
+</aside>
+</section>
+<section class="slide level1">
+
+<!-- 7: 図で確かめる　返却項目から元データまでたどる図 -->
+<div class="slide-body">
+<h2
+id="図で確かめる-返却項目から元データまでたどる図">図で確かめる　返却項目から元データまでたどる図</h2>
+<p><img class="scientific-figure" src="images/trace.svg" alt="返却項目から元データまでたどる図" style="display:block;max-height:295px;max-width:90%;margin:0 auto" /></p>
+<p>左から右へ数字かラベルを一つ追い、隣の人にその意味を説明しましょう。</p>
+</div>
+<audio controls src="./voiceovers/slide_07.mp3" type="audio/mpeg" preload="none">
+</audio>
+<aside class="notes">
+E004は元CSVのsplitがvalidationです。図の矢印を一本ずつ指して、入口の値と最後に読み取る値を対応づけてください。
+</aside>
+</section>
+<section class="slide level1">
+
+<!-- 8: 行選択のコメントをPythonとRの両方で確かめる -->
+<div class="slide-body">
+<h2
+id="行選択のコメントをpythonとrの両方で確かめる">行選択のコメントをPythonとRの両方で確かめる</h2>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">len</span>(train), <span class="bu">len</span>(check))</span></code></pre></div>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">c</span>(<span class="fu">nrow</span>(train), <span class="fu">nrow</span>(check)))</span></code></pre></div>
+<p>60、20の順になったら、元CSVのE001とE004をそれぞれ探します。</p>
+</div>
+<audio controls src="./voiceovers/slide_08.mp3" type="audio/mpeg" preload="none">
+</audio>
+<aside class="notes">
+lenは行の数、nrowも表の行数を返します。件数が正しくても、訓練の一行と検証の一行が入れ替わっていることはあります。IDで確かめればその違いを発見できます。この2行は作業用の表示なので、採点用のTRAINとCHECKの表示も残してください。
+</aside>
+</section>
+<section class="slide level1">
+
+<!-- 9: baseline を直す　平均した表を指さす -->
+<div class="slide-body">
+<h2 id="baseline-を直す-平均した表を指さす">baseline
+を直す　平均した表を指さす</h2>
+<p>小例A・Bの電力量10、14ならBASEは12。C・Dの11、18を混ぜた全4件平均は13.25です。どちらもmeanで計算できます。</p>
+</div>
+<audio controls src="./voiceovers/slide_09.mp3" type="audio/mpeg" preload="none">
+</audio>
+<aside class="notes">
+関数名が正しくても参照した表が違うと答えが変わります。Pythonではmeanを呼ぶ直前の角括弧の左、Rではドル記号の左を見ます。TRAINと表示した行のenergy_kwhだけを取り出し、BASEを再計算します。12は説明用の小例なので、設備CSVで固定表示する値ではありません。
+</aside>
+</section>
+<section class="slide level1">
+
+<!-- 10: regression を直す　CHECKとPREDを対にする -->
+<div class="slide-body">
+<h2 id="regression-を直す-checkとpredを対にする">regression
+を直す　CHECKとPREDを対にする</h2>
+<p>小例のCHECKがC、Dなら、時間2、4に対応する予測は12、16。順をD、Cに変えたらPREDも16、12の順です。</p>
+</div>
+<audio controls src="./voiceovers/slide_10.mp3" type="audio/mpeg" preload="none">
+</audio>
+<aside class="notes">
+本番では、まずCHECK内でE004を見つけ、対応する時間が3.7であることを確認します。fitまたはlmで学習に使ったデータと、predictに渡したデータは別の役目です。Pythonは訓練も予測も同じ列名の二次元表、Rはnewdataに検証用の表を渡します。
+</aside>
+</section>
+<section class="slide level1">
+
+<!-- 11: mae を直す　符号を取り除く位置を見る -->
+<div class="slide-body">
+<h2 id="mae-を直す-符号を取り除く位置を見る">mae
+を直す　符号を取り除く位置を見る</h2>
+<p>二つの差が−3と4なら、平均してから絶対値を取ると0.5。絶対値を取ってから平均すると3.5です。自分の2行の途中計算はどちらですか？</p>
+</div>
+<audio controls src="./voiceovers/slide_11.mp3" type="audio/mpeg" preload="none">
+</audio>
+<aside class="notes">
+電卓で引き算、絶対値、平均の順に計算します。平均予測のMAEの手順が正しくても、直線側の引き算で平均予測をもう一度使っていることがあります。二つの式で何が同じか、何をaverageからpredictedに替えるか印をつけましょう。
+</aside>
+</section>
+<section class="slide level1">
+
+<!-- 12: conclusion を直す　勝者を入れ替えて試す -->
+<div class="slide-body">
+<h2 id="conclusion-を直す-勝者を入れ替えて試す">conclusion
+を直す　勝者を入れ替えて試す</h2>
+<p>仮にMAEが左1.5、右3.5ならmean。左3.5、右1.5ならline。自分の条件式を指でたどり、二通りとも通るか確かめます。</p>
+</div>
+<audio controls src="./voiceovers/slide_12.mp3" type="audio/mpeg" preload="none">
+</audio>
+<aside class="notes">
+左は訓練平均で予測したとき、右は直線で予測したときの外れです。小さいほうを選ぶのが今回の基準です。同じ値であればtieを表示します。一時的な試行で数値を直接入れた場合も、提出版は必ずCSVから計算した変数を比較する状態に戻します。
+</aside>
+</section>
+<section class="slide level1">
+
+<!-- 13: 「部分点あり」は何ができたということ？ -->
+<div class="slide-body">
+<h2
+id="部分点ありは何ができたということ">「部分点あり」は何ができたということ？</h2>
+<p>たとえば行選択5/10なら、訓練と検証の片方が合っています。MAEが7/15なら平均予測側、8/15なら直線側の誤差計算まで確認できています。</p>
+</div>
+<audio controls src="./voiceovers/slide_13.mp3" type="audio/mpeg" preload="none">
+</audio>
+<aside class="notes">
+先にできた項目を消して書き直すより、不一致の項目を一つ選んで因果関係をたどります。自分の誤った行選択に対して計算が正しければ、後続項目に点が付くことがあります。合計点だけでなく項目名と単位を見て、どの計算を直すか判断します。
+</aside>
+</section>
+<section class="slide level1">
+
+<!-- 14: 予想と結果を一文で結ぶ -->
+<div class="slide-body">
+<h2 id="予想と結果を一文で結ぶ">予想と結果を一文で結ぶ</h2>
+<p>「検証＿＿件で、平均予測のMAEは＿＿kWh、直線のMAEは＿＿kWhだった。この検証データでは＿＿の外れが小さかった」。</p>
+</div>
+<audio controls src="./voiceovers/slide_14.mp3" type="audio/mpeg" preload="none">
+</audio>
+<aside class="notes">
+文章を新しく提出する作業はありません。この一文を自分の画面の数値で言えるかが理解の確認です。線が小さく外れたときでも、設備の稼働時間を操作すれば同じだけ電力量が変化するという因果関係までは言えません。
+</aside>
+</section>
+<section class="slide level1">
+
+<!-- 15: 再提出前の小さな実験 -->
+<div class="slide-body">
+<h2 id="再提出前の小さな実験">再提出前の小さな実験</h2>
+<p>保存済みファイルをもう一度先頭から実行し、CHECKのIDが変わっていないか、MAEが2個表示されるかを確認。Python欄とR欄を逆に貼っていないか、先頭の行を見ます。</p>
+</div>
+<audio controls src="./voiceovers/slide_15.mp3" type="audio/mpeg" preload="none">
+</audio>
+<aside class="notes">
+ターミナルに古い実行結果が残っていても、今回の出力は最後に実行したファイルのものです。自分のコードでエラーが出ているのに前回の成功結果だけを見てしまうことがあります。今回の保存・実行・フォームへのコピーの順をそろえます。
+</aside>
+</section>
+<section class="slide level1">
+
+<!-- 16: 最新版を同じフォームに再提出する -->
+<div class="slide-body">
+<h2
+id="最新版を同じフォームに再提出する">最新版を同じフォームに再提出する</h2>
+<ol type="1">
+<li>両方を保存して先頭から実行。<br />
+</li>
+<li>第14・15週の同じフォームに両方の全文を貼る。<br />
+</li>
+<li>送信完了を確認し、提出版をworkに残す。</li>
+</ol>
+</div>
+<audio controls src="./voiceovers/slide_16.mp3" type="audio/mpeg" preload="none">
+</audio>
+<aside class="notes">
+再提出で一方のコードを直した場合も、もう一方を含めた2本で一組です。練習用の第13週フォームに送ると本番の回答に含まれません。期限前の最新回答を採用します。学籍の確認や結果に疑問がある場合は、公開の場にコードや成績を貼らず、先生に該当言語と項目を伝えます。
+</aside>
+</section>
+<section class="slide level1">
+
+<!-- 17: 終了時に根拠を一つ見せよう -->
+<div class="slide-body">
+<h2 id="終了時に根拠を一つ見せよう">終了時に根拠を一つ見せよう</h2>
+<p>使った訓練行、検証1件の予測、20件をまとめたMAEから一つ選び、別の人が同じ値を再現できるように説明しましょう。</p>
+</div>
+<audio controls src="./voiceovers/slide_17.mp3" type="audio/mpeg" preload="none">
+</audio>
+<aside class="notes">
+自分が確かめた行ID、単位、コードの操作のうち二つを含めると具体的になります。すでに提出できた人はこの確認で終了です。環境上の問題で止まった人は、最後に成功した操作と表示されたエラーを先生に示せば、同じ場所から支援を再開できます。
+</aside>
+
+
+</section></div></div><script src="reveal/reveal.js"></script><script src="image-zoom.js"></script><script src="handout-download.js"></script>
+<script>Reveal.initialize({width:960,height:700,margin:0.04,center:true,slideNumber:true,transition:'none'});</script></body></html>

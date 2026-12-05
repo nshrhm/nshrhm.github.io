@@ -1,0 +1,285 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第13週 平均と直線の誤差を比べる練習</title><link rel="stylesheet" href="reveal/reveal.css"><link rel="stylesheet" href="reveal/theme/white.css"><link rel="stylesheet" href="style.css"></head>
+<body><div class="reveal"><div class="slides">
+
+
+<section class="slide level1">
+
+<!-- 1: 1月5日・第13週　平均と直線、どちらの予測が近いだろう？ -->
+<div class="slide-body">
+<h2
+id="月5日第13週-平均と直線どちらの予測が近いだろう">1月5日・第13週　平均と直線、どちらの予測が近いだろう？</h2>
+<p>冬休み前に動かした直線を思い出しましょう。平均予測は水平な一本の線、単回帰は時間によって高さを変える線です。比べる相手は<strong>同じ設備の実測値</strong>です。</p>
+</div>
+<audio controls src="./voiceovers/slide_01.mp3" type="audio/mpeg" preload="none">
+</audio>
+<aside class="notes">
+今日は新しいモデルを覚える日ではありません。二つの予測を同じ単位で比べ、短いコードを提出し、コメントから自分で直す練習をします。途中から参加する人は配布の
+example を動かして、MAE が二つ並ぶところから始めてください。
+</aside>
+</section>
+<section class="slide level1">
+
+<!-- 2: 教材を保存してwork全体を開く -->
+<div class="slide-body">
+<h2 id="教材を保存してwork全体を開く">教材を保存してwork全体を開く</h2>
+<p><a download="week13.zip" href="downloads/week13.zip">第13週の教材ZIP</a>
+／
+<a download="lecture_note_13.md" href="downloads/lecture_note_13.md">学生用講義ノート</a></p>
+<p>ZIPの <strong>week13</strong> を <code>work/exercises/</code>
+に置きます。 <code>compare.py</code> と <code>compare.R</code>
+を使います。</p>
+</div>
+<audio controls src="./voiceovers/slide_02.mp3" type="audio/mpeg" preload="none">
+</audio>
+<aside class="notes">
+VS
+Codeの左下がWSLのDSProg2026であることと、最上位フォルダーがworkであることを確認します。保存してから、授業のPythonファイルを実行、またはRファイルを実行のタスクを選びます。同じ題名の別週のファイルが開いていないかも確認しましょう。
+</aside>
+</section>
+<section class="slide level1">
+
+<!-- 3: 今日の進め方と合流地点 -->
+<div class="slide-body">
+<h2 id="今日の進め方と合流地点">今日の進め方と合流地点</h2>
+<p><strong>終了時の目安</strong>　同じ20行でのMAE比較と練習フォームへの提出。</p>
+<p>準備10分 → 小例と予想15分 → 両言語で実行25分 → 自分で変更20分 →
+照合・提出または共有20分。</p>
+</div>
+<audio controls src="./voiceovers/slide_03.mp3" type="audio/mpeg" preload="none">
+</audio>
+<aside class="notes">
+最初の実行で困ったら、図や手計算に先に参加できます。後から操作に戻るときは、元のひな形をそのまま実行してから一か所ずつ変えます。最後には同じ20行でのMAE比較と練習フォームへの提出まで進みましょう。
+</aside>
+</section>
+<section class="slide level1">
+
+<!-- 4: A・Bで学び、C・Dを隠して試す -->
+<div class="slide-body">
+<h2 id="abで学びcdを隠して試す">A・Bで学び、C・Dを隠して試す</h2>
+<table>
+<thead>
+<tr>
+<th>記録</th>
+<th style="text-align: right;">時間</th>
+<th style="text-align: right;">実測 kWh</th>
+<th>役割</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A・B</td>
+<td style="text-align: right;">1、3</td>
+<td style="text-align: right;">10、14</td>
+<td>訓練</td>
+</tr>
+<tr>
+<td>C・D</td>
+<td style="text-align: right;">2、4</td>
+<td style="text-align: right;">11、18</td>
+<td>検証</td>
+</tr>
+</tbody>
+</table>
+<p>CとDの答えを紙で隠すと、予測を決めるときに何が使えますか。</p>
+</div>
+<audio controls src="./voiceovers/slide_04.mp3" type="audio/mpeg" preload="none">
+</audio>
+<aside class="notes">
+A・Bから平均は12、直線は8＋2×時間です。C・Dの時間は予測時に使えます。C・Dの電力量はあとで予測を評価するために取っておきます。訓練と検証で列の役割まで変わるわけではありません。隠すのは検証行の答えです。
+</aside>
+</section>
+<section class="slide level1">
+
+<!-- 5: Cだけを先に比べよう -->
+<div class="slide-body">
+<h2 id="cだけを先に比べよう">Cだけを先に比べよう</h2>
+<p>Cの時間は2。平均の予測は12、線の予測は8＋2×2＝12。実測11から各予測を引くと両方とも−1
+kWhです。</p>
+</div>
+<audio controls src="./voiceovers/slide_05.mp3" type="audio/mpeg" preload="none">
+</audio>
+<aside class="notes">
+「マイナス1」は実測より予測のほうが1大きいという方向付きの差です。外れた大きさは1です。ここでCだけを見て「どちらも同じ」と結論を書きたくなりますが、もう一つの記録Dの計算を待ちましょう。
+</aside>
+</section>
+<section class="slide level1">
+
+<!-- 6: Dを加えるとどうなる？ -->
+<div class="slide-body">
+<h2 id="dを加えるとどうなる">Dを加えるとどうなる？</h2>
+<p>Dの実測は18。平均予測は12、線の予測は16です。C・Dの外れの大きさを並べると、平均予測は1、6。線の予測は1、2です。</p>
+</div>
+<audio controls src="./voiceovers/slide_06.mp3" type="audio/mpeg" preload="none">
+</audio>
+<aside class="notes">
+平均予測の平均絶対誤差は（1＋6）÷2＝3.5 kWh。線の予測では（1＋2）÷2＝1.5
+kWh。この2件では線の方が1件あたり平均2
+kWhだけ誤差が小さいといえます。新しい別の設備でも2だけ小さくなるという結論にはしません。
+</aside>
+</section>
+<section class="slide level1">
+
+<!-- 7: 4件の主例を両言語で動かす -->
+<div class="slide-body">
+<h2 id="件の主例を両言語で動かす">4件の主例を両言語で動かす</h2>
+<p>example.py と example.R を実行します。画面の BASE
+は12、PREDは12と16、MAEは3.5と1.5。紙のどの数に対応しますか。</p>
+</div>
+<audio controls src="./voiceovers/slide_07.mp3" type="audio/mpeg" preload="none">
+</audio>
+<aside class="notes">
+PREDは直線の予測を検証の行順に表示したものです。平均予測は何件あっても同じ値なのでBASEは一つです。MAEの左側は平均予測の誤差、右側は線の誤差です。出力を読むときは検証2件の予測と、二つの方法の指標を取り違えないようにします。
+</aside>
+</section>
+<section class="slide level1">
+
+<!-- 8: 図で確かめる　CとDの実測、予測、平均絶対誤差の対応 -->
+<div class="slide-body">
+<h2
+id="図で確かめる-cとdの実測予測平均絶対誤差の対応">図で確かめる　CとDの実測、予測、平均絶対誤差の対応</h2>
+<p><img class="scientific-figure" src="images/toy.svg" alt="CとDの実測、予測、平均絶対誤差の対応" style="display:block;max-height:295px;max-width:90%;margin:0 auto" /></p>
+<p>左から右へ数字かラベルを一つ追い、隣の人にその意味を説明しましょう。</p>
+</div>
+<audio controls src="./voiceovers/slide_08.mp3" type="audio/mpeg" preload="none">
+</audio>
+<aside class="notes">
+PREDは直線の予測を検証の行順に表示したものです。図の矢印を一本ずつ指して、入口の値と最後に読み取る値を対応づけてください。
+</aside>
+</section>
+<section class="slide level1">
+
+<!-- 9: 端末の2行を対応させる -->
+<div class="slide-body">
+<h2 id="端末の2行を対応させる">端末の2行を対応させる</h2>
+<pre class="text"><code>CHECK C D
+PRED 12 16</code></pre>
+<p>Dに対応する予測はどれですか。実測18を使って、Dの直線予測の外れを計算しましょう。</p>
+</div>
+<audio controls src="./voiceovers/slide_09.mp3" type="audio/mpeg" preload="none">
+</audio>
+<aside class="notes">
+DはCHECKの二つ目、PREDの二つ目は16なので、絶対誤差は2です。チェック対象が20件になっても、IDから位置を探す順序は同じです。予測を小さい順に並べてから実測と引き算すると、違う設備同士を比較してしまいます。
+</aside>
+</section>
+<section class="slide level1">
+
+<!-- 10: 配布80件へ移るときの変更箇所 -->
+<div class="slide-body">
+<h2 id="配布80件へ移るときの変更箇所">配布80件へ移るときの変更箇所</h2>
+<p>Pythonの <code>records[records["split"] == "train"]</code> とRの
+<code>subset(records, split == "train")</code>
+は訓練行を取り出します。compareでは<strong>評価用のcheck</strong>にも同じ条件が入っています。</p>
+</div>
+<audio controls src="./voiceovers/slide_10.mp3" type="audio/mpeg" preload="none">
+</audio>
+<aside class="notes">
+チェック用の行を選ぶ条件だけをvalidationに変えます。trainまで変えると、元の学習の材料も変わります。まず未変更でTRAINとCHECKの最初のIDを見比べ、変更後にもう一度比較します。表示が変わらなければ、保存したファイルと実行したファイルが同じかを見ます。
+</aside>
+</section>
+<section class="slide level1">
+
+<!-- 11: Pythonの3操作を小さい数列に戻す -->
+<div class="slide-body">
+<h2
+id="pythonの3操作を小さい数列に戻す">Pythonの3操作を小さい数列に戻す</h2>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>actual <span class="op">=</span> check[<span class="st">&quot;energy_kwh&quot;</span>]</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>error_average <span class="op">=</span> (actual <span class="op">-</span> average).<span class="bu">abs</span>().mean()</span></code></pre></div>
+<p>C・Dなら、引くと −1、6。absで1、6。meanで3.5になります。</p>
+</div>
+<audio controls src="./voiceovers/slide_11.mp3" type="audio/mpeg" preload="none">
+</audio>
+<aside class="notes">
+actualは順序を持った実測値の列、averageは一つの数です。列から一つの数を引くと全行から同じ数を引きます。直線の場合はpredictedの中の各行の値を引きます。順序を変えたときは実測と予測の対応も同じ順に保ちます。
+</aside>
+</section>
+<section class="slide level1">
+
+<!-- 12: Rの括弧は内側から読む -->
+<div class="slide-body">
+<h2 id="rの括弧は内側から読む">Rの括弧は内側から読む</h2>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>actual <span class="ot">&lt;-</span> check<span class="sc">$</span>energy_kwh</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>error_line <span class="ot">&lt;-</span> <span class="fu">mean</span>(<span class="fu">abs</span>(actual <span class="sc">-</span> predicted))</span></code></pre></div>
+<p>C・Dなら内側の差は −1、2。絶対値を取ってから平均すると1.5です。</p>
+</div>
+<audio controls src="./voiceovers/slide_12.mp3" type="audio/mpeg" preload="none">
+</audio>
+<aside class="notes">
+absはベクトルの各要素の符号を取り除き、meanは複数の数を一つにまとめます。この順序を交換すると異なる問いの答えになります。abs(mean(c(-1,
+2)))は0.5ですが、mean(abs(c(-1, 2)))は1.5です。
+</aside>
+</section>
+<section class="slide level1">
+
+<!-- 13: 実行できるのに答えが違う例 -->
+<div class="slide-body">
+<h2 id="実行できるのに答えが違う例">実行できるのに答えが違う例</h2>
+<p>MAEの前にCHECKを見ます。TRAINとCHECKがどちらも60件なら、配布80件のうち訓練側を2回評価しています。</p>
+</div>
+<audio controls src="./voiceovers/slide_13.mp3" type="audio/mpeg" preload="none">
+</audio>
+<aside class="notes">
+この場合、関数や構文は正しく、エラー表示は出ません。E004が検証側に含まれるかCSVで確かめます。E004の3.7時間に対する予測と実測20.72を一組だけ取り出せば、違う行を比較していないかを自分で点検できます。
+</aside>
+</section>
+<section class="slide level1">
+
+<!-- 14: 「平均」と書かれた数が二つあるのはなぜ？ -->
+<div class="slide-body">
+<h2
+id="平均と書かれた数が二つあるのはなぜ">「平均」と書かれた数が二つあるのはなぜ？</h2>
+<p>BASEは訓練の<strong>電力量</strong>の平均。MAEの左は検証の<strong>外れの大きさ</strong>の平均。どちらも単位はkWhですが、集めている数は別です。</p>
+</div>
+<audio controls src="./voiceovers/slide_14.mp3" type="audio/mpeg" preload="none">
+</audio>
+<aside class="notes">
+小例のBASEは10と14の平均で12です。MAEの左は、12という予測と検証の11、18から求めた1と6の平均で3.5です。両方の意味を「どの行で」「何の平均か」の二つを入れて説明してください。
+</aside>
+</section>
+<section class="slide level1">
+
+<!-- 15: フォームに2本のコードを貼る -->
+<div class="slide-body">
+<h2 id="フォームに2本のコードを貼る">フォームに2本のコードを貼る</h2>
+<p>FormsのPython欄には compare.py、R欄には compare.R
+の全文を貼ります。練習のフォーム名に「第13週」があるかを確認してください。</p>
+</div>
+<audio controls src="./voiceovers/slide_15.mp3" type="audio/mpeg" preload="none">
+</audio>
+<aside class="notes">
+出力だけをコピーすると計算の過程を確かめられません。保存したファイルを開いて先頭から最後まで選び、元の改行・字下げのまま貼ります。教員が回答を書き出して採点結果を返します。Formsの送信直後に採点結果が表示される仕組みではありません。
+</aside>
+</section>
+<section class="slide level1">
+
+<!-- 16: コメントを一つ選び、変更の効果を確かめる -->
+<div class="slide-body">
+<h2
+id="コメントを一つ選び変更の効果を確かめる">コメントを一つ選び、変更の効果を確かめる</h2>
+<p>selection は行選択、regression は直線の予測、mae
+は2つの誤差です。例えば selection
+を直すと、後ろの項目の数値も変わります。</p>
+</div>
+<audio controls src="./voiceovers/slide_16.mp3" type="audio/mpeg" preload="none">
+</audio>
+<aside class="notes">
+コメントを読んだら一度に多くの箇所を変えず、まず最初の不一致を一つ直します。先頭から再実行し、CHECKが20件になったか、E004が含まれるかを確認します。最後にPythonとRで同じ設備の値を比べ、同じ練習フォームへ2本を再提出します。未返却の間は小さい主例で手計算を照合できます。
+</aside>
+</section>
+<section class="slide level1">
+
+<!-- 17: 今日の終了地点 -->
+<div class="slide-body">
+<h2 id="今日の終了地点">今日の終了地点</h2>
+<p>「どの行で規則を作ったか」「どの行で誤差を比べたか」「誤差の単位」の三つを答えましょう。途中から合流した人は主例のC・Dで説明できます。</p>
+</div>
+<audio controls src="./voiceovers/slide_17.mp3" type="audio/mpeg" preload="none">
+</audio>
+<aside class="notes">
+訓練で規則を作り、検証の同じ行で二つの予測を比べます。MAEはkWhで読みます。第14週は今日と同じ提出方法で、学習・検証の選び分けに加え、符号の違う誤差を正しくまとめるところまで自分で取り組みます。
+</aside>
+
+
+</section></div></div><script src="reveal/reveal.js"></script><script src="image-zoom.js"></script><script src="handout-download.js"></script>
+<script>Reveal.initialize({width:960,height:700,margin:0.04,center:true,slideNumber:true,transition:'none'});</script></body></html>
