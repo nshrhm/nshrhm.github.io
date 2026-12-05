@@ -59,8 +59,10 @@ Codeの左下がWSLのDSProg2026であることと、最上位フォルダーが
 <h2 id="再開地点を三つから選ぶ">再開地点を三つから選ぶ</h2>
 <p><strong>未着手・起動できない</strong> →
 workとファイルの場所を確認。<br />
-<strong>一部の点が取れた</strong> → コメントの最初の不一致へ。<br />
-<strong>全項目を確認済み</strong> → 手計算と提出版の照合へ。</p>
+<strong>一部の点が取れた</strong> →
+例：<code>python: selection 5/10</code>
+は「Pythonの行選択が10点中5点」。続く文を読み、スライド6へ。返却文の読み方はスライド13で確認できます。</p>
+<p><strong>全項目を確認済み</strong> → 手計算と提出版の照合へ。</p>
 </div>
 <audio controls src="./voiceovers/slide_04.mp3" type="audio/mpeg" preload="none">
 </audio>
@@ -89,7 +91,8 @@ Codeで開いた最上位がworkか確認。Pythonはcompare.py、Rはcompare.R�
 <div class="slide-body">
 <h2 id="selection-を直す-件数とidの両方を見る">selection
 を直す　件数とIDの両方を見る</h2>
-<p>訓練60件、検証20件。TRAINとCHECKの両方にE004が見つかったら、どの行選択を見直しますか？</p>
+<p>selectionが5/10で、maeが15/15なら、まずCHECKのIDを元CSVのsplitと照合します。</p>
+<p>検証20件に直すとPREDとMAEは変わります。maeの式はそのまま再実行し、CHOICEが新しい大小関係に合うか確かめます。勝つ方法が前と同じ場合もあります。</p>
 </div>
 <audio controls src="./voiceovers/slide_06.mp3" type="audio/mpeg" preload="none">
 </audio>
@@ -104,12 +107,14 @@ E004は元CSVのsplitがvalidationです。まずCSV上の該当行を見つけ�
 <h2
 id="図で確かめる-返却項目から元データまでたどる図">図で確かめる　返却項目から元データまでたどる図</h2>
 <p><img class="scientific-figure" src="images/trace.svg" alt="返却項目から元データまでたどる図" style="display:block;max-height:295px;max-width:90%;margin:0 auto" /></p>
-<p>左から右へ数字かラベルを一つ追い、隣の人にその意味を説明しましょう。</p>
+<p>例：mae → MAE →
+各行の差を絶対値にしてから平均。第14週の配布版ではPython 17〜18行目、R
+15〜16行目です。全5項目の行番号は講義ノートのこの図の下にあります。</p>
 </div>
 <audio controls src="./voiceovers/slide_07.mp3" type="audio/mpeg" preload="none">
 </audio>
 <aside class="notes">
-E004は元CSVのsplitがvalidationです。図の矢印を一本ずつ指して、入口の値と最後に読み取る値を対応づけてください。
+返却項目がmaeなら、図のmaeの行を右へ読みます。左と右の二つの誤差は、それぞれ各行の外れを絶対値にしてから平均したものです。selectionなら先頭の行のCHECKから元のCSVのIDとsplitまで戻ります。自分で行を追加した人は、行番号がずれていても変更①、変更②のコメントや出力ラベルで見つけられます。
 </aside>
 </section>
 <section class="slide level1">
@@ -121,12 +126,12 @@ id="行選択のコメントをpythonとrの両方で確かめる">行選択の�
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">len</span>(train), <span class="bu">len</span>(check))</span></code></pre></div>
 <div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">c</span>(<span class="fu">nrow</span>(train), <span class="fu">nrow</span>(check)))</span></code></pre></div>
-<p>60、20の順になったら、元CSVのE001とE004をそれぞれ探します。</p>
+<p>件数確認のprintは数字だけを出します。配布コードが使うTRAIN・CHECKは各1回にします。60、20の順になったら、CSVでE001とE004を探しましょう。</p>
 </div>
 <audio controls src="./voiceovers/slide_08.mp3" type="audio/mpeg" preload="none">
 </audio>
 <aside class="notes">
-lenは行の数、nrowも表の行数を返します。件数が正しくても、訓練の一行と検証の一行が入れ替わっていることはあります。IDで確かめればその違いを発見できます。この2行は作業用の表示なので、採点用のTRAINとCHECKの表示も残してください。
+lenは行の数、nrowも表の行数を返します。件数が正しくても、訓練の一行と検証の一行が入れ替わっていることはあります。IDで確かめればその違いを発見できます。この件数確認にはラベルを付けず、元のコードのTRAINとCHECKを各一回だけ表示します。
 </aside>
 </section>
 <section class="slide level1">
@@ -163,7 +168,34 @@ lenは行の数、nrowも表の行数を返します。件数が正しくても�
 <div class="slide-body">
 <h2 id="mae-を直す-符号を取り除く位置を見る">mae
 を直す　符号を取り除く位置を見る</h2>
-<p>二つの差が−3と4なら、平均してから絶対値を取ると0.5。絶対値を取ってから平均すると3.5です。自分の2行の途中計算はどちらですか？</p>
+<table>
+<thead>
+<tr>
+<th>maeの点数</th>
+<th>見直す式</th>
+<th>Python行／R行</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>7/15</td>
+<td>直線側：予測にpredictedを使う</td>
+<td>18／16</td>
+</tr>
+<tr>
+<td>8/15</td>
+<td>平均側：予測にaverageを使う</td>
+<td>17／15</td>
+</tr>
+<tr>
+<td>0/15</td>
+<td>両方の式とMAEの出力</td>
+<td>17〜19／15〜17</td>
+</tr>
+</tbody>
+</table>
+<p>直線側はPythonで <code>(actual - predicted).abs().mean()</code>、Rで
+<code>mean(abs(actual - predicted))</code>。差が−3と4なら、先に3と4にしてから平均するので3.5です。</p>
 </div>
 <audio controls src="./voiceovers/slide_11.mp3" type="audio/mpeg" preload="none">
 </audio>
@@ -191,7 +223,13 @@ lenは行の数、nrowも表の行数を返します。件数が正しくても�
 <div class="slide-body">
 <h2
 id="部分点ありは何ができたということ">「部分点あり」は何ができたということ？</h2>
-<p>たとえば行選択5/10なら、訓練と検証の片方が合っています。MAEが7/15なら平均予測側、8/15なら直線側の誤差計算まで確認できています。</p>
+<p>返却例の一部を読みます。</p>
+<blockquote>
+<p>python: selection 5/10
+訓練行は一致。CHECKのsplitとIDを確認しましょう。</p>
+</blockquote>
+<p>pythonは言語、selectionは項目、5/10は10点中5点。その後に<strong>次に見る場所</strong>が続きます。<code>/</code>
+の後にも項目があります。rのselectionも同じ部分点なら、Rのcheckも直します。</p>
 </div>
 <audio controls src="./voiceovers/slide_13.mp3" type="audio/mpeg" preload="none">
 </audio>
@@ -217,7 +255,15 @@ id="部分点ありは何ができたということ">「部分点あり」は�
 <!-- 15: 再提出前の小さな実験 -->
 <div class="slide-body">
 <h2 id="再提出前の小さな実験">再提出前の小さな実験</h2>
-<p>保存済みファイルをもう一度先頭から実行し、CHECKのIDが変わっていないか、MAEが2個表示されるかを確認。Python欄とR欄を逆に貼っていないか、先頭の行を見ます。</p>
+<p>保存した両言語のファイルを先頭から実行し、配布の設備データで確認します。</p>
+<ol type="1">
+<li>CHECKは20件。E004が入り、E001は入っていない。</li>
+<li>各行で絶対値を取ってから平均した。約2.14と1.39なら、平均した後で符号を外していないか確認。</li>
+<li>両言語のMAEを小数第4位に丸めて読むと一致し、CHOICEも同じ。</li>
+<li>E004の実測と同じ位置のPREDから、外れの大きさを手で確かめた。</li>
+<li>TRAIN・CHECK・BASE・PRED・MAE・CHOICEは各1回。確認用の表示にはこの6ラベルを付けない。</li>
+</ol>
+<p>ずれたら講義ノート「返却コメントから1か所を直す記録」へ。</p>
 </div>
 <audio controls src="./voiceovers/slide_15.mp3" type="audio/mpeg" preload="none">
 </audio>

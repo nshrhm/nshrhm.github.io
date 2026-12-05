@@ -27,8 +27,9 @@ example を動かして、MAE が二つ並ぶところから始めてくださ�
 ／
 <a download="lecture_note_13.md" href="downloads/lecture_note_13.md">学生用講義ノート</a></p>
 <p>ZIPの <strong>week13</strong> を <code>work/exercises/</code>
-に置きます。 <code>compare.py</code> と <code>compare.R</code>
-を使います。</p>
+に置きます。 小例の <code>example.py</code>・<code>example.R</code>
+から始め、提出練習で <code>compare.py</code>・<code>compare.R</code>
+に切り替えます。</p>
 </div>
 <audio controls src="./voiceovers/slide_02.mp3" type="audio/mpeg" preload="none">
 </audio>
@@ -123,8 +124,31 @@ kWhだけ誤差が小さいといえます。新しい別の設備でも2だけ�
 <!-- 7: 4件の主例を両言語で動かす -->
 <div class="slide-body">
 <h2 id="件の主例を両言語で動かす">4件の主例を両言語で動かす</h2>
-<p>example.py と example.R を実行します。画面の BASE
-は12、PREDは12と16、MAEは3.5と1.5。紙のどの数に対応しますか。</p>
+<p>example.pyとexample.Rを実行し、手計算と比べます。BASEは両方とも12です。</p>
+<table>
+<thead>
+<tr>
+<th>出力</th>
+<th>Python</th>
+<th>R</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PRED</td>
+<td>12.0、15.999999999999998</td>
+<td>12、16</td>
+</tr>
+<tr>
+<td>MAE</td>
+<td>3.5、1.5000000000000009</td>
+<td>3.5、1.5</td>
+</tr>
+</tbody>
+</table>
+<p>Dの予測は小数第3位に丸めると両方16.000です。MAEの左は平均予測、右は直線予測。3.5より1.5が小さいので
+<code>CHOICE line</code>
+です。平均が小さければmean、同じならtieです。</p>
 </div>
 <audio controls src="./voiceovers/slide_07.mp3" type="audio/mpeg" preload="none">
 </audio>
@@ -139,12 +163,12 @@ PREDは直線の予測を検証の行順に表示したものです。平均予�
 <h2
 id="図で確かめる-cとdの実測予測平均絶対誤差の対応">図で確かめる　CとDの実測、予測、平均絶対誤差の対応</h2>
 <p><img class="scientific-figure" src="images/toy.svg" alt="CとDの実測、予測、平均絶対誤差の対応" style="display:block;max-height:295px;max-width:90%;margin:0 auto" /></p>
-<p>左から右へ数字かラベルを一つ追い、隣の人にその意味を説明しましょう。</p>
+<p>図の数はC、Dの順です。上段の実測18と下段の直線予測16を指して、Dの外れが2になる理由を説明しましょう。</p>
 </div>
 <audio controls src="./voiceovers/slide_08.mp3" type="audio/mpeg" preload="none">
 </audio>
 <aside class="notes">
-PREDは直線の予測を検証の行順に表示したものです。図の矢印を一本ずつ指して、入口の値と最後に読み取る値を対応づけてください。
+図の実測をC、Dの順に読んでください。11と18です。平均なら両方に12を予測し、外れの大きさは1と6です。直線なら12と16を予測し、外れは1と2です。右端の3.5と1.5は、それぞれ二つの外れの大きさを平均した値です。
 </aside>
 </section>
 <section class="slide level1">
@@ -167,9 +191,12 @@ DはCHECKの二つ目、PREDの二つ目は16なので、絶対誤差は2です�
 <!-- 10: 配布80件へ移るときの変更箇所 -->
 <div class="slide-body">
 <h2 id="配布80件へ移るときの変更箇所">配布80件へ移るときの変更箇所</h2>
-<p>Pythonの <code>records[records["split"] == "train"]</code> とRの
-<code>subset(records, split == "train")</code>
-は訓練行を取り出します。compareでは<strong>評価用のcheck</strong>にも同じ条件が入っています。</p>
+<p>ここで <code>compare.py</code> と <code>compare.R</code>
+に切り替え、まずそのまま実行します。CHECKは訓練60件で、MAEは約6.8092、3.2914
+kWhです。初めて見る設備で試すと、誤差はどうなると思いますか。</p>
+<p><code># 変更①</code>（Python 6行目、R 4行目）のcheckの条件だけを
+<code>"train"</code> から <code>"validation"</code>
+へ。保存・実行後、配布順のCHECKは先頭E004の20件です。二つのMAEを変更前と比べましょう。</p>
 </div>
 <audio controls src="./voiceovers/slide_10.mp3" type="audio/mpeg" preload="none">
 </audio>
@@ -201,7 +228,10 @@ actualは順序を持った実測値の列、averageは一つの数です。列�
 <h2 id="rの括弧は内側から読む">Rの括弧は内側から読む</h2>
 <div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>actual <span class="ot">&lt;-</span> check<span class="sc">$</span>energy_kwh</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>error_line <span class="ot">&lt;-</span> <span class="fu">mean</span>(<span class="fu">abs</span>(actual <span class="sc">-</span> predicted))</span></code></pre></div>
-<p>C・Dなら内側の差は −1、2。絶対値を取ってから平均すると1.5です。</p>
+<p>Pythonの直線側は
+<code>(actual - predicted).abs().mean()</code>。両言語とも差は−1、2 →
+大きさは1、2 →
+平均は1.5です。平均予測側の対応表は講義ノート「二言語の同じ計算を指で追う」にあります。</p>
 </div>
 <audio controls src="./voiceovers/slide_12.mp3" type="audio/mpeg" preload="none">
 </audio>
@@ -257,9 +287,38 @@ id="平均と書かれた数が二つあるのはなぜ">「平均」と書か�
 <div class="slide-body">
 <h2
 id="コメントを一つ選び変更の効果を確かめる">コメントを一つ選び、変更の効果を確かめる</h2>
-<p>selection は行選択、regression は直線の予測、mae
-は2つの誤差です。例えば selection
-を直すと、後ろの項目の数値も変わります。</p>
+<p>返却コメントの英語を、自分の画面の行に結び付けましょう。</p>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>見る出力</th>
+<th>項目</th>
+<th>見る出力</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>selection（行選択）</td>
+<td>TRAIN・CHECK</td>
+<td>baseline（平均）</td>
+<td>BASE</td>
+</tr>
+<tr>
+<td>regression（直線）</td>
+<td>PRED</td>
+<td>mae（誤差）</td>
+<td>MAE</td>
+</tr>
+<tr>
+<td>conclusion（結論）</td>
+<td>CHOICE</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>最初に部分点だった項目を一つ選び、対応する行を確認します。</p>
 </div>
 <audio controls src="./voiceovers/slide_16.mp3" type="audio/mpeg" preload="none">
 </audio>
