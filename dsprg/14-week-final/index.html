@@ -57,9 +57,9 @@ Codeの左下がWSLのDSProg2026であることと、最上位フォルダーが
 <div class="slide-body">
 <h2 id="提出の流れを先に見ておこう">提出の流れを先に見ておこう</h2>
 <ol type="1">
-<li>workでcompare.pyとcompare.Rを各1回実行。</li>
-<li>行の選び方と誤差のまとめ方を直して保存。</li>
-<li>小さい例と設備1件で確かめ、同じ最終課題フォームに2本を提出。</li>
+<li>第13週の返却があれば、部分点の項目と対応する出力を一つ控えます。</li>
+<li>今回のweek14のcompare.pyとcompare.Rを実行し、その出力を探します。行の選択と誤差の計算を直します。</li>
+<li>小例と設備1件で確かめ、本番フォームに2本を初回提出します。</li>
 </ol>
 </div>
 <audio controls src="./voiceovers/slide_04.mp3" type="audio/mpeg" preload="none">
@@ -89,7 +89,10 @@ E001はtrain、E004はvalidationです。ひな形を変更する前に、この
 <div class="slide-body">
 <h2
 id="机上で確認-外れが打ち消し合うと">机上で確認　外れが打ち消し合うと？</h2>
-<p>練習用に2件の実測を9、16、予測を12、12とします。差は−3、4。平均すると0.5。外れの<strong>大きさ</strong>の平均はいくつでしょう。</p>
+<p>実測9、16に対して予測は12、12。差は−3、＋4。符号を残すと平均は0.5。外れの<strong>大きさ</strong>の平均はいくつでしょう。</p>
+<p>未変更の設備データでは正負がほぼ打ち消し合います。Rの
+<code>-8.88e-16</code> は約−8.88 × 10⁻¹⁶
+kWh。ほぼ0同士を比べるため、PythonとRでCHOICEが異なることがあります。</p>
 </div>
 <audio controls src="./voiceovers/slide_06.mp3" type="audio/mpeg" preload="none">
 </audio>
@@ -120,12 +123,12 @@ Pythonのfitの二つの引数は訓練行の時間表と電力量です。Rのl
 <h2
 id="図で確かめる-符号付きの平均と絶対値の平均を比較する">図で確かめる　符号付きの平均と絶対値の平均を比較する</h2>
 <p><img class="scientific-figure" src="images/errors.svg" alt="符号付きの平均と絶対値の平均を比較する" style="display:block;max-height:295px;max-width:90%;margin:0 auto" /></p>
-<p>左から右へ数字かラベルを一つ追い、隣の人にその意味を説明しましょう。</p>
+<p>中央の二つの式で、−3をそのまま使った行と、3にしてから平均した行を指してください。</p>
 </div>
 <audio controls src="./voiceovers/slide_08.mp3" type="audio/mpeg" preload="none">
 </audio>
 <aside class="notes">
-Pythonのfitの二つの引数は訓練行の時間表と電力量です。図の矢印を一本ずつ指して、入口の値と最後に読み取る値を対応づけてください。
+図の上段で、実測から予測を引くとマイナス3とプラス4になります。中段では符号を残すので合計1、平均0.5です。下段では外れの大きさ3と4を集めるので合計7、平均3.5です。どちらの式なら、反対方向の外れも両方数えられますか。
 </aside>
 </section>
 <section class="slide level1">
@@ -170,7 +173,8 @@ id="rの変更②-平均を取る直前に何が必要">Rの変更②　平均�
 <div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>actual <span class="ot">&lt;-</span> check<span class="sc">$</span>energy_kwh</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>error_average <span class="ot">&lt;-</span> <span class="fu">mean</span>(actual <span class="sc">-</span> average)</span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>error_line <span class="ot">&lt;-</span> <span class="fu">mean</span>(actual <span class="sc">-</span> predicted)</span></code></pre></div>
-<p>−3と4から3.5を得るには、どの段階で符号を外しますか。</p>
+<p>−3と4から3.5を得るには、Rのmeanの内側で <code>abs(...)</code>
+を使います。第13週スライド12と同じ順に、一件ずつ符号を外してから平均しましょう。</p>
 </div>
 <audio controls src="./voiceovers/slide_11.mp3" type="audio/mpeg" preload="none">
 </audio>
@@ -184,11 +188,13 @@ id="rの変更②-平均を取る直前に何が必要">Rの変更②　平均�
 <div class="slide-body">
 <h2
 id="pythonの変更②-計算の区切りを指で追う">Pythonの変更②　計算の区切りを指で追う</h2>
+<p>配布版17〜18行目が変更②です。どちらの差にも負の値が入り得ます。</p>
 <div class="sourceCode" id="cb4"><pre
-class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>residual <span class="op">=</span> actual <span class="op">-</span> predicted</span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>size <span class="op">=</span> residual.<span class="bu">abs</span>()</span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(size.head())</span></code></pre></div>
-<p>これは直線側の途中確認です。mean()を呼ぶ直前に、負の値が残っていますか。</p>
+class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>error_average <span class="op">=</span> (actual <span class="op">-</span> average).mean()</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>error_line <span class="op">=</span> (actual <span class="op">-</span> predicted).mean()</span></code></pre></div>
+<p>差と <code>.mean()</code> の間に <code>.abs()</code>
+を入れます。途中確認の <code>print((actual - predicted).head())</code>
+は先頭5件を見るだけです。この表示はラベルなしで残しても消しても構いません。平均には全検証行を使います。</p>
 </div>
 <audio controls src="./voiceovers/slide_12.mp3" type="audio/mpeg" preload="none">
 </audio>
@@ -198,15 +204,48 @@ headは先頭の数件を見やすく表示します。この表示用の数件�
 </section>
 <section class="slide level1">
 
-<!-- 13: 画面に出る6行を読む -->
+<!-- 13: 変更の途中でCHECKとMAEを確かめる -->
 <div class="slide-body">
-<h2 id="画面に出る6行を読む">画面に出る6行を読む</h2>
-<p>TRAIN・CHECKは使ったID。BASEは訓練平均。PREDはCHECK順の予測。MAEは<strong>平均予測、直線予測</strong>の順。CHOICEはどちらの誤差が小さいかです。</p>
+<h2
+id="変更の途中でcheckとmaeを確かめる">変更の途中でCHECKとMAEを確かめる</h2>
+<p>MAEの左は平均予測、右は直線予測です。配布データで途中経過を見分けましょう。</p>
+<table>
+<thead>
+<tr>
+<th>実行した版</th>
+<th>CHECK</th>
+<th>MAEの見え方（kWh）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>未変更</td>
+<td>訓練60件</td>
+<td>二つともほぼ0</td>
+</tr>
+<tr>
+<td>変更①だけ</td>
+<td>検証20件</td>
+<td>約−2.14と−1.39（まだ符号付き）</td>
+</tr>
+<tr>
+<td>変更②だけ</td>
+<td>訓練60件</td>
+<td>約6.8092と3.2914</td>
+</tr>
+<tr>
+<td>変更①・②の両方</td>
+<td>検証20件</td>
+<td>このデータでは左は2.14、右は1.39より大きい</td>
+</tr>
+</tbody>
+</table>
+<p>変更①だけのCHOICEはmeanです。正負が打ち消し合った値で比べています。最後に符号だけを外しても、各行の外れの大きさは取り戻せません。</p>
 </div>
 <audio controls src="./voiceovers/slide_13.mp3" type="audio/mpeg" preload="none">
 </audio>
 <aside class="notes">
-ラベルは配布コードに印刷処理が入っています。数値を直接打ち込まず、計算した変数を渡してください。順番や変数名を変えても、CHECKとPREDを同じ順にします。MAEは計算途中で丸めず十分な桁で表示し、文章で報告するときに単位を添えます。
+変更①だけなら検証の20件に切り替わりますが、引き算の符号が残り、二つの平均が負になります。変更②だけなら、訓練行の外れを絶対値にして平均するので、第13週の最初に見た値になります。検証20件に切り替えると実測も予測も新しい行のものになります。比較に使う値は途中で丸めず、計算結果をそのまま表示してください。
 </aside>
 </section>
 <section class="slide level1">
@@ -230,25 +269,46 @@ headは先頭の数件を見やすく表示します。この表示用の数件�
 <table>
 <thead>
 <tr>
-<th>各言語50点</th>
-<th>自分の画面で見るもの</th>
+<th>返却項目（各言語）</th>
+<th>見る出力</th>
+<th style="text-align: right;">Python行</th>
+<th style="text-align: right;">R行</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>行選択10・平均10</td>
-<td>TRAIN、CHECK、BASE</td>
+<td>selection　行選択 10点</td>
+<td>TRAIN・CHECK</td>
+<td style="text-align: right;">5–6</td>
+<td style="text-align: right;">3–4</td>
 </tr>
 <tr>
-<td>直線予測10</td>
-<td>CHECKと同じ順のPRED</td>
+<td>baseline　平均 10点</td>
+<td>BASE</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">8</td>
 </tr>
 <tr>
-<td>MAE15・結論5</td>
-<td>二つの誤差とCHOICE</td>
+<td>regression　直線 10点</td>
+<td>PRED</td>
+<td style="text-align: right;">12–13</td>
+<td style="text-align: right;">10–11</td>
+</tr>
+<tr>
+<td>mae　誤差 15点</td>
+<td>MAE</td>
+<td style="text-align: right;">17–18</td>
+<td style="text-align: right;">15–16</td>
+</tr>
+<tr>
+<td>conclusion　結論 5点</td>
+<td>CHOICE</td>
+<td style="text-align: right;">20–25</td>
+<td style="text-align: right;">18–24</td>
 </tr>
 </tbody>
 </table>
+<p>行は配布版compare.py・compare.Rで計算や条件を決めている位置です。</p>
 </div>
 <audio controls src="./voiceovers/slide_15.mp3" type="audio/mpeg" preload="none">
 </audio>
@@ -261,7 +321,13 @@ headは先頭の数件を見やすく表示します。この表示用の数件�
 <!-- 16: 1件に戻って検算しよう -->
 <div class="slide-body">
 <h2 id="件に戻って検算しよう">1件に戻って検算しよう</h2>
-<p>E004の場所をCHECK内で探します。同じ位置のPREDを読み、20.72から引いて絶対値を取ります。別の言語でも同じ設備を確かめましょう。</p>
+<ol type="1">
+<li>CHECKでE004を探し、同じ位置のPREDを読みます。3.7時間の予測は、第11週の2時間と4時間の予測（約21.92〜28.50
+kWh）の間ですか。</li>
+<li>実測20.72からPREDを引き、絶対値を取ります。E004の外れは約6.79
+kWh。両言語の予測と外れをそれぞれ小数第4位まで比べましょう。</li>
+</ol>
+<p>この1件が、全20件のMAEに含まれます。</p>
 </div>
 <audio controls src="./voiceovers/slide_16.mp3" type="audio/mpeg" preload="none">
 </audio>

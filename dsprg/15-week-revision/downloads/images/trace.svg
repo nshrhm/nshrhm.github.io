@@ -1,1 +1,36 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 290" role="img"><title>返却コメントから再開する場所を探す</title><rect width="800" height="290" fill="#f8fafc"/><g font-family="sans-serif" fill="#16324f"><text x="30" y="40" font-size="26">返却コメントから再開する場所を探す</text><text x="30" y="96" font-size="21">行の選択</text><rect x="186" y="66" width="239" height="48" rx="8" fill="#deebfa"/><text x="205" y="98" font-size="22">TRAIN / CHECK</text><text x="448" y="98" font-size="24">→</text><rect x="497" y="66" width="270" height="48" rx="8" fill="#d8f1e6"/><text x="510" y="98" font-size="22">元CSVのIDとsplit</text><text x="30" y="165" font-size="21">予測</text><rect x="186" y="135" width="239" height="48" rx="8" fill="#deebfa"/><text x="205" y="167" font-size="22">BASE / PRED</text><text x="448" y="167" font-size="24">→</text><rect x="497" y="135" width="270" height="48" rx="8" fill="#d8f1e6"/><text x="510" y="167" font-size="22">訓練行と1件の時間</text><text x="30" y="234" font-size="21">比較</text><rect x="186" y="204" width="239" height="48" rx="8" fill="#deebfa"/><text x="205" y="236" font-size="22">MAE / CHOICE</text><text x="448" y="236" font-size="24">→</text><rect x="497" y="204" width="270" height="48" rx="8" fill="#d8f1e6"/><text x="510" y="236" font-size="22">絶対値 → 平均 → 比較</text></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 295" role="img" aria-labelledby="title desc">
+  <title id="title">返却項目から第14週の配布コードを探す</title>
+  <desc id="desc">左から返却項目、端末の出力、確かめる操作、PythonとRの行番号。本文にも対応表があります。</desc>
+  <rect width="840" height="295" fill="#f8fafc"/>
+  <g font-family="sans-serif" fill="#16324f" font-size="22">
+    <text x="15" y="34">返却項目</text>
+    <text x="177" y="34">出力</text>
+    <text x="378" y="34">確かめる操作</text>
+    <text x="635" y="34">行：Python / R</text>
+    <rect x="6" y="48" width="828" height="42" rx="5" fill="#deebfa"/>
+    <text x="15" y="77">selection</text>
+    <text x="177" y="77">TRAIN / CHECK</text>
+    <text x="378" y="77">IDとsplit</text>
+    <text x="635" y="77">5–6 / 3–4</text>
+    <rect x="6" y="95" width="828" height="42" rx="5" fill="#e5f2ed"/>
+    <text x="15" y="124">baseline</text>
+    <text x="177" y="124">BASE</text>
+    <text x="378" y="124">訓練行の平均</text>
+    <text x="635" y="124">10 / 8</text>
+    <rect x="6" y="142" width="828" height="42" rx="5" fill="#deebfa"/>
+    <text x="15" y="171">regression</text>
+    <text x="177" y="171">PRED</text>
+    <text x="378" y="171">CHECK順の予測</text>
+    <text x="635" y="171">12–13 / 10–11</text>
+    <rect x="6" y="189" width="828" height="42" rx="5" fill="#e5f2ed"/>
+    <text x="15" y="218">mae</text>
+    <text x="177" y="218">MAE</text>
+    <text x="378" y="218">各行で絶対値 → 平均</text>
+    <text x="635" y="218">17–18 / 15–16</text>
+    <rect x="6" y="236" width="828" height="42" rx="5" fill="#deebfa"/>
+    <text x="15" y="265">conclusion</text>
+    <text x="177" y="265">CHOICE</text>
+    <text x="378" y="265">二つのMAEの大小</text>
+    <text x="635" y="265">20–25 / 18–24</text>
+  </g>
+</svg>

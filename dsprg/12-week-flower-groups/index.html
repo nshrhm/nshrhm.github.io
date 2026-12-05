@@ -119,7 +119,9 @@ k-meansのkは用意する群の個数です。始めに中心を置き、近い
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>features <span class="op">=</span> [<span class="st">&quot;petal_length_cm&quot;</span>, <span class="st">&quot;petal_width_cm&quot;</span>]</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>xy <span class="op">=</span> flowers[features]</span></code></pre></div>
-<p>xyは150行×2列。1行に一輪分の横と縦が入ります。</p>
+<p>xyは150行×2列。2群のとき、10行目の <code>xy.iloc</code>
+が位置0と100の花を初期中心に選び、11行目の <code>fit_predict(xy)</code>
+が各花の群番号を返します。</p>
 </div>
 <audio controls src="./voiceovers/slide_08.mp3" type="audio/mpeg" preload="none">
 </audio>
@@ -140,6 +142,8 @@ flowers はCSV全体が入った表、features
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>xy <span class="ot">&lt;-</span> flowers[features]</span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>groups <span class="ot">&lt;-</span> <span class="fu">kmeans</span>(xy, <span class="at">centers =</span> xy[rows, ],</span>
 <span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>                 <span class="at">algorithm =</span> <span class="st">&quot;Lloyd&quot;</span>)<span class="sc">$</span>cluster</span></code></pre></div>
+<p>2群の <code>rows</code>
+は1と101。Rは1から数えるので、Pythonの位置0と100と同じ花です。</p>
 </div>
 <audio controls src="./voiceovers/slide_09.mp3" type="audio/mpeg" preload="none">
 </audio>
@@ -156,8 +160,32 @@ c は二つの列名をまとめます。xy[rows, ]
 <div class="slide-body">
 <h2
 id="色番号を見ずに点の個数を確かめる">色番号を見ずに、点の個数を確かめる</h2>
-<p>Pythonの <code>groups</code> とRの <code>groups</code>
-は、ともに元の花の行数と同じ長さです。Pythonの群別size、Rのtableが示す<strong>件数の合計</strong>を確かめます。</p>
+<p>端末の表で、PythonのsizeとRのtableは件数、PythonのmeanとRのaggregateは群ごとの平均を示します。</p>
+<table>
+<thead>
+<tr>
+<th>Pythonの群</th>
+<th>Rの群</th>
+<th style="text-align: right;">件数</th>
+<th style="text-align: right;">花弁長の平均（cm）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>1</td>
+<td style="text-align: right;">51</td>
+<td style="text-align: right;">1.492157</td>
+</tr>
+<tr>
+<td>1</td>
+<td>2</td>
+<td style="text-align: right;">99</td>
+<td style="text-align: right;">4.925253</td>
+</tr>
+</tbody>
+</table>
+<p>同じkで別言語を実行すると同名のPNGを上書きし、色と凡例番号が変わります。件数と平均を組にして同じ群を探しましょう。</p>
 </div>
 <audio controls src="./voiceovers/slide_10.mp3" type="audio/mpeg" preload="none">
 </audio>
@@ -170,14 +198,22 @@ id="色番号を見ずに点の個数を確かめる">色番号を見ずに、�
 <!-- 11: 2群を保存してから、3群を作る -->
 <div class="slide-body">
 <h2 id="群を保存してから3群を作る">2群を保存してから、3群を作る</h2>
-<p>Pythonの <code>k = 2</code>、Rの <code>k &lt;- 2</code>
-を見つけます。2で実行した図を開いてから3に変え、もう一度実行します。</p>
+<ol type="1">
+<li>workのエクスプローラーで
+<code>exercises/week12/output/flowers-2.png</code> を開きます。Rの
+<code>null device 1</code> は作図を終えてPNGを保存した合図です。</li>
+<li>51件と99件の群のうち、どちらの領域に新しい境目ができそうですか。予想してからPython
+9行目の <code>k = 2</code>、R 4行目の <code>k &lt;- 2</code>
+を3に変え、保存・実行します。</li>
+<li>同じフォルダーの <code>flowers-3.png</code>
+で境目を、<strong>端末</strong>で件数を読みます。配布条件では50・54・46件、合計150件です。</li>
+</ol>
 </div>
 <audio controls src="./voiceovers/slide_11.mp3" type="audio/mpeg" preload="none">
 </audio>
 <aside class="notes">
-出力先は exercises/week12/output です。flowers-2.png と flowers-3.png
-は別名なので、同じ言語で作った二つの図を開いて比較できます。別言語で同じ群数を実行すると同名図を更新します。図の左側は元の点、右側は同じ点に所属の色を載せた図です。
+2群で実行したら、Rの最後のnull
+deviceと1は、図を保存するために開いた描画先を閉じた合図です。workからoutputの中の画像を開きましょう。2群と3群の画像は別名です。同じ群数で別の言語を実行すると同名の画像が更新されます。51件に近い群がどこに残るか、右の色付き図で確かめてください。群数を変えると全ての花の所属を求め直します。
 </aside>
 </section>
 <section class="slide level1">
@@ -229,7 +265,14 @@ Pythonの群番号は通常0から、Rは1から始まります。凡例の同�
 <div class="slide-body">
 <h2
 id="実験をもう一つ-長さと幅を選び直す">実験をもう一つ　長さと幅を選び直す</h2>
-<p>時間がある人はfeaturesを二つのsepal列に変更し、kを2に戻して実行します。今回の横軸・縦軸は何を測っていますか？</p>
+<ol type="1">
+<li>花弁の図 <code>output/flowers-2.png</code> を
+<code>flowers-petal-2.png</code> などの別名でコピーします。</li>
+<li>Python 7行目・R 2行目のfeaturesの中身を、順に
+<code>"sepal_length_cm"</code>、<code>"sepal_width_cm"</code>
+に替えます。</li>
+<li>kを2に戻して実行します。新しい図の横軸と縦軸は、花のどの部分を測っていますか？</li>
+</ol>
 </div>
 <audio controls src="./voiceovers/slide_15.mp3" type="audio/mpeg" preload="none">
 </audio>

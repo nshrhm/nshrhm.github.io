@@ -106,7 +106,8 @@ class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a hr
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>y <span class="op">=</span> train[<span class="st">&quot;energy_kwh&quot;</span>]</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>model <span class="op">=</span> LinearRegression()</span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>model.fit(x, y)</span></code></pre></div>
-<p>xは60行×1列の表、yは同じ順序の60個の電力量です。</p>
+<p>xは60行×1列の表、yは同じ順序の60個の電力量です。学習後、17〜18行目が
+<code>切片 kWh</code> と <code>傾き kWh/h</code> を表示します。</p>
 </div>
 <audio controls src="./voiceovers/slide_07.mp3" type="audio/mpeg" preload="none">
 </audio>
@@ -123,18 +124,18 @@ class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a hr
 <div class="slide-body">
 <h2 id="rで同じ60件の直線を作る">Rで同じ60件の直線を作る</h2>
 <div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>model <span class="ot">&lt;-</span> <span class="fu">lm</span>(energy_kwh <span class="sc">~</span> operating_hours, <span class="at">data =</span> train)</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">coef</span>(model)</span></code></pre></div>
-<p>式の左側が答え、右側が手がかりです。出力の (Intercept)
-は切片です。</p>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>coefficients <span class="ot">&lt;-</span> <span class="fu">coef</span>(model)</span></code></pre></div>
+<p>式の左側が答え、右側が手がかりです。14〜15行目の表示はPythonと同じ
+<code>切片 kWh</code> と
+<code>傾き kWh/h</code>。スライド14の検算にこの2つを使います。</p>
 </div>
 <audio controls src="./voiceovers/slide_08.mp3" type="audio/mpeg" preload="none">
 </audio>
 <aside class="notes">
 lm は線形モデルを作る関数です。data
-に訓練の表を指定するので、式の中では列名だけを書けます。coef(model)
-は名前付きの係数を返します。Pythonでは傾きが coef_、Rでは
-operating_hours
-の名前が付く値です。どちらを見ても「時間が1時間増えたとき、直線上の予測がいくつ増えるか」を読めます。
+に訓練の表を指定するので、式の中では列名だけを書けます。Rは係数を二つ取り出し、画面に「切片
+kWh」と「傾き
+kWh/h」を表示します。Pythonでも同じラベルを探しましょう。どちらを見ても「時間が1時間増えたとき、直線上の予測がいくつ増えるか」を読めます。
 </aside>
 </section>
 <section class="slide level1">
@@ -143,15 +144,40 @@ operating_hours
 <div class="slide-body">
 <h2
 id="表の1行を選ぶ-最初の実行で何を見る">表の1行を選ぶ　最初の実行で何を見る？</h2>
-<p>Pythonは <code>records.shape</code>、Rは <code>dim(records)</code>
-を表示します。80と5のうち、設備の記録の件数はどちらでしょう。次にtrainのID列でE001を探します。</p>
+<p>画面から次の4つの表示を探します。表は最初の実行結果を丸めたものです。</p>
+<table>
+<thead>
+<tr>
+<th>表示</th>
+<th>Python</th>
+<th>R</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>切片 kWh／傾き kWh/h</td>
+<td>15.3405／3.2898</td>
+<td>15.3405／3.2898</td>
+</tr>
+<tr>
+<td>HOURS（時間）</td>
+<td>2.0　4.0　6.0</td>
+<td>2　4　6</td>
+</tr>
+<tr>
+<td>PRED（kWh）</td>
+<td>21.92　28.50　35.08</td>
+<td>21.92　28.50　35.08</td>
+</tr>
+</tbody>
+</table>
+<p>Rの冒頭の <code>masked</code>
+はdplyrの読み込み案内です。HOURSとPREDの2番目を縦に読むと、4時間の予測はいくつですか。</p>
 </div>
 <audio controls src="./voiceovers/slide_09.mp3" type="audio/mpeg" preload="none">
 </audio>
 <aside class="notes">
-80が行数、5が列数です。Pythonの（80, 5）とRの [1] 80 5
-は同じ形を表します。Rの先頭の [1]
-は表示開始位置です。80件すべてで直線を作ると、後から評価したい検証行の答えを先に見てしまいます。trainには60件、E001が含まれ、E004は含まれません。
+起動直後の80と5は行数と列数です。訓練は60件で、E001が入り、E004は含まれません。Rで最初に出るdplyrのmaskedは同名の関数を知らせるメッセージです。その先のHOURSとPREDを探しましょう。2と2.0は同じ時間です。予測を小数第4位に丸めて両言語で比べ、計算には元の精度を使います。
 </aside>
 </section>
 <section class="slide level1">
@@ -178,7 +204,8 @@ HOURS と PRED
 <!-- 11: 2時間と4時間で、直線は動いた？ -->
 <div class="slide-body">
 <h2 id="時間と4時間で直線は動いた">2時間と4時間で、直線は動いた？</h2>
-<p>入力を2時間から4時間に変えると、同じ直線上で右へ2時間進みます。印の高さの変化を「傾き×2時間」と計算して、PREDの差と比べます。</p>
+<p>HOURSの2と4に対応するPREDの差は、約28.50 − 21.92 ＝ 6.58
+kWh。傾き約3.29 kWh/h × 2時間と比べましょう。</p>
 </div>
 <audio controls src="./voiceovers/slide_11.mp3" type="audio/mpeg" preload="none">
 </audio>
@@ -194,12 +221,13 @@ kWhだけ上がります。設備CSVで同じ変化量になると予想せず�
 <h2
 id="実測の点予測の点直線を見分ける">実測の点、予測の点、直線を見分ける</h2>
 <p><img class="scientific-figure" src="images/regression.png" alt="訓練記録の散布図と回帰直線、予測入力の赤い印" style="display:block;max-height:295px;max-width:90%;margin:0 auto" /></p>
-<p>赤い印は自分が指定した時間に対する予測です。縦軸の単位はkWhです。</p>
+<p>workから <code>exercises/week11/output/regression.png</code>
+を開きます。後で実行した言語の図が残ります。丸は実測（Pythonは青、Rは黒系）、紺の線は回帰直線、赤い×は指定時間の予測です。</p>
 </div>
 <audio controls src="./voiceovers/slide_12.mp3" type="audio/mpeg" preload="none">
 </audio>
 <aside class="notes">
-青い点は学習に使った設備の記録です。横軸が同じでも上下に離れた点があり、現実の電力量は時間だけでは決まりません。赤い印はモデルで計算するため、線の上に並びます。画像をクリックして拡大し、5時間付近で直線の高さを先に読み取ってみましょう。
+丸い点は学習に使った60件の設備の記録です。横軸が同じでも上下に離れた点があり、現実の電力量は時間だけでは決まりません。赤い印はモデルで計算するため、線の上に並びます。画像をクリックして拡大し、5時間付近で直線の高さを先に読み取ってみましょう。
 </aside>
 </section>
 <section class="slide level1">
@@ -208,7 +236,14 @@ id="実測の点予測の点直線を見分ける">実測の点、予測の点�
 <div class="slide-body">
 <h2
 id="好きな時間を入れてから357時間を試す">好きな時間を入れてから3・5・7時間を試す</h2>
-<p>1〜8時間の範囲で一つ好きな時間を選び、赤い印が動く方向を予想します。その後、提出用の3点を3・5・7時間にそろえましょう。</p>
+<ol type="1">
+<li>Python 20行目の <code>[2.0, 4.0, 6.0]</code> とR 17行目の
+<code>c(2.0, 4.0, 6.0)</code>
+で、最後の6だけを好きな時間（1〜8）に変えて実行します。</li>
+<li>2番目はまだ4時間です。そのPREDに傾き1時間分を足し、<strong>5時間の予想を紙に書きます</strong>。</li>
+<li>入力を <code>[3, 5, 7]</code> と <code>c(3, 5, 7)</code>
+にして実行。整数はそのまま書けます。PREDの2番目と予想を比べましょう。</li>
+</ol>
 </div>
 <audio controls src="./voiceovers/slide_13.mp3" type="audio/mpeg" preload="none">
 </audio>
@@ -250,16 +285,16 @@ kWh。直線で3.7時間の値を計算し、実測との差を読みましょ�
 </section>
 <section class="slide level1">
 
-<!-- 16: 自分の図を読めるか　青い点から問い返す -->
+<!-- 16: 自分の図を読めるか　実測の丸い点を読む -->
 <div class="slide-body">
 <h2
-id="自分の図を読めるか-青い点から問い返す">自分の図を読めるか　青い点から問い返す</h2>
-<p>横軸5時間の近くで、線より上の青い点を一つ指します。この記録に直線を当てたとき、実測のほうが大きいでしょうか。</p>
+id="自分の図を読めるか-実測の丸い点を読む">自分の図を読めるか　実測の丸い点を読む</h2>
+<p>横軸5時間の近くで、線より上の丸い点を一つ指します。この記録に直線を当てたとき、実測のほうが大きいでしょうか。</p>
 </div>
 <audio controls src="./voiceovers/slide_16.mp3" type="audio/mpeg" preload="none">
 </audio>
 <aside class="notes">
-線に立てた垂直なものさしを想像してください。青い点まで上に進むなら、実測−予測は正です。同じ場所で赤い印が線上にあるのは予測式を描いたからです。「青は過去に測った値、赤は今入力した時間への予測」と声に出してから次の設備へ移ります。
+線に立てた垂直なものさしを想像してください。実測の丸い点まで上に進むなら、実測−予測は正です。同じ場所で赤い印が線上にあるのは予測式を描いたからです。「丸は過去に測った値、赤い掛け印は指定した時間の予測」と声に出してから次の設備へ移ります。
 </aside>
 </section>
 <section class="slide level1">
