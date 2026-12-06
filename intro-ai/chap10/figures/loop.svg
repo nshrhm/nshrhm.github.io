@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 206" role="img" aria-labelledby="title">
+<title id="title">環境から観測を受け、エージェントが行動し、次の観測を受ける。</title>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="none" stroke="#28645e" stroke-width="1.2"/></marker></defs>
+<g font-family="sans-serif" fill="#16324f" stroke-linejoin="round">
+<rect x="106" y="84" width="218" height="56" rx="8" fill="#e8f3f2" stroke="#587287" stroke-width="2"/>
+<text x="215.0" y="121" text-anchor="middle" font-size="26" font-weight="700">環境</text>
+<rect x="613" y="84" width="265" height="56" rx="8" fill="#e8f3f2" stroke="#587287" stroke-width="2"/>
+<text x="745.5" y="121" text-anchor="middle" font-size="26" font-weight="700">エージェント</text>
+<path d="M330 89 L602 89" fill="none" stroke="#28645e" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="470" y="67" text-anchor="middle" font-size="26" font-weight="700">観測</text>
+<path d="M602 136 L330 136" fill="none" stroke="#28645e" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="469" y="177" text-anchor="middle" font-size="26" font-weight="700">行動</text></g>
+</svg>

@@ -4,7 +4,7 @@
         <meta charset="utf-8">
         <title>第12回 エージェントと強化学習</title>
         <meta name="description"
-              content="形態素・統計・単語表現・音声認識を小さな数値例で理解する">
+              content="道路・掃除ロボット・分かれ道で観測、行動、学習を説明する">
         <meta name="author" content="白濵 成希">
         <meta name="apple-mobile-web-app-capable" content="yes">
         <meta name="apple-mobile-web-app-status-bar-style"
@@ -37,949 +37,556 @@
             <!-- Any section element inside of this container is displayed as a slide -->
             <div class="slides">
 <section>
-<!-- 1: 第12回 エージェントと強化学習を説明し数値と規則を対応させる -->
-<div class="slide-body">
+<!-- 1: 観測し行動する主体を身近な場面から考える -->
+<div class="slide-body overview">
+<p class="eyebrow">
+導入
+</p>
 <h2>第12回 エージェントと強化学習</h2>
-<p>人工知能概論 ／ 2026年12月17日（木） ／ 白濵 成希</p>
-<p><strong>観測 → 行動 → 報酬 → Q値の更新</strong></p>
-<p>到達目標：Q学習の一回の更新を計算し、探索と評価の違いを説明する。</p>
+<p>人工知能概論　2026年12月17日（木）　白濵 成希</p>
+<p><strong>壁の前で向きを変えた掃除ロボット。今の動きから「学習した」と言えるでしょうか。</strong></p>
+<p>今日は、何を見てどう動いたか、経験の後で何が変わったかを、図を指しながら説明します。</p>
 </div>
 <audio controls src="./voiceovers/slide_01.mp3" type="audio/mpeg">
 </audio>
 <aside class="notes">
-小さな分岐環境で、行動の選択と価値の更新を追います。 実機の性能や一般的な学習成功を測る授業ではありません。
+家で掃除ロボットが壁の前でくるっと向きを変えたとします。賢そうに見えますね。では、どんな仕組みでそう動いたのでしょう。 授業の最後には、この一回の動きから言えることと、学習を確かめるために調べたいことを、自分の言葉で答えてみましょう。
 </aside>
 </section>
 <section>
-<!-- 2: 自習の進め方を説明し数値と規則を対応させる -->
-<div class="slide-body">
-<h2>自習の進め方</h2>
-<ol type="1">
-<li>問いを読み、結果を予想する。</li>
-<li>操作教材で計算過程を確かめる。</li>
-<li>Python／Notebookで同じ結果を再現する。</li>
-<li>コピー上で一項目変え、理由を説明する。</li>
-</ol>
-<p><a href="interactive.html" target="_blank" rel="noopener">操作教材</a> ／ <a href="interactive-guide.html" target="_blank" rel="noopener">操作マニュアル</a> ／ <a href="programs/guide.html" target="_blank" rel="noopener">プログラム解説</a></p>
+<!-- 2: 三節と自習の進め方を示す -->
+<div class="slide-body overview">
+<p class="eyebrow">
+導入
+</p>
+<h2>本日の学習内容</h2>
+<p><strong>1　ソフトウェアエージェント</strong></p>
+<p><strong>2　身体を持つエージェント</strong></p>
+<p><strong>3　経験から学ぶ強化学習</strong></p>
+<p>図で次の一手を予想し、<a href="interactive.html" target="_blank" rel="noopener">操作教材</a>で確かめます。</p>
 </div>
 <audio controls src="./voiceovers/slide_02.mp3" type="audio/mpeg">
 </audio>
 <aside class="notes">
-先に予想を書き、結果を見てから説明を書きます。 各画面のリセットで初期条件へ戻せます。
+最初は画面の中で動くプログラムです。続いて、部屋を動くロボットの目線に移りましょう。最後に、試した結果を次の選択に生かす仕組みを考えます。 操作はブラウザーだけでできます。途中から読むときは、興味のある節の扉から始めてください。
 </aside>
 </section>
 <section>
-<!-- 3: 第3回・第11回との接続を説明し数値と規則を対応させる -->
-<div class="slide-body">
-<h2>第3回・第11回との接続</h2>
-<p>第3回：教師あり・教師なし・強化学習と評価を区別する。</p>
-<p>第11回：画像の特徴から観測を整理する。</p>
-<p>今回は<strong>経験した報酬を使って行動の価値を更新</strong>する。</p>
+<!-- 3: リンクを手掛かりに行動する主体へ導く -->
+<div class="slide-body overview divider">
+<p class="eyebrow">
+本日の学習内容
+</p>
+<h2>1　ソフトウェアエージェント</h2>
+<p><strong>Webを巡るプログラムは、何を見て次のページへ進むのでしょう。</strong></p>
+<p>ソフトウェアエージェントは、コンピューターの中で情報を受け取り、行動する主体です。</p>
 </div>
 <audio controls src="./voiceovers/slide_03.mp3" type="audio/mpeg">
 </audio>
 <aside class="notes">
-第3回に学んだ、行動と報酬の経験から学ぶという考え方を具体化します。 画像処理の出力を観測に使う応用はありますが、今回は画像入力を使いません。
+大学のサイトで授業日程を探すとき、ページに出ているリンクを選んで移動しますね。 人の代わりにページをたどるプログラムの中で、この一往復を見てみましょう。
 </aside>
 </section>
 <section>
-<!-- 4: エージェントとはを説明し数値と規則を対応させる -->
-<div class="slide-body">
-<h2>エージェントとは</h2>
-<p>環境から情報を受け取り、環境へ働きかける主体。</p>
-<p>観測 → エージェント → 行動 → 環境 → 次の観測</p>
-<p>この循環を、ソフトウェアでもロボットでも考えられる。</p>
+<!-- 4: 相互作用を往復する二本の矢印で読む -->
+<div class="slide-body overview">
+<p class="eyebrow">
+1　ソフトウェアエージェント
+</p>
+<h2>何を受け取り、何に働きかける？</h2>
+<p><img class="lesson-figure" src="figures/loop.svg" alt="環境からエージェントへの矢印は観測、逆向きは行動"></p>
+<p><strong>環境</strong>は働きかける相手や周囲。そこで受け取る情報を<strong>観測</strong>、外に働きかけることを<strong>行動</strong>と呼びます。</p>
 </div>
 <audio controls src="./voiceovers/slide_04.mp3" type="audio/mpeg">
 </audio>
 <aside class="notes">
-観測はエージェントが受け取れる情報です。 現実では環境の全状態が分かるとは限りません。
+図の上の矢印を、環境から右へ読みます。今開いているページで、どんなリンクが見えるか。これが観測です。 下の矢印は逆向きです。リンク先を開くと、次に読めるページが変わります。この循環を行う主体がエージェントです。
 </aside>
 </section>
 <section>
-<!-- 5: エージェントと学習は別の概念を説明し数値と規則を対応させる -->
-<div class="slide-body">
-<h2>エージェントと学習は別の概念</h2>
-<p>決められた規則で動くエージェントもある。</p>
-<p>学習する場合：経験を使い、内部の値や規則を変える。</p>
-<p>今回：Q表を更新し、その値を行動選択に使う。</p>
+<!-- 5: クローラーの観測と行動を区別する -->
+<div class="slide-body overview">
+<p class="eyebrow">
+1　ソフトウェアエージェント
+</p>
+<h2>リンクを読むのが観測、開くのが行動</h2>
+<p><img class="lesson-figure" src="figures/web.svg" alt="観測：開いているAの中にBとCへのリンクがあると読む。行動：一覧の先頭のBを開く"></p>
+<p><strong>クローラー</strong>はリンクをたどってページを集めるプログラム。開いているAの中に「B」「C」へのリンクがあると読み取るのが<strong>観測</strong>。「一覧の先頭で、まだ開いていないページを開く」と決めた規則に従ってBを開くのが<strong>行動</strong>です。</p>
 </div>
 <audio controls src="./voiceovers/slide_05.mp3" type="audio/mpeg">
 </audio>
 <aside class="notes">
-エージェントの定義に学習機能を必須としません。 学習の有無と、環境と相互作用することを分けて説明してください。
+図の左の箱がいま開いているページAです。中にBとCへのリンクが並んでいます。クローラーはまだBもCも開いていません。リンクにページ名が書いてあると読み取るところまでが観測です。 次に、決めておいた規則でBを選び、実際に開きます。これが行動です。開くと、次に読めるリンクの一覧が変わります。このクローラーは、経験から選び方を変えることはなく、決めた規則のとおりに動きます。
 </aside>
 </section>
 <section>
-<!-- 6: 観測・行動・環境を説明し数値と規則を対応させる -->
-<div class="slide-body">
-<h2>観測・行動・環境</h2>
-<p>観測：今どこにいるか。</p>
-<p>行動：左へ進む／右へ進む。</p>
-<p>環境：次の状態と報酬を返す規則。</p>
-<p>今回は状態番号を完全に観測できると仮定する。</p>
+<!-- 6: 同時更新の前に道の一手先を予想する -->
+<div class="slide-body overview">
+<p class="eyebrow">
+1　ソフトウェアエージェント
+</p>
+<h2>3台が同じ規則で、同時に動いたら？</h2>
+<p><img class="lesson-figure" src="figures/road-before.svg" alt="右向きの環状道路。Aは1、Bは2、Cは5。空きは3、4、6"></p>
+<p>この道路モデルでは、3台がそろって<strong>いま</strong>の配置で前のマスを見ます。空いていれば一つ進み、車がいれば待ちます。全員が見終わってから一斉に動くとき、Aは進めるでしょうか。</p>
 </div>
 <audio controls src="./voiceovers/slide_06.mp3" type="audio/mpeg">
 </audio>
 <aside class="notes">
-部分的な観測では記憶や推定が必要になる場合があります。 この教材ではその難しさを除き、更新計算へ集中します。
+道路の端はつながっています。六番の次は一番です。まずAのすぐ右を見てください。そこにはBがいます。 大事なのは、Bが先に動いてからAが見るのではない、という点です。三台とも同じ瞬間の配置を見てから、一斉に動きます。BとCの前も確かめて、それぞれが一手後に何番にいるか予想しましょう。
 </aside>
 </section>
 <section>
-<!-- 7: ソフトウェアとロボットを説明し数値と規則を対応させる -->
-<div class="slide-body">
-<h2>ソフトウェアとロボット</h2>
-<p>ソフトウェア：画面やデータを観測し、選択や提案を行う。</p>
-<p>ロボット：センサーで観測し、モーター等で働きかける。</p>
-<p>同じ循環でも、観測・行動・制約は異なる。</p>
+<!-- 7: 交通流の結果を一手前の観測に結び付ける -->
+<div class="slide-body overview">
+<p class="eyebrow">
+1　ソフトウェアエージェント
+</p>
+<h2>Aが待ったのは、どの時点を見たから？</h2>
+<p><img class="lesson-figure" src="figures/road-after.svg" alt="動く前の配置でAが見た2にはBがいたのでAは待つ。Cが見た6は空きなので進む。一手後はA1 B3 C6"></p>
+<p>上段の点線は、AとCがそれぞれ見たマスです。Aが見たとき2にはBがいたので、Aは1に残ります。下段で2が空いたのは、Bが動いた<strong>後</strong>です。<strong>規則が同じでも、観測した前のマスが違えば行動が変わります。</strong></p>
 </div>
 <audio controls src="./voiceovers/slide_07.mp3" type="audio/mpeg">
 </audio>
 <aside class="notes">
-ロボットには物理的な制約があります。 分岐図で動くことを、そのまま実機制御の検証と考えないでください。
+上の段の点線で囲んだマスを見てください。Aが見た二番にはBがいます。Cが見た六番は空いています。 下の段では二番が空いていますね。けれどもAが前を調べたのは上の段の時点です。一台の動きは、次の時刻にほかの車が見る状況を変えます。この単純な規則だけでも、車の流れが生まれます。
 </aside>
 </section>
 <section>
-<!-- 8: 関連するモデルの位置づけを説明し数値と規則を対応させる -->
-<div class="slide-body">
-<h2>関連するモデルの位置づけ</h2>
-<p>セル・オートマトン：局所規則でセルの状態を更新。</p>
-<p>交通流：車両と道路の相互作用をモデル化。</p>
-<p>ロボティクス：身体を持つシステムの観測と制御。</p>
-<p>これらに強化学習が必須とは限らない。</p>
+<!-- 8: 環状道路で予想を別の一手に適用する -->
+<div class="slide-body overview">
+<p class="eyebrow">
+1　ソフトウェアエージェント
+</p>
+<h2>操作　もう一手で動ける車は？</h2>
+<p><a href="interactive.html#traffic" target="_blank" rel="noopener">この場面を操作する</a> ／ <a href="interactive-guide.html" target="_blank" rel="noopener">操作マニュアル</a></p>
+<ol type="1">
+<li>「一手進める」で A＝1、B＝3、C＝6 にする。</li>
+<li>Cの前は、端をまたいで1のマス。そこに誰がいるかを答えてから、もう一手進める。</li>
+<li>Aは2へ進んだのに、Cは6のまま。画面の上段「一手前」の1のマスを指して理由を説明する。</li>
+</ol>
 </div>
 <audio controls src="./voiceovers/slide_08.mp3" type="audio/mpeg">
 </audio>
 <aside class="notes">
-モデルや応用分野の例として紹介します。 今回は専用の交通流やロボット演習を追加せず、分岐環境を扱います。
+六番のすぐ前は、道の端をまたいで一番です。一番にいる車を確認してから押してください。 二手目ではAが二番へ進みます。一方、Cが見たのは動く前の配置で、そのとき一番にはAがいました。だからCは六番に残ります。画面では上の段が、各車が判断に使った一手前の配置です。迷ったら最初に戻して、一手ずつ進めましょう。
 </aside>
 </section>
 <section>
-<!-- 9: 今回の分岐環境を説明し数値と規則を対応させる -->
-<div class="slide-body">
-<h2>今回の分岐環境</h2>
-<p>状態0から開始。行動は左・右。</p>
-<table>
-<thead>
-<tr>
-<th>状態</th>
-<th>左：次状態／報酬</th>
-<th>右：次状態／報酬</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>0</td>
-<td>1・終端／4</td>
-<td>2／0</td>
-</tr>
-<tr>
-<td>2</td>
-<td>3・終端／0</td>
-<td>4・終端／10</td>
-</tr>
-</tbody>
-</table>
-<p>1・3・4は終端。1エピソードは最大2行動。</p>
+<!-- 9: ロボットの視点に切り替える -->
+<div class="slide-body overview divider">
+<p class="eyebrow">
+本日の学習内容
+</p>
+<h2>2　身体を持つエージェント</h2>
+<p><strong>掃除ロボットが向きを変えると、次に見えるものはどう変わるでしょう。</strong></p>
+<p>ロボットには体があります。<strong>センサー</strong>は、距離など周りの様子を測る装置。車輪で動いたり向きを変えたりすると、センサーが次に測る場所も変わります。</p>
 </div>
 <audio controls src="./voiceovers/slide_09.mp3" type="audio/mpeg">
 </audio>
 <aside class="notes">
-環境は決定的で、同じ状態と行動には同じ結果を返します。 この表と数値は授業用に設計したものです。
+今度は道路を上から見ていた私たちが、部屋の中のロボットになったつもりで考えます。 この教材のロボットは、正面の距離だけを測れるものとします。部屋全体の地図は持っていません。
 </aside>
 </section>
 <section>
-<!-- 10: 操作：エージェントと環境を説明し数値と規則を対応させる -->
-<div class="slide-body">
-<h2>操作：エージェントと環境</h2>
-<div style="display:flex; gap:1.5em; align-items:center;">
-<div style="flex:1;">
-<p>予想：右を一回選ぶと、すぐ10を得られるか。</p>
-<p>操作：右 → 右の順に進む。</p>
-<p>説明：報酬を受け取る時点を区別する。</p>
-</div>
-<div style="flex:1;">
-<svg viewBox="0 0 500 310" role="img" aria-label="分岐環境の概念図。0左で終端1、報酬4。0右で2、報酬0。2左で終端3、報酬0。2右で終端4、報酬10。" style="width:100%; height:auto;">
-<g stroke="#7191af" stroke-width="3"><line x1="50" y1="150" x2="230" y2="50"/><line x1="50" y1="150" x2="230" y2="220"/><line x1="230" y1="220" x2="430" y2="145"/><line x1="230" y1="220" x2="430" y2="265"/></g> <g fill="#eef4fa" stroke="#174d77" stroke-width="2"><circle cx="50" cy="150" r="27"/><circle cx="230" cy="50" r="27"/><circle cx="230" cy="220" r="27"/><circle cx="430" cy="145" r="27"/><circle cx="430" cy="265" r="27"/></g> <g font-size="24" text-anchor="middle" fill="#16324f"><text x="50" y="158">0</text><text x="230" y="58">1</text><text x="230" y="228">2</text><text x="430" y="153">3</text><text x="430" y="273">4</text><text x="140" y="87">左 / 4</text><text x="140" y="175">右 / 0</text><text x="330" y="169">左 / 0</text><text x="330" y="231">右 / 10</text></g>
-</svg>
-<p>概念図：枝は行動／報酬。1・3・4は終端。</p>
-</div>
-</div>
-<p><a href="interactive.html#agent" target="_blank" rel="noopener">このテーマを操作する</a></p>
+<!-- 10: 見取り図と観測範囲を区別する -->
+<div class="slide-body overview">
+<p class="eyebrow">
+2　身体を持つエージェント
+</p>
+<h2>正面のセンサーに部屋はどう見える？</h2>
+<p><img class="lesson-figure" src="figures/room-east.svg" alt="左は上から見た部屋でロボットはB2・東向き。測ったマスはC2とD2。右はロボットが受け取る観測で数の2だけ"></p>
+<p>左の部屋全体は、上から見ている<strong>私たち</strong>の図です。ロボットが受け取るのは右の数一つだけ。正面の壁か部屋の端までの<strong>空きマス数</strong>です。B2から東を向くと、C2とD2が空いているので「2」。</p>
 </div>
 <audio controls src="./voiceovers/slide_10.mp3" type="audio/mpeg">
 </audio>
 <aside class="notes">
-最初の右行動は報酬ゼロです。 次の行動を選ぶ機会が残っていることが重要です。
+私たちには部屋全体の見取り図が見えています。けれどもロボットには、右の枠に書いた「二」という数しか届きません。自分がB2にいることも、マスの名前も知りません。 図では、上が北、右が東です。東向きの矢印から壁までを指でたどりましょう。空いている二つのマスを数えると、観測は二です。
 </aside>
 </section>
 <section>
-<!-- 11: 右へ進むと、何を受け取る？を具体例の対応から説明する -->
-<div class="slide-body">
-<h2>右へ進むと、何を受け取る？</h2>
+<!-- 11: 観測変化の原因を身体の向きに求める -->
+<div class="slide-body overview">
 <p class="eyebrow">
-環境とのやり取り ／ 入力 → 操作 → 結果
+2　身体を持つエージェント
 </p>
-<div class="worked-flow">
-<div>
-<strong>状態0で右</strong>
-<p>
-次は状態2、報酬0
-</p>
-</div>
-<div>
-<strong>状態2で右</strong>
-<p>
-次は状態4、報酬10
-</p>
-</div>
-<div>
-<strong>状態4</strong>
-<p>
-終端：ここで終了
-</p>
-</div>
-</div>
-<p>通った状態は <strong>0→2→4</strong>、受け取った報酬は <strong>[0,10]</strong>。</p>
-<p>状態番号4と報酬10を混ぜない。</p>
-<p>環境を動かすだけでは、まだQ表を学習していない。</p>
+<h2>その場で右を向いたら？</h2>
+<p>B2にいるロボットが、東から<strong>南へ90度</strong>向きを変えます。足元のマスも壁の位置も同じです。</p>
+<p><img class="lesson-figure" src="figures/room-east.svg" alt="向きを変える前の部屋。ロボットはB2・東向きで観測は2。図の下が南"></p>
+<p>図の下が南です。今度はいくつと観測するでしょう。どのマスを数えましたか。</p>
 </div>
 <audio controls src="./voiceovers/slide_11.mp3" type="audio/mpeg">
 </audio>
 <aside class="notes">
-左右ボタンで動かす環境の例です。行動すると次の状態と報酬と終端かどうかが返ります。番号は場所を識別するものです。次のエピソードは状態0から始めます。
+まだ先ほどの東向きの図です。ロボットの向きを、頭の中で右へ回してみましょう。 予想できたら、次の画面で、ロボットの前にあるマスと自分が数えたマスを比べてください。
 </aside>
 </section>
 <section>
-<!-- 12: 状態・行動・報酬を説明し数値と規則を対応させる -->
-<div class="slide-body">
-<h2>状態・行動・報酬</h2>
-<p>状態 s：意思決定の状況。</p>
-<p>行動 a：その状態で選べる操作。</p>
-<p>報酬 r：一回の遷移に対して環境が返す数値。</p>
-<p>報酬は正解の行動ラベルとは異なる。</p>
+<!-- 12: 行動と次の観測を一本の流れにする -->
+<div class="slide-body overview">
+<p class="eyebrow">
+2　身体を持つエージェント
+</p>
+<h2>位置が同じでも、観測は2から1へ</h2>
+<p><img class="lesson-figure" src="figures/room-south.svg" alt="左は上から見た部屋でロボットはB2・南向き。測ったマスはB3で、その先のB4は壁。右はロボットが受け取る観測で数の1だけ"></p>
+<p>正面にある空きはB3だけ。<strong>回転という行動</strong>が、次に測る方向を変えました。</p>
 </div>
 <audio controls src="./voiceovers/slide_12.mp3" type="audio/mpeg">
 </audio>
 <aside class="notes">
-今回の報酬は移動後に分かります。 教師あり学習のように、各状態に正解の行動を直接与える設定ではありません。
+床も壁も動いていません。変わったのはロボットの体の向きです。だから同じ位置にいても、センサーの数値は二から一になりました。 センサーで周囲を測り、その結果で車輪を動かし、また測る。この往復を、体を持つエージェントでも見つけられます。
 </aside>
 </section>
 <section>
-<!-- 13: 方策は行動の選び方を説明し数値と規則を対応させる -->
-<div class="slide-body">
-<h2>方策は行動の選び方</h2>
-<p>方策：状態から行動、または行動の確率を決める規則。</p>
-<p>例：常に左／Q値が大きい方／時々ランダム。</p>
-<p>Q表は価値の見積もり、方策は選択の規則。</p>
+<!-- 13: 部分的な観測から分かることの限界を試す -->
+<div class="slide-body overview">
+<p class="eyebrow">
+2　身体を持つエージェント
+</p>
+<h2>操作　数値が同じなら場所も同じ？</h2>
+<p><a href="interactive.html#robot" target="_blank" rel="noopener">この場面を操作する</a> ／ <a href="interactive-guide.html" target="_blank" rel="noopener">操作マニュアル</a></p>
+<p>「右を向く」で <strong>B2・南向き</strong>を測る。最初に戻し、「一歩進む」で <strong>C2・東向き</strong>を測る。</p>
+<p>二つの数値と、上から見た部屋でいた場所・測ったマスを比べましょう。</p>
+<p>ロボットに届く数だけで、自分がどこにいるか分かるでしょうか。</p>
 </div>
 <audio controls src="./voiceovers/slide_13.mp3" type="audio/mpeg">
 </audio>
 <aside class="notes">
-Q表と方策は同じものではありません。 同じQ表でも探索率を変えると選択の確率が変わります。
+どちらも空き一マスと出ます。一つ目はB3が空いていて、その先のB4が壁。二つ目はD2が空いていて、その先のE2が壁です。場所も向きも違いますが、どちらも二マス先に壁があるので、受け取る数は同じ一になります。 ロボットに届くのは数だけなので、この一回の観測だけでは自分の場所を決められません。前にどう動いたか、別の方向を測ると何マスか、といった手掛かりを組み合わせる必要があります。
 </aside>
 </section>
 <section>
-<!-- 14: 即時報酬と報酬合計を説明し数値と規則を対応させる -->
-<div class="slide-body">
-<h2>即時報酬と報酬合計</h2>
-<p>左：報酬列 [4] → 合計4。</p>
-<p>右→右：報酬列 [0, 10] → 合計10。</p>
-<p>最初の報酬だけで選ぶと、後の10を考慮できない。</p>
+<!-- 14: 遅れて得る報酬を意思決定の問いにする -->
+<div class="slide-body overview divider">
+<p class="eyebrow">
+本日の学習内容
+</p>
+<h2>3　経験から学ぶ強化学習</h2>
+<p><strong>最初の一歩が0点でも、その道を選ぶ価値があるのはなぜでしょう。</strong></p>
+<p>ここまでの車とロボットは、決めた規則どおりに動きました。<strong>強化学習</strong>では、行動の結果として得る点数のような信号を手掛かりに、先々まで考えた行動の選び方を経験から変えていきます。</p>
 </div>
 <audio controls src="./voiceovers/slide_14.mp3" type="audio/mpeg">
 </audio>
 <aside class="notes">
-行動直後の報酬と、エピソード全体の報酬を分けます。 後から得る報酬をどう評価するかが次の論点です。
+ここまでの車とロボットは、同じ観測なら何度でも同じ行動をする、決められた規則で動いていました。 ここからは、試した経験を記録して、次に同じ場面に来たときの選び方を変えていく仕組みを扱います。最初の一歩が零点でも選ぶ価値がある理由を、分かれ道で確かめましょう。
 </aside>
 </section>
 <section>
-<!-- 15: 割引収益を計算するを説明し数値と規則を対応させる -->
-<div class="slide-body">
-<h2>割引収益を計算する</h2>
-<p>2行動の割引収益：<strong>G = r₁ + γ r₂</strong></p>
-<p>γ=0.9：右→右は 0 + 0.9×10 = 9。</p>
-<p>γ=0.2：右→右は 2、左は4。</p>
-<p>報酬合計10が同じでも、割引収益は変わる。</p>
+<!-- 15: 教師あり学習との違いを学習時の情報で説明する -->
+<div class="slide-body overview">
+<p class="eyebrow">
+3　経験から学ぶ強化学習
+</p>
+<h2>何を手掛かりに学ぶのか</h2>
+<p><strong>教師あり学習</strong>　通路の写真と「壁あり」「壁なし」という正解例を使い、新しい写真にも答えられるようにする。</p>
+<p><strong>強化学習</strong>　分かれ道で自分が選んだ行動と、その後に得た<strong>報酬</strong>（結果として返る数値）を使う。</p>
+<p>この分かれ道では、行動前に「右が正解」という札は渡されません。</p>
 </div>
 <audio controls src="./voiceovers/slide_15.mp3" type="audio/mpeg">
 </audio>
 <aside class="notes">
-最初の報酬には割引を掛けません。 割引率は将来の報酬を現在の選択でどれだけ重視するかを変えます。
+第3回では、正解ラベルのある例を使う学習が出てきました。写真についての正解を学ぶことと、分かれ道でどちらへ行くかを学ぶことでは、手掛かりが違います。 選んでいない道の結果は、その一回の経験からは分かりません。しかも、よい結果が続く二手目にようやく出る場合もあります。
 </aside>
 </section>
 <section>
-<!-- 16: 後でもらう10を、どれだけ重く見る？を具体例の対応から説明する -->
-<div class="slide-body">
-<h2>後でもらう10を、どれだけ重く見る？</h2>
+<!-- 16: 状態・行動・報酬を同じ分岐図に対応づける -->
+<div class="slide-body overview">
 <p class="eyebrow">
-報酬と収益 ／ 入力 → 操作 → 結果
+3　経験から学ぶ強化学習
 </p>
-<div class="worked-flow">
-<div>
-<strong>左ですぐ終了</strong>
-<p>
-報酬4 → 収益4
-</p>
-</div>
-<div>
-<strong>右→右、γ=0.9</strong>
-<p>
-0＋0.9×10 = 9
-</p>
-</div>
-<div>
-<strong>右→右、γ=0.2</strong>
-<p>
-0＋0.2×10 = 2
-</p>
-</div>
-</div>
-<p>同じ報酬列でも、<strong>γを変えると評価する収益が変わる</strong>。</p>
-<p>γは将来の報酬の重み。探索の割合εや更新割合αとは別。</p>
+<h2>分かれ道を一手ずつ読む</h2>
+<p><img class="lesson-figure" src="figures/branch.svg" alt="入口で左は4点で終了。入口で右は0点で分岐へ。分岐で左は0点、分岐で右は10点で終了"></p>
+<p><strong>状態</strong>は今どの場面にいるか（入口か分岐か）、<strong>行動</strong>はそこで選ぶ左か右。矢印の点数がその一手の<strong>報酬</strong>です。同じ「右」でも「入口で右」と「分岐で右」は別の行動として数えます。終了までを1回の<strong>試行</strong>とします。</p>
 </div>
 <audio controls src="./voiceovers/slide_16.mp3" type="audio/mpeg">
 </audio>
 <aside class="notes">
-最初の報酬はそのまま、次の報酬へγを掛けます。実際にもらった報酬合計は右右で10のままです。割引収益と実際の合計を区別します。
+入口と分岐の二か所で行動を選べます。矢印には、どこで何を選んだかを書いてあります。入口で右なら零点で分岐へ、分岐で右なら十点で終了です。 図は私たちが仕組みを確かめるための地図です。学習する側には、実際に通った矢印の点数が一つずつ返ります。
 </aside>
 </section>
 <section>
-<!-- 17: Q値は状態と行動の価値を説明し数値と規則を対応させる -->
-<div class="slide-body">
-<h2>Q値は状態と行動の価値</h2>
-<p>Q(s,a)：その行動から先の割引収益の見積もり。</p>
-<table>
-<thead>
-<tr>
-<th>Q表</th>
-<th style="text-align: right;">左</th>
-<th style="text-align: right;">右</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>状態0</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">0</td>
-</tr>
-<tr>
-<td>状態2</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">0</td>
-</tr>
-</tbody>
-</table>
-<p>初期値は全て0。終端には行動を選ぶ行を置かない。</p>
-<p><a href="interactive.html#returns" target="_blank" rel="noopener">このテーマを操作する</a></p>
+<!-- 17: 目先と終了時点の二つの予想を立てる -->
+<div class="slide-body overview">
+<p class="eyebrow">
+3　経験から学ぶ強化学習
+</p>
+<h2>左の4点と、右の0点。どちらを試す？</h2>
+<p><img class="lesson-figure" src="figures/branch.svg" alt="入口で右の先の分岐で、さらに左右を選ぶ。入口で左は4点、入口で右は0点、分岐で左は0点、分岐で右は10点"></p>
+<p>① 一手目だけで点数を比べると？　② 終了までの合計がいちばん大きくなる道は？</p>
+<p>②では、入口で右を選んだ後に分岐でどちらを選ぶかも答えてください。</p>
 </div>
 <audio controls src="./voiceovers/slide_17.mp3" type="audio/mpeg">
 </audio>
 <aside class="notes">
-この表のゼロは未学習の初期値です。 環境から計算できる最適Q値を、学習時の初期値として与えてはいません。
+問いを二つに分けましょう。今すぐ何点もらえるかと、最後までに何点になるかです。 右の先には、二本の矢印があります。右に一度行くだけで十点がもらえるのか、図で確かめてください。
 </aside>
 </section>
 <section>
-<!-- 18: 探索と活用を説明し数値と規則を対応させる -->
-<div class="slide-body">
-<h2>探索と活用</h2>
-<p>活用：今のQ表で最大の行動を選ぶ。</p>
-<p>探索：現在の評価だけに従わず、行動を試す。</p>
-<p>未経験の行動の価値は、初期値のまま残る場合がある。</p>
-</div>
-<audio controls src="./voiceovers/slide_18.mp3" type="audio/mpeg">
-</audio>
-<aside class="notes">
-探索には良い行動を知る機会と、短期的な報酬を失う可能性があります。 常に活用すれば十分とは限りません。
-</aside>
-</section>
-<section>
-<!-- 19: ε-greedyの規則を説明し数値と規則を対応させる -->
-<div class="slide-body">
-<h2>ε-greedyの規則</h2>
-<p>確率ε：左右から一様に選ぶ。</p>
-<p>確率1−ε：Q値が最大の行動を選ぶ。</p>
-<p>探索でも最大Q値の行動が選ばれることがある。</p>
-</div>
-<audio controls src="./voiceovers/slide_19.mp3" type="audio/mpeg">
-</audio>
-<aside class="notes">
-探索は必ず悪い方を選ぶ規則ではありません。 左右二つから一様に選ぶので、最大側を選ぶ場合もあります。
-</aside>
-</section>
-<section>
-<!-- 20: 探索のときにも、良い側を選ぶを具体例の対応から説明する -->
-<div class="slide-body">
-<h2>探索のときにも、良い側を選ぶ</h2>
+<!-- 18: 全三経路の報酬列と合計を読み分ける -->
+<div class="slide-body overview">
 <p class="eyebrow">
-ε-greedy ／ 入力 → 操作 → 結果
+3　経験から学ぶ強化学習
 </p>
-<div class="worked-flow">
-<div>
-<strong>Q値</strong>
-<p>
-左4、右9
-</p>
-</div>
-<div>
-<strong>探索ε=0.3</strong>
-<p>
-左右へ0.15ずつ
-</p>
-</div>
-<div>
-<strong>活用1−ε=0.7</strong>
-<p>
-右へ0.7
-</p>
-</div>
-</div>
-<p>左の確率0.15、右の確率 <strong>0.15＋0.7＝0.85</strong>。</p>
-<p>探索は「悪い側を選ぶ」ではなく、両方を試すこと。</p>
-<p>実際の20回の個数は理論確率に必ず一致するわけではない。</p>
-</div>
-<audio controls src="./voiceovers/slide_20.mp3" type="audio/mpeg">
-</audio>
-<aside class="notes">
-探索に入るかを決め、その中で左右を均等に選びます。活用ではQ値が大きい側を選ぶため、右の確率には二つの経路の割合を足します。
-</aside>
-</section>
-<section>
-<!-- 21: 操作：選択確率を比べるを説明し数値と規則を対応させる -->
-<div class="slide-body">
-<h2>操作：選択確率を比べる</h2>
-<p>Q左=0、Q右=1、ε=0.3の場合：</p>
-<p>P(右)=0.7+0.3÷2=0.85</p>
-<p>P(左)=0.3÷2=0.15</p>
-<p>有限の選択列では、この比率と完全一致するとは限らない。</p>
-<p><a href="interactive.html#choice" target="_blank" rel="noopener">このテーマを操作する</a></p>
-</div>
-<audio controls src="./voiceovers/slide_21.mp3" type="audio/mpeg">
-</audio>
-<aside class="notes">
-理論上の確率と実際に数えた割合を分けます。 画面の選択列は固定シードの乱数で再現できるようにしています。
-</aside>
-</section>
-<section>
-<!-- 22: 同点と乱数の扱いを説明し数値と規則を対応させる -->
-<div class="slide-body">
-<h2>同点と乱数の扱い</h2>
-<p>Q値が同点なら、貪欲選択は左。</p>
-<p>各学習行動で乱数を必ず2個使用する。</p>
-<p>1個目：探索するか。2個目：探索時の左右。</p>
-<p>エピソードをまたいで乱数状態を継続する。</p>
-</div>
-<audio controls src="./voiceovers/slide_22.mp3" type="audio/mpeg">
-</audio>
-<aside class="notes">
-活用する場合も二個目を消費し、実装間で順序をそろえます。 この同点処理と乱数手順は教材独自の再現性の約束です。
-</aside>
-</section>
-<section>
-<!-- 23: 学習率αを説明し数値と規則を対応させる -->
-<div class="slide-body">
-<h2>学習率α</h2>
-<p>α=0：経験してもQ値を変えない。</p>
-<p>α=1：今回の目標値で置き換える。</p>
-<p>α=0.5：旧Q値と目標値の中間に動く。</p>
-<p>大きいほど常に良いとは限らない。</p>
-</div>
-<audio controls src="./voiceovers/slide_23.mp3" type="audio/mpeg">
-</audio>
-<aside class="notes">
-学習率は一回の更新幅を決めます。 今回の固定学習率を一般の収束条件と同一視しないでください。
-</aside>
-</section>
-<section>
-<!-- 24: 割引率γと探索率εを説明し数値と規則を対応させる -->
-<div class="slide-body">
-<h2>割引率γと探索率ε</h2>
-<p>γ：将来の価値を目標値へ反映する強さ。</p>
-<p>ε：ランダムな探索を行う確率。</p>
-<p>α：目標値へ近づく更新の強さ。</p>
-<p>三つを一度に変えず、一項目ずつ比較する。</p>
-</div>
-<audio controls src="./voiceovers/slide_24.mp3" type="audio/mpeg">
-</audio>
-<aside class="notes">
-割引率と探索率は別の役割です。 将来を重視しても、その行動を経験するとは限りません。
-</aside>
-</section>
-<section>
-<!-- 25: Q学習の更新式を説明し数値と規則を対応させる -->
-<div class="slide-body">
-<h2>Q学習の更新式</h2>
-<p><strong>Q ← Q + α ×（目標値 − Q）</strong></p>
-<p>非終端：目標値 = r + γ max Q(s′,a′)</p>
-<p>終端：目標値 = r</p>
-<p>経験した状態・行動の要素だけを更新する。</p>
-</div>
-<audio controls src="./voiceovers/slide_25.mp3" type="audio/mpeg">
-</audio>
-<aside class="notes">
-次状態の最大Q値を使いますが、その次の行動を実際に選んでから計算する規則ではありません。 更新されるのは今回選んだ要素です。
-</aside>
-</section>
-<section>
-<!-- 26: 誤差と更新後の値を説明し数値と規則を対応させる -->
-<div class="slide-body">
-<h2>誤差と更新後の値</h2>
-<p>旧Q=2、報酬=1、次の最大Q=6。</p>
-<p>α=0.5、γ=0.9、非終端なら：</p>
-<p>目標値=1+0.9×6=6.4</p>
-<p>誤差=6.4−2=4.4 → 新Q=2+0.5×4.4=4.2</p>
-</div>
-<audio controls src="./voiceovers/slide_26.mp3" type="audio/mpeg">
-</audio>
-<aside class="notes">
-計算の順序を目標値、誤差、新しい値に分けます。 この一回更新の数値例は、分岐環境とは別の練習入力です。
-</aside>
-</section>
-<section>
-<!-- 27: 目標6.4へ、半分だけ近付けるを具体例の対応から説明する -->
-<div class="slide-body">
-<h2>目標6.4へ、半分だけ近付ける</h2>
-<p class="eyebrow">
-更新式の手計算 ／ 入力 → 操作 → 結果
-</p>
-<div class="worked-flow">
-<div>
-<strong>旧Q</strong>
-<p>
-2
-</p>
-</div>
-<div>
-<strong>目標</strong>
-<p>
-報酬1＋0.9×次のQ6 = 6.4
-</p>
-</div>
-<div>
-<strong>差の半分を足す</strong>
-<p>
-2＋0.5×(6.4−2) = 4.2
-</p>
-</div>
-</div>
-<p>目標−旧Q＝<strong>4.4</strong>。α=0.5なので、その半分2.2を足す。</p>
-<p>終端なら将来の分は使わない → 目標は報酬1だけ。</p>
-</div>
-<audio controls src="./voiceovers/slide_27.mp3" type="audio/mpeg">
-</audio>
-<aside class="notes">
-これは更新式を確認するための手計算用の数値で、固定環境の特定の遷移の報酬とは区別します。旧Qから目標の方向へ少し動かす処理です。負の差なら下げる方向になります。
-</aside>
-</section>
-<section>
-<!-- 28: 終端には将来の行動がないを説明し数値と規則を対応させる -->
-<div class="slide-body">
-<h2>終端には将来の行動がない</h2>
-<p>旧Q=0、報酬=10、α=0.5。</p>
-<p>終端なので目標値=10。</p>
-<p>新Q=0+0.5×(10−0)=5。</p>
-<p>次の最大Qを入力しても、終端では使わない。</p>
-</div>
-<audio controls src="./voiceovers/slide_28.mp3" type="audio/mpeg">
-</audio>
-<aside class="notes">
-終端からさらに価値を足すと、存在しない将来の行動を数えてしまいます。 終端かどうかを明示して計算します。
-</aside>
-</section>
-<section>
-<!-- 29: 操作：一回の更新を追うを説明し数値と規則を対応させる -->
-<div class="slide-body">
-<h2>操作：一回の更新を追う</h2>
-<p>予想：旧Q=6、報酬0、終端なら変化するか。</p>
-<p>α=0.5 → 目標値0 → 新Q=3。</p>
-<p>報酬0でも更新する。小数を整数へ切り捨てない。</p>
-<p><a href="interactive.html#update" target="_blank" rel="noopener">このテーマを操作する</a></p>
-</div>
-<audio controls src="./voiceovers/slide_29.mp3" type="audio/mpeg">
-</audio>
-<aside class="notes">
-報酬ゼロは更新を省く条件ではありません。 目標値と旧Q値が異なれば、ゼロ報酬でも値が変わります。
-</aside>
-</section>
-<section>
-<!-- 30: 一回目の右→右を説明し数値と規則を対応させる -->
-<div class="slide-body">
-<h2>一回目の右→右</h2>
-<p>初期Qは全て0、α=0.5、γ=0.9。</p>
-<p>0→2：次の最大Qは0 → Q(0,右)=0。</p>
-<p>2→4：終端報酬10 → Q(2,右)=5。</p>
-<p>先の状態が更新されても、過去の要素は自動では変わらない。</p>
-</div>
-<audio controls src="./voiceovers/slide_30.mp3" type="audio/mpeg">
-</audio>
-<aside class="notes">
-二つの更新は実際の行動順に行います。 最後に得た報酬が一度で全ての過去状態に戻るわけではありません。
-</aside>
-</section>
-<section>
-<!-- 31: 最初の右→右では、手前のQはまだ0を具体例の対応から説明する -->
-<div class="slide-body">
-<h2>最初の右→右では、手前のQはまだ0</h2>
-<p class="eyebrow">
-実環境での更新 ／ 入力 → 操作 → 結果
-</p>
-<div class="worked-flow">
-<div>
-<strong>最初はQ表0</strong>
-<p>
-状態0で右 → 報酬0
-</p>
-</div>
-<div>
-<strong>次の最大Qも0</strong>
-<p>
-目標0＋0.9×0 = 0
-</p>
-</div>
-<div>
-<strong>状態2で右</strong>
-<p>
-目標10、新Q0＋0.5×10 = 5
-</p>
-</div>
-</div>
-<p>順に経験すると、まず <strong>Q(2,右)=5</strong> が更新される。</p>
-<p>後で得た10を、そのまま全てのマスへ書くわけではない。</p>
-</div>
-<audio controls src="./voiceovers/slide_31.mp3" type="audio/mpeg">
-</audio>
-<aside class="notes">
-右右を選んだ場合の手計算例です。実教材ではε-greedyで選ぶため、初期シードの最初の経路と同じとは限りません。状態0を更新する時点では、状態2のQはまだ0です。
-</aside>
-</section>
-<section>
-<!-- 32: 二回目の右→右を説明し数値と規則を対応させる -->
-<div class="slide-body">
-<h2>二回目の右→右</h2>
-<p>0→2：目標値=0+0.9×5=4.5。</p>
-<p>Q(0,右)=0+0.5×4.5=2.25。</p>
-<p>2→4：Q(2,右)=5+0.5×(10−5)=7.5。</p>
-<p>遅れた報酬が、再び経験することで前の状態へ伝わる。</p>
-</div>
-<audio controls src="./voiceovers/slide_32.mp3" type="audio/mpeg">
-</audio>
-<aside class="notes">
-最初の更新では、その時点の次状態の値である五を使います。 後で得られる七点五を先取りしてはいけません。
-</aside>
-</section>
-<section>
-<!-- 33: 次の経験で、将来の価値が手前へ伝わるを具体例の対応から説明する -->
-<div class="slide-body">
-<h2>次の経験で、将来の価値が手前へ伝わる</h2>
-<p class="eyebrow">
-実環境での更新 ／ 入力 → 操作 → 結果
-</p>
-<div class="worked-flow">
-<div>
-<strong>次の右→右を開始</strong>
-<p>
-Q(0,右)=0、Q(2,右)=5
-</p>
-</div>
-<div>
-<strong>状態0の目標</strong>
-<p>
-0＋0.9×5 = 4.5
-</p>
-</div>
-<div>
-<strong>状態0の更新</strong>
-<p>
-0＋0.5×4.5 = 2.25
-</p>
-</div>
-</div>
-<p>その後、状態2で右 → <strong>5＋0.5×(10−5)=7.5</strong>。</p>
-<p>Q表の「状態の行」と「行動の列」を指定して更新する。</p>
-</div>
-<audio controls src="./voiceovers/slide_33.mp3" type="audio/mpeg">
-</audio>
-<aside class="notes">
-前のスライドの直後、もう一度右右を選んだ手計算例です。将来のQ値が更新された後に再び手前の経験をすると、その情報を使えます。常に更新前のQ表から目標を求めます。
-</aside>
-</section>
-<section>
-<!-- 34: 負の報酬も更新できるを説明し数値と規則を対応させる -->
-<div class="slide-body">
-<h2>負の報酬も更新できる</h2>
-<p>旧Q=2、終端報酬−4、α=0.5。</p>
-<p>目標値−4 → 新Q=2+0.5×(−4−2)=−1。</p>
-<p>報酬の符号で更新を省かない。</p>
-</div>
-<audio controls src="./voiceovers/slide_34.mp3" type="audio/mpeg">
-</audio>
-<aside class="notes">
-負の報酬は避けたい結果を表す設計にも使えます。 今回の変更可能範囲はマイナス百から百です。
-</aside>
-</section>
-<section>
-<!-- 35: 既知環境から計算した参照値を説明し数値と規則を対応させる -->
-<div class="slide-body">
-<h2>既知環境から計算した参照値</h2>
-<p>γ=0.9の最適Q値：</p>
+<h2>10点は二手目で届く</h2>
 <table>
 <thead>
 <tr>
-<th>状態</th>
-<th style="text-align: right;">左</th>
-<th style="text-align: right;">右</th>
+<th>経路</th>
+<th style="text-align: right;">一手目</th>
+<th style="text-align: right;">二手目</th>
+<th style="text-align: right;">合計</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>0</td>
+<td>左で終了</td>
 <td style="text-align: right;">4</td>
-<td style="text-align: right;">9</td>
+<td style="text-align: right;">―</td>
+<td style="text-align: right;">4</td>
 </tr>
 <tr>
-<td>2</td>
+<td>右→左</td>
 <td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>右→右</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">10</td>
 <td style="text-align: right;">10</td>
 </tr>
 </tbody>
 </table>
-<p>これは環境表から求めた参照値。学習処理には入力しない。</p>
+<p>最初の右の報酬は、どちらの右経路でも0点。違いが出るのは<strong>その先で何を選んだか</strong>です。</p>
 </div>
-<audio controls src="./voiceovers/slide_35.mp3" type="audio/mpeg">
+<audio controls src="./voiceovers/slide_18.mp3" type="audio/mpeg">
 </audio>
 <aside class="notes">
-参照値と有限回の学習結果を分けます。 表示で九に丸められていても、計算値が厳密に九へ到達したとは限りません。
+表を横に読みます。左を選ぶとすぐ終わるので、二手目の欄には横線があります。右を二回選んだときは、ゼロと十を足して十点です。 一手目の報酬だけを覚えても、この違いは次の選択に生かせません。そこで、先の報酬を含めた見積もりを持ちます。
 </aside>
 </section>
 <section>
-<!-- 36: 操作：エピソードを重ねるを説明し数値と規則を対応させる -->
-<div class="slide-body">
-<h2>操作：エピソードを重ねる</h2>
-<p>基準：α=0.5、γ=0.9、ε=0.3。</p>
-<p>100エピソード、シード65535。</p>
-<p>1行動 → 1エピソード → 残り全部の順に観察。</p>
-<p>Q表・更新履歴・終了回数を対応させる。</p>
-<p><a href="interactive.html#training" target="_blank" rel="noopener">このテーマを操作する</a></p>
-</div>
-<audio controls src="./voiceovers/slide_36.mp3" type="audio/mpeg">
-</audio>
-<aside class="notes">
-一エピソードボタンは途中なら現在のエピソードを最後まで進めます。 条件を書き換えると初期Q表とシードからやり直します。
-</aside>
-</section>
-<section>
-<!-- 37: 学習後の評価を説明し数値と規則を対応させる -->
-<div class="slide-body">
-<h2>学習後の評価</h2>
-<p>学習済みQ表を固定する。</p>
-<p>探索なし、更新なし、乱数消費なし。</p>
-<p>状態0から貪欲方策で進み、経路・報酬合計・割引収益を記録。</p>
-</div>
-<audio controls src="./voiceovers/slide_37.mp3" type="audio/mpeg">
-</audio>
-<aside class="notes">
-学習中に偶然選んだ経路と、評価方策の経路は異なる場合があります。 評価を繰り返しても学習状態は変わりません。
-</aside>
-</section>
-<section>
-<!-- 38: 学習を止めてから、選び方を確かめるを具体例の対応から説明する -->
-<div class="slide-body">
-<h2>学習を止めてから、選び方を確かめる</h2>
+<!-- 19: Q表の行と列を具体的に指す -->
+<div class="slide-body overview">
 <p class="eyebrow">
-評価 ／ 入力 → 操作 → 結果
+3　経験から学ぶ強化学習
 </p>
-<div class="worked-flow">
-<div>
-<strong>学習中</strong>
-<p>
-探索あり、Q表を更新
-</p>
-</div>
-<div>
-<strong>評価開始</strong>
-<p>
-学習したQ表を固定
-</p>
-</div>
-<div>
-<strong>評価中</strong>
-<p>
-大きいQの行動を選ぶ
-</p>
-</div>
-</div>
-<p>評価では <strong>Q表を更新しない</strong>。学習中の経路とも区別。</p>
-<p>基準の報酬合計と割引収益を確認する。</p>
-<p>条件比較はQ表0から学び直し、変更した項目を明記する。</p>
-</div>
-<audio controls src="./voiceovers/slide_38.mp3" type="audio/mpeg">
-</audio>
-<aside class="notes">
-学習中は試すために今の最良と違う行動を選ぶことがあります。評価は学習済みQ表から貪欲に選ぶ経路です。一つの小さな環境の結果で一般的な性能を保証することはできません。
-</aside>
-</section>
-<section>
-<!-- 39: 基準結果の読み方を説明し数値と規則を対応させる -->
-<div class="slide-body">
-<h2>基準結果の読み方</h2>
-<p>Q表（小数点以下6桁で丸め）：</p>
-<p>状態0：[3.999998, 9.000000]</p>
-<p>状態2：[0.000000, 10.000000]</p>
-<p>評価：0→2→4、報酬合計10、割引収益9。</p>
-</div>
-<audio controls src="./voiceovers/slide_39.mp3" type="audio/mpeg">
-</audio>
-<aside class="notes">
-これは指定した条件と乱数列で確認する基準です。 別のシードや有限の試行で、同じ結果になるという保証ではありません。
-</aside>
-</section>
-<section>
-<!-- 40: 条件を変えたら学び直すを説明し数値と規則を対応させる -->
-<div class="slide-body">
-<h2>条件を変えたら学び直す</h2>
-<p>初期Q表は0、乱数は指定シードに戻す。</p>
-<p>基準の設定をコピーして一項目だけ変更。</p>
-<p>途中のQ表へ別条件の経験を継ぎ足さない。</p>
-<p>例：γ=0.2なら、参照Q(0,右)=2。</p>
-</div>
-<audio controls src="./voiceovers/slide_40.mp3" type="audio/mpeg">
-</audio>
-<aside class="notes">
-割引率を変えると、評価したい価値そのものが変わります。 条件比較では初期条件をそろえます。
-</aside>
-</section>
-<section>
-<!-- 41: 操作：基準と変更を比較を説明し数値と規則を対応させる -->
-<div class="slide-body">
-<h2>操作：基準と変更を比較</h2>
-<p>ε=0：初期同点で左を選び、その報酬4を学ぶ。</p>
-<p>右の価値を知らないまま終える場合がある。</p>
-<p>γ=0.2：将来の10より即時の4を重視する設定。</p>
-<p>同じ経路でも、選ばれた理由は同じとは限らない。</p>
-<p><a href="interactive.html#compare" target="_blank" rel="noopener">このテーマを操作する</a></p>
-</div>
-<audio controls src="./voiceovers/slide_41.mp3" type="audio/mpeg">
-</audio>
-<aside class="notes">
-探索を止めた場合と、価値の定義を変えた場合を比べます。 経路だけでなくQ表と設定も読む必要があります。
-</aside>
-</section>
-<section>
-<!-- 42: ばらつきと限界を説明し数値と規則を対応させる -->
-<div class="slide-body">
-<h2>ばらつきと限界</h2>
-<p>有限回で最適方策が得られるとは限らない。</p>
-<p>毎回の報酬やQ値が必ず増えるわけではない。</p>
-<p>固定学習率・有限試行の結果を一般の収束保証にしない。</p>
-<p>完全観測・決定的・小規模という仮定がある。</p>
-</div>
-<audio controls src="./voiceovers/slide_42.mp3" type="audio/mpeg">
-</audio>
-<aside class="notes">
-この教材で動作したことと、現実の複雑な環境への有効性を区別します。 シードを変えることはばらつきの確認の入口です。
-</aside>
-</section>
-<section>
-<!-- 43: 保存して実行するを説明し数値と規則を対応させる -->
-<div class="slide-body">
-<h2>保存して実行する</h2>
-<ol type="1">
-<li>ZIPを保存し、展開する。</li>
-<li>既存venvとNotebookカーネルを選ぶ。</li>
-<li><code>python agent_qlearning.py --demo</code> を実行。</li>
-<li>Notebookは再起動後に全セル実行。</li>
-</ol>
-<p><a href="programs/agent_qlearning.py" download>Python</a> ／ <a href="programs/agent_qlearning.ipynb" download>Notebook</a> ／ <a href="programs/agent_qlearning.zip" download>ZIP</a> ／ <a href="programs/guide.html" target="_blank" rel="noopener">実行解説</a></p>
-</div>
-<audio controls src="./voiceovers/slide_43.mp3" type="audio/mpeg">
-</audio>
-<aside class="notes">
-実行部分は標準ライブラリだけで動きます。 Notebookは同梱のPythonファイルを読み込まず、単独で実行できます。
-</aside>
-</section>
-<section>
-<!-- 44: コピー上で行う六つの変更を説明し数値と規則を対応させる -->
-<div class="slide-body">
-<h2>コピー上で行う六つの変更</h2>
-<p>α=0.1 ／ γ=0.2 ／ ε=0</p>
-<p>100→10エピソード ／ 遅延報酬10→2 ／ シード1</p>
-<p>毎回、基準設定から一項目だけ変える。</p>
-<p>予想 → 実行 → 経路・収益・Q表を比較 → 説明。</p>
-</div>
-<audio controls src="./voiceovers/slide_44.mp3" type="audio/mpeg">
-</audio>
-<aside class="notes">
-基準結果を上書きせず、別の変数に変更結果を保存します。 元に戻すときはカーネル再起動後に全セル実行します。
-</aside>
-</section>
-<section>
-<!-- 45: 学習方法を比較するを説明し数値と規則を対応させる -->
-<div class="slide-body">
-<h2>学習方法を比較する</h2>
+<h2>行動の価値を、場面ごとに記録する</h2>
+<p><strong>Q値</strong>は「この状態でこの行動を選んだら、その先も含めてどれほど報酬が見込めるか」の見積もり。<strong>Q学習</strong>は経験からこの値を更新する方法です。</p>
 <table>
 <thead>
 <tr>
-<th>観点</th>
-<th>教師あり学習</th>
-<th>今回のQ学習</th>
+<th>はじめのQ表</th>
+<th style="text-align: right;">左を選ぶ</th>
+<th style="text-align: right;">右を選ぶ</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>手掛かり</td>
-<td>入力と教師信号</td>
-<td>行動後の報酬と次状態</td>
+<td>入口で</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
 </tr>
 <tr>
-<td>変えるもの</td>
-<td>モデルのパラメーター</td>
-<td>状態・行動のQ表</td>
-</tr>
-<tr>
-<td>確認</td>
-<td>予測と正解の比較</td>
-<td>固定方策の経路と収益</td>
+<td>分岐で</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
 </tr>
 </tbody>
 </table>
-<p>エージェントであることと、学習方法は別に考える。</p>
+<p>「分岐で右」の経験を書き込むマスはどこでしょう。</p>
 </div>
-<audio controls src="./voiceovers/slide_45.mp3" type="audio/mpeg">
+<audio controls src="./voiceovers/slide_19.mp3" type="audio/mpeg">
 </audio>
 <aside class="notes">
-分類の正解率を、そのまま今回の評価指標へ持ち込まないでください。 目的に合う評価を選ぶことが共通の考え方です。
+どのマスも最初はゼロにしてあります。これはまだ学ぶ前の出発値です。実際の報酬がすべてゼロという意味ではありません。 まず行で分岐を探し、列で右を探します。二つが交わる右下のマスが、いま注目する見積もりです。
 </aside>
 </section>
 <section>
-<!-- 46: 理解確認と次回を説明し数値と規則を対応させる -->
-<div class="slide-body">
-<h2>理解確認と次回</h2>
+<!-- 20: 実際の報酬と更新後の見積もりを分ける -->
+<div class="slide-body overview">
+<p class="eyebrow">
+3　経験から学ぶ強化学習
+</p>
+<h2>10点をもらったのに、表には5？</h2>
+<p><img class="lesson-figure" src="figures/q-update.svg" alt="得点の記録には10点。Q表の分岐で右は古い見積もり0から目標10へ、差の半分だけ進んで5。同じ経験を重ねると7.5、8.75と10に近づく"></p>
+<p><strong>得点には10点すべてが入ります。</strong> ここで試行が終わるので、見積もりを近づける先（今回の目標）も10です。</p>
+<p>Q値は、これまでの経験を次の判断に生かすための見積もりです。<strong>この教材では目標との差の半分を取り込む</strong>ので、「分岐で右」は0から5になります。</p>
+</div>
+<audio controls src="./voiceovers/slide_20.mp3" type="audio/mpeg">
+</audio>
+<aside class="notes">
+得点と見積もりを別々の紙に書くつもりで考えましょう。上の段、得点の紙には実際に受け取った十点と書きます。分岐で右を選ぶとそこで終わり、この先はないので、今回の目標も十です。 下の段、見積もりの紙では、もとのゼロから目標の十までの半分だけ進めます。その結果の五が表に残ります。 なぜ一度で十にしないのでしょう。実際の環境では、同じ行動でも結果が毎回同じとは限りません。一回の結果だけで見積もりを全部書き換えないように、少しずつ近づけます。この教材では、その割合を半分に決めています。同じ経験を重ねれば、七・五、八・七五と十に近づいていきます。
+</aside>
+</section>
+<section>
+<!-- 21: 分岐の更新が次の経験で手前に反映される理由を示す -->
+<div class="slide-body overview q-timeline">
+<p class="eyebrow">
+3　経験から学ぶ強化学習
+</p>
+<h2>二回目の入口で右。報酬は0点のままでも</h2>
+<p>入口で右を選んだ瞬間を比べます。報酬は毎回0点。二回目には、<strong>次の分岐でよい結果が見込める</strong>と分かっています。</p>
+<table>
+<thead>
+<tr>
+<th>入口で右を選ぶ時点</th>
+<th style="text-align: right;">報酬</th>
+<th style="text-align: right;">分岐の高い方のQ値</th>
+<th style="text-align: right;">入口で右のQ値</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>初めて通る（分岐は未経験）</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0 のまま</td>
+</tr>
+<tr>
+<td>分岐で10点を得て、再び通る</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;"><strong>0 → 2.25</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>分岐の見込み 5 → 一手先なので9割の 4.5 → 入口の見積もりを0から半分近づけて 2.25</strong></p>
+</div>
+<audio controls src="./voiceovers/slide_21.mp3" type="audio/mpeg">
+</audio>
+<aside class="notes">
+一回目に入口で右を選んだ瞬間には、分岐の見積もりはまだどちらもゼロでした。だから入口で右のQ値もゼロのままです。その後で分岐で右を選んで十点を受け取り、分岐の表に五が残りました。 二回目、入口で右を選んだ直後の報酬は、やはりゼロ点です。違うのは、行き先の分岐に「右を選べば五くらい見込める」と表に書いてあることです。その見込みを手掛かりにして、入口で右の見積もりも上がります。まず、この理由を言葉で言えるようにしましょう。 表の下を左から読みましょう。今もらった報酬はゼロなので、今回の目標は、一手先の見込みを九割にした値です。一手先の五を九割に割り引いて四・五。そこへ差の半分だけ近づけるので、二・二五です。
+</aside>
+</section>
+<section>
+<!-- 22: 未経験の経路を試す意味を具体例にする -->
+<div class="slide-body overview">
+<p class="eyebrow">
+3　経験から学ぶ強化学習
+</p>
+<h2>探索と活用を使い分ける</h2>
+<p><strong>左だけを試した段階</strong>を考えます。入口で左は4点を受け取って終了したので、見積もりは差の半分の2。右は一度も試していないので初期値の0です。</p>
+<p><strong>活用</strong>　いま高く見積もっている左を選ぶ。</p>
+<p><strong>探索</strong>　ほかの可能性も調べるために、たとえば未経験の右を試す。</p>
+<p>場面に応じた行動の選び方を<strong>方策</strong>と呼びます。</p>
+</div>
+<audio controls src="./voiceovers/slide_22.mp3" type="audio/mpeg">
+</audio>
+<aside class="notes">
+この表だけを見ると、左の二の方が右のゼロより高く見えます。でも右のゼロは「悪いと分かった」のではなく、「まだ試していない」という意味です。 表だけを見て毎回高い方を選ぶと、右の先の十点を知る機会がありません。探索で別の道を試せば、その結果が次の判断の材料になります。
+</aside>
+</section>
+<section>
+<!-- 23: 操作で一回目と二回目の経験を結び付ける -->
+<div class="slide-body overview">
+<p class="eyebrow">
+3　経験から学ぶ強化学習
+</p>
+<h2>操作　得点とQ表を別々に読む</h2>
+<p><a href="interactive.html#reward" target="_blank" rel="noopener">この場面を操作する</a> ／ <a href="interactive-guide.html" target="_blank" rel="noopener">操作マニュアル</a></p>
 <ol type="1">
-<li>ε=0.3で最大側を選ぶ確率はなぜ0.85か。</li>
-<li>終端報酬0でもQ値が変わる例を説明する。</li>
-<li>学習と評価で異なる処理を三つ挙げる。</li>
+<li>入口で「右」を一回押して止まる。報酬と、Q表の「入口で右」の値を控える。</li>
+<li>分岐で「右」。得点の記録に10点が入り、「分岐で右」の見積もりが5になる。</li>
+<li><strong>「次の試行」</strong>で表を持ち越し、入口で「右」。Q表のすぐ下の説明文で、目標と更新後の値を読む。</li>
 </ol>
-<p>次回：第13回「人工知能とゲーム」へ。</p>
+<p>最初に控えた報酬とQ値のうち、どちらが変わりましたか。</p>
 </div>
-<audio controls src="./voiceovers/slide_46.mp3" type="audio/mpeg">
+<audio controls src="./voiceovers/slide_23.mp3" type="audio/mpeg">
 </audio>
 <aside class="notes">
-式を暗記するだけでなく、どの値がどの時点で使われるかを説明しましょう。 次回の話題は今年度日程に沿って確認します。
+まず一回だけ押しましょう。一手目の報酬と「入口で右」の見積もりは、どちらもゼロですね。次に分岐で右を選び、入口に戻って同じ一手を試します。毎回、入口で右を選んだ直後の報酬はゼロです。同じなのはそこです。変わったのは、二回目には先の分岐で得た経験が表に残っていて、入口で右の見積もりが二・二五になることです。 「最初に戻す」はQ表もゼロに戻します。同じ表を持ち越して比べるときは「次の試行」を使いましょう。書いた予想や説明は、どちらのボタンでも消えません。
 </aside>
 </section>
 <section>
-<!-- 47: 参考資料を説明し数値と規則を対応させる -->
-<div class="slide-body">
-<h2>参考資料</h2>
-<p>Poole・Mackworth, Artificial Intelligence: Foundations of Computational Agents, 3rd ed.</p>
-<p><a href="https://artint.info/3e/html/ArtInt3e.Ch2.S1.html">Agents and Environments, §2.1</a></p>
-<p><a href="https://artint.info/3e/html/ArtInt3e.Ch13.S4.html">Q-learning, §13.4</a> ／ <a href="https://artint.info/3e/html/ArtInt3e.Ch13.S5.html">Exploration and Exploitation, §13.5</a></p>
-<p>分岐環境・数値条件・乱数手順は本教材独自の仕様。</p>
+<!-- 24: 固定規則と学習を、同じ場面での経験の前後比較で区別する -->
+<div class="slide-body overview">
+<p class="eyebrow">
+3　経験から学ぶ強化学習
+</p>
+<h2>「学習した」と言えるのは、どんなとき？</h2>
+<p><strong>道路の車</strong>は、前が空けば進み、車がいれば待ちます。行動が変わっても、「前のマスを見て決める」という規則は同じです。</p>
+<p><strong>分かれ道</strong>では、右→右を経験した後、もう一度入口で右を選ぶと、その行動の見積もりが0から2.25に変わりました。経験が次の判断に生かされています。</p>
+<p><strong>掃除ロボット</strong>が壁の前で一度、向きを変えました。その動きだけで、経験から学習したと分かるでしょうか。</p>
 </div>
-<audio controls src="./voiceovers/slide_47.mp3" type="audio/mpeg">
+<audio controls src="./voiceovers/slide_24.mp3" type="audio/mpeg">
 </audio>
 <aside class="notes">
-エージェントの考え方、Q学習の更新と探索は著者公開の本文を根拠にしています。 本教材の図、数値例、同点規則は原著の例を転載したものではありません。
+さきほど道路のAは、一手目で待ち、二手目には進みました。車が規則を覚え直したのでしょうか。前のマスが空いたので、同じ規則が別の行動を選んだのですね。 分かれ道では二回とも入口で右を選びました。それでも、経験を受けて表に書かれた見積もりは変わりました。同じ行動を見たときにも、中で何を学んだかは、その動きだけでは分かりません。ロボットなら何を調べたいか、次の問いで考えましょう。
+</aside>
+</section>
+<section>
+<!-- 25: 冒頭の問いと遅延報酬を自力で説明する -->
+<div class="slide-body overview">
+<p class="eyebrow">
+振り返り
+</p>
+<h2>自分の言葉で説明しよう</h2>
+<ol type="1">
+<li>掃除ロボットが壁の前で一回、向きを変えた。観測と行動を一つずつ挙げよう。この一回だけで「学習した」と言えるか、言えないなら何を調べたいか説明しよう。</li>
+<li>「入口で右は0点だから、選ぶ価値がない」という意見に、経路とQ表の両方を使って答えよう。</li>
+</ol>
+<p>自習なら、まず二文ずつ書いてから次の画面の説明例と比べましょう。</p>
+</div>
+<audio controls src="./voiceovers/slide_25.mp3" type="audio/mpeg">
+</audio>
+<aside class="notes">
+一つ目は、センサーに入る情報と、体がすることを分けてみましょう。そのうえで、決めた規則で動くロボットでも同じ動きができるかを考えます。学習を確かめるなら、何と何を比べればよいでしょう。 二つ目は、右を二回選んだ人の経験と、二回目の入口で表がどう変わったかを使ってください。答えがまとまったら次の画面へ進みましょう。
+</aside>
+</section>
+<section>
+<!-- 26: 二つの説明を証拠に結び付ける -->
+<div class="slide-body overview">
+<p class="eyebrow">
+振り返り
+</p>
+<h2>説明例と照らし合わせる</h2>
+<p><strong>ロボット</strong>　観測は正面の壁までの距離、行動は右を向いたこと。「壁が近ければ右を向く」と決めた規則でも同じ動きになるので、一回だけでは学習とは言えない。過去の経験を記録し、その結果を使って行動の見積もりや選び方を更新しているかを調べたい。</p>
+<p><strong>分かれ道</strong>　入口で右は0点でも、分岐で右を選べば10点に届く。その経験で「分岐で右」の見積もりが0から5に上がり、次の試行では先の見込みが伝わって「入口で右」も0から2.25に上がる。</p>
+</div>
+<audio controls src="./voiceovers/slide_26.mp3" type="audio/mpeg">
+</audio>
+<aside class="notes">
+自分の文と同じ言い回しである必要はありません。何を観測し、どう動いたか。どんな経験が、次に同じ場面に来たときの判断に役立ったか。この二点を具体的に言えたか確かめてください。 ロボットの問いで大事なのは、一回の動きだけでは規則か学習かを決められない、と気づくことです。同じ場面で、経験の前と後の見積もりや規則を比べ、何が更新されたかを確かめる方法が考えられます。 次回のゲームでも、目の前の一手とその先の結果を結び付ける考え方が登場します。
+</aside>
+</section>
+<section>
+<!-- 27: 一条件を変えるプログラムに接続する -->
+<div class="slide-body overview">
+<p class="eyebrow">
+希望者向けの副教材
+</p>
+<h2>発展　報酬を10から2に変えてみる</h2>
+<p>「分岐で右」の終点だけを<strong>10点から2点</strong>へ変えたら、入口ではどちらの道が有利でしょう。入口で左の4点は同じです。</p>
+<ol type="1">
+<li>Notebookをコピーし、上から一度すべて実行する。</li>
+<li>「環境の状態遷移」のセルで <code>example_reward = 10</code> を <code>2</code> に変えて、そのセルだけ再実行。</li>
+<li>出力の「詳しい計算：二つの経路を比較」を開き、「γ=0.9の割引収益」の列で比べる。<code>0→1</code>（入口で左）は <strong>4</strong> のまま、<code>0→2→4</code>（右→右）は <strong>9 → 1.8</strong>。終わったら10に戻す。</li>
+</ol>
+<p><a href="programs/guide.html" target="_blank" rel="noopener">保存・実行と結果の読み方</a></p>
+<p><a href="programs/agent_qlearning.ipynb" download>Notebook</a> ／ <a href="programs/agent_qlearning.py" download>Python</a> ／ <a href="programs/agent_qlearning.zip" download>一式ZIP</a></p>
+</div>
+<audio controls src="./voiceovers/slide_27.mp3" type="audio/mpeg">
+</audio>
+<aside class="notes">
+プログラムを動かしてみたい人は、まずNotebookのコピーを上から一度実行します。次に、環境の状態遷移のセルで、十を二に変える一か所だけを直して、そのセルを実行し直してください。 二十一枚目と同じように、一手先の報酬は〇・九倍して数えます。右経路の値は、十なら九、二なら一・八です。プログラムでは入口が状態0、分岐が状態2です。ゼロ、イチの行が入口で左、ゼロ、ニ、ヨンの行が右、右です。割引収益の列で、左の四と比べてください。二点にすると、左の方が有利になります。比べ終わったら十に戻しましょう。
+</aside>
+</section>
+<section>
+<!-- 28: 詳細版の対応箇所と参照元を示す -->
+<div class="slide-body overview">
+<p class="eyebrow">
+希望者向けの副教材
+</p>
+<h2>詳しく確かめたいとき</h2>
+<p><a href="supplement-47/index.html" target="_blank" rel="noopener">詳細版47枚の入口</a>　／　<a href="supplement-47/index.html#/24" target="_blank" rel="noopener">25枚目　Q学習の更新式</a>　／　<a href="supplement-47/index.html#/36" target="_blank" rel="noopener">37枚目　学習後の評価</a></p>
+<p><a href="supplement-47/interactive.html" target="_blank" rel="noopener">探索率・報酬・学習回数を変える6テーマ</a></p>
+<p>参考　Poole・Mackworth『Artificial Intelligence: Foundations of Computational Agents』第3版、第2章・第13章。教材の道路・部屋・分岐は説明用のモデルです。</p>
+</div>
+<audio controls src="./voiceovers/slide_28.mp3" type="audio/mpeg">
+</audio>
+<aside class="notes">
+更新式を記号から追いたい人は、詳細版の二十五枚目から始めましょう。表を固定して結果を確かめる操作は三十七枚目に対応します。 道路や部屋で使った数字は、この教材の決め方です。自分の例に置き換えるときも、何を観測できるか、何を行動や報酬にするかを先に決めてみてください。
 </aside>
 </section>
 </div>
