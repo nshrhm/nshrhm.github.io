@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 230" role="img" aria-labelledby="title">
+<title id="title">入口で左は4点で終了。入口で右は0点で分岐へ。分岐で左は0点、分岐で右は10点で終了。</title>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="none" stroke="#28645e" stroke-width="1.2"/></marker></defs>
+<g font-family="sans-serif" fill="#16324f" stroke-linejoin="round">
+<rect x="14" y="84" width="145" height="56" rx="8" fill="#e8f3f2" stroke="#587287" stroke-width="2"/>
+<text x="86.5" y="121" text-anchor="middle" font-size="26" font-weight="700">入口</text>
+<rect x="381" y="132" width="160" height="56" rx="8" fill="#e8f3f2" stroke="#587287" stroke-width="2"/>
+<text x="461.0" y="169" text-anchor="middle" font-size="26" font-weight="700">分岐</text>
+<rect x="381" y="6" width="160" height="56" rx="8" fill="#e8f3f2" stroke="#587287" stroke-width="2"/>
+<text x="461.0" y="43" text-anchor="middle" font-size="26" font-weight="700">終了</text>
+<rect x="783" y="58" width="145" height="56" rx="8" fill="#e8f3f2" stroke="#587287" stroke-width="2"/>
+<text x="855.5" y="95" text-anchor="middle" font-size="26" font-weight="700">終了</text>
+<rect x="783" y="165" width="145" height="56" rx="8" fill="#e8f3f2" stroke="#587287" stroke-width="2"/>
+<text x="855.5" y="202" text-anchor="middle" font-size="26" font-weight="700">終了</text>
+<path d="M163 102 L374 40" fill="none" stroke="#28645e" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="250" y="39" text-anchor="middle" font-size="24" font-weight="500">入口で左　4点</text>
+<path d="M162 118 L374 156" fill="none" stroke="#28645e" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="250" y="179" text-anchor="middle" font-size="24" font-weight="500">入口で右　0点</text>
+<path d="M545 149 L774 87" fill="none" stroke="#28645e" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="640" y="83" text-anchor="middle" font-size="24" font-weight="500">分岐で左　0点</text>
+<path d="M545 166 L774 191" fill="none" stroke="#28645e" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="660" y="219" text-anchor="middle" font-size="24" font-weight="500">分岐で右　10点</text></g>
+</svg>
