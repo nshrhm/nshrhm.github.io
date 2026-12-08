@@ -108,7 +108,7 @@ train_mae <- mean(train_error)
 
 `abs(数値ベクトル)` は各要素の絶対値を返します。要素数は変わりません。`mean(train_error)` はその平均です（[abs](https://stat.ethz.ch/R-manual/R-devel/library/base/html/MathFun.html)、[mean](https://stat.ethz.ch/R-manual/R-devel/library/base/html/mean.html)）。
 
-小例：訓練値が10と14なら平均は12です。検証値9と16の予測はどちらも12、絶対誤差は3と4、MAEは3.5です。この小例は配布データの期待値ではありません。
+**スライド9〜10枚目の手計算例**では、配布CSVとは別に用意した4件を使います。訓練の10と14を平均すると、予測値は12 kWhです。検証の9と16に対して同じ12 kWhを使うと、絶対誤差は3と4 kWh、MAEは3.5 kWhです。
 
 **注意：平均による一定予測はMAEを最小にするとは限りません。** 今回は第9回以降との比較の出発点として平均を使います。また、検証MAEが訓練MAEより必ず大きいわけではありません。
 
