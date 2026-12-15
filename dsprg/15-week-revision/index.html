@@ -10,11 +10,12 @@
 <h2
 id="月19日第15週-前回の自分の答案からどこを直せばよい">1月19日・第15週　前回の自分の答案から、どこを直せばよい？</h2>
 <p>前回保存したweek14の2本と、返却された項目別コメントを開きます。一つ直して再実行したところでいったん止め、何が変わったかを確かめます。</p>
+<p><strong>提出先はClassroomの第14・15週「後半総合演習」フォームです。第15週専用フォームはありません。提出済みの人は修正版を、未提出の人は初回版を提出します。</strong></p>
 </div>
 <audio controls src="./voiceovers/slide_01.mp3" type="audio/mpeg" preload="none">
 </audio>
 <aside class="notes">
-新しいコードを書き起こす必要はありません。初回提出が済んだ人は提出版を使います。まだ着手できていない人には、第14週と同じひな形と課題案内があります。すでに通った項目のコードを保存してから変更すると、直したところを追いやすくなります。
+新しいコードを書き起こす必要はありません。提出済みの人は第14週と同じフォームへ修正版を再提出します。まだ提出していない人も同じフォームへ初回提出します。すでに通った項目のコードを保存してから変更すると、直したところを追いやすくなります。
 </aside>
 </section>
 <section class="slide level1">
@@ -60,14 +61,14 @@ Codeの左下がWSLのDSProg2026であることと、最上位フォルダーが
 <p><strong>未着手・起動できない</strong> →
 workとファイルの場所を確認。<br />
 <strong>一部の点が取れた</strong> →
-例：<code>python: selection 5/10</code>
-は「Pythonの行選択が10点中5点」。続く文を読み、スライド6へ。返却文の読み方はスライド13で確認できます。</p>
+まずスライド13で返却文を読みます。項目ごとの再開先は
+selection→6、baseline→9、regression→10、mae→11、conclusion→12。</p>
 <p><strong>全項目を確認済み</strong> → 手計算と提出版の照合へ。</p>
 </div>
 <audio controls src="./voiceovers/slide_04.mp3" type="audio/mpeg" preload="none">
 </audio>
 <aside class="notes">
-途中から参加した人も同じ課題を完成させます。元のコードがある人は、そのファイルに配布ZIPを展開して上書きしないでください。未着手の人だけ、新しい場所に展開したweek14フォルダーをwork/exercisesへ置きます。まず片方を最後まで動かし、次にもう一方で同じ行を確認します。
+途中から参加した人も同じ課題を完成させます。部分点の人は返却文の言語と項目を確認し、対応するスライドに進みます。元のコードがある人は、配布ZIPを展開して上書きしないでください。未着手の人だけ、新しい場所に展開したweek14フォルダーをwork/exercisesへ置きます。
 </aside>
 </section>
 <section class="slide level1">
@@ -91,13 +92,13 @@ Codeで開いた最上位がworkか確認。Pythonはcompare.py、Rはcompare.R�
 <div class="slide-body">
 <h2 id="selection-を直す-件数とidの両方を見る">selection
 を直す　件数とIDの両方を見る</h2>
-<p>selectionが5/10で、maeが15/15なら、まずCHECKのIDを元CSVのsplitと照合します。</p>
-<p>検証20件に直すとPREDとMAEは変わります。maeの式はそのまま再実行し、CHOICEが新しい大小関係に合うか確かめます。勝つ方法が前と同じ場合もあります。</p>
+<p>selectionが5/10なら、続く返却文を読みます。「訓練行は一致」ならCHECK、「検証行は一致」ならTRAINのIDを元CSVのsplitと照合します。</p>
+<p>例えばmaeが15/15なら、その式はすぐに書き直さず再実行し、BASE・PRED・MAEとCHOICEを確かめます。行選択を直すと値が変わることがあります。</p>
 </div>
 <audio controls src="./voiceovers/slide_06.mp3" type="audio/mpeg" preload="none">
 </audio>
 <aside class="notes">
-E004は元CSVのsplitがvalidationです。まずCSV上の該当行を見つけます。TRAINにあるならtrainを作る式、CHECKに足りないならcheckを作る式を見ます。行を並べ替えても、IDと電力量と時間を同じ行に保てば比較できます。列を別々に並べ替えると予測と実測の対応が壊れます。
+selectionの5点が訓練と検証のどちらかは、点数だけで決めず、続く文で確かめます。E004は元CSVのsplitがvalidationです。TRAINにあるならtrainを作る式、CHECKに足りないならcheckを作る式を見ます。行を並べ替えても、IDと電力量と時間を同じ行に保てば比較できます。
 </aside>
 </section>
 <section class="slide level1">
@@ -179,12 +180,12 @@ lenは行の数、nrowも表の行数を返します。件数が正しくても�
 <tbody>
 <tr>
 <td>7/15</td>
-<td>直線側：予測にpredictedを使う</td>
+<td>直線側：predictedとの差→絶対値→平均</td>
 <td>18／16</td>
 </tr>
 <tr>
 <td>8/15</td>
-<td>平均側：予測にaverageを使う</td>
+<td>平均側：averageとの差→絶対値→平均</td>
 <td>17／15</td>
 </tr>
 <tr>
@@ -200,7 +201,7 @@ lenは行の数、nrowも表の行数を返します。件数が正しくても�
 <audio controls src="./voiceovers/slide_11.mp3" type="audio/mpeg" preload="none">
 </audio>
 <aside class="notes">
-電卓で引き算、絶対値、平均の順に計算します。平均予測のMAEの手順が正しくても、直線側の引き算で平均予測をもう一度使っていることがあります。二つの式で何が同じか、何をaverageからpredictedに替えるか印をつけましょう。
+電卓で引き算、絶対値、平均の順に計算します。平均予測のMAEが正しくても、直線側で引く値や絶対値を取る位置が違うことがあります。直した後は両方のMAEを再表示し、平均側は左、直線側は右に出るか確かめます。
 </aside>
 </section>
 <section class="slide level1">
@@ -278,10 +279,8 @@ id="部分点ありは何ができたということ">「部分点あり」は�
 <h2
 id="最新版を同じフォームに再提出する">最新版を同じフォームに再提出する</h2>
 <ol type="1">
-<li>両方を保存して先頭から実行。<br />
-</li>
-<li>第14・15週の同じフォームに両方の全文を貼る。<br />
-</li>
+<li>両方を保存して先頭から実行。</li>
+<li>Classroomに掲載された第14・15週「後半総合演習」の同じフォームに、両方の全文を貼る。</li>
 <li>送信完了を確認し、提出版をworkに残す。</li>
 </ol>
 </div>

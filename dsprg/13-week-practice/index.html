@@ -196,12 +196,14 @@ DはCHECKの二つ目、PREDの二つ目は16なので、絶対誤差は2です�
 kWhです。初めて見る設備で試すと、誤差はどうなると思いますか。</p>
 <p><code># 変更①</code>（Python 6行目、R 4行目）のcheckの条件だけを
 <code>"train"</code> から <code>"validation"</code>
-へ。保存・実行後、配布順のCHECKは先頭E004の20件です。二つのMAEを変更前と比べましょう。</p>
+へ。保存・実行後、配布順のCHECKは先頭E004の20件です。E004に対応するPREDは約27.5130
+kWhです。</p>
+<p>二つのMAEを変更前と比べ、両言語ではそれぞれ小数第4位に丸めて照合しましょう。</p>
 </div>
 <audio controls src="./voiceovers/slide_10.mp3" type="audio/mpeg" preload="none">
 </audio>
 <aside class="notes">
-チェック用の行を選ぶ条件だけをvalidationに変えます。trainまで変えると、元の学習の材料も変わります。まず未変更でTRAINとCHECKの最初のIDを見比べ、変更後にもう一度比較します。表示が変わらなければ、保存したファイルと実行したファイルが同じかを見ます。
+チェック用の行を選ぶ条件だけをvalidationに変えます。trainまで変えると、元の学習の材料も変わります。変更後はCHECKの先頭E004と同じ位置のPREDが約27.5130かを見ます。MAEの左と右も両言語でそれぞれ比べます。表示が変わらなければ、保存したファイルと実行したファイルが同じかを見ます。
 </aside>
 </section>
 <section class="slide level1">

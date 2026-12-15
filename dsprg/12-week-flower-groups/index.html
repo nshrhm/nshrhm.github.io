@@ -10,6 +10,7 @@
 <h2
 id="月22日第12週-名前を隠した花をどう分けよう">12月22日・第12週　名前を隠した花を、どう分けよう？</h2>
 <p>花の名前を見ずに、花弁の長さと幅だけで仲間を探します。今日は群数を指定する人も、結果に名前を付ける人も皆さんです。</p>
+<p><strong>今日は提出フォームへの提出はありません。授業内で図を見せて説明します。</strong></p>
 </div>
 <audio controls src="./voiceovers/slide_01.mp3" type="audio/mpeg" preload="none">
 </audio>
@@ -43,7 +44,7 @@ Codeの左下がWSLのDSProg2026であることと、最上位フォルダーが
 <h2 id="今日の進め方と合流地点">今日の進め方と合流地点</h2>
 <p><strong>終了時の目安</strong>　2群と3群の図、群別の件数と平均。</p>
 <p>準備10分 → 小例と予想15分 → 両言語で実行25分 → 自分で変更20分 →
-照合・提出または共有20分。</p>
+照合・共有20分。</p>
 </div>
 <audio controls src="./voiceovers/slide_03.mp3" type="audio/mpeg" preload="none">
 </audio>
@@ -251,12 +252,13 @@ Pythonの群番号は通常0から、Rは1から始まります。凡例の同�
 <div class="slide-body">
 <h2 id="境目に近い点を一つ選ぼう">境目に近い点を一つ選ぼう</h2>
 <p><img class="scientific-figure" src="images/groups.png" alt="同じ座標を使った元の散布図と3群の比較" style="display:block;max-height:295px;max-width:90%;margin:0 auto" /></p>
-<p>2群のときに同じ色だった場所を一つ指します。3群にしたとき、その近くの点がどう分かれたか説明できますか。</p>
+<p>自分の <code>flowers-2.png</code> と <code>flowers-3.png</code>
+の右側を見比べます。2群で同じ色だった場所が、3群ではどう分かれましたか。</p>
 </div>
 <audio controls src="./voiceovers/slide_14.mp3" type="audio/mpeg" preload="none">
 </audio>
 <aside class="notes">
-色が変わった点を眺める前に、左右の図の軸の範囲が同じかを確認します。端に離れていた集まりと、中央付近で隣り合う集まりを比べます。どちらがきれいに見えるかは人によって違ってよく、kを3にした事実だけで3群が正しいとは決まりません。
+このスライドの左側は色分け前で、2群の図ではありません。自分の2群と3群の画像の右側を見比べ、先に軸と目盛りを確認します。端に離れていた集まりと、中央付近で隣り合う集まりを比べます。kを3にした事実だけで3群が正しいとは決まりません。
 </aside>
 </section>
 <section class="slide level1">
@@ -271,13 +273,13 @@ id="実験をもう一つ-長さと幅を選び直す">実験をもう一つ　�
 <li>Python 7行目・R 2行目のfeaturesの中身を、順に
 <code>"sepal_length_cm"</code>、<code>"sepal_width_cm"</code>
 に替えます。</li>
-<li>kを2に戻して実行します。新しい図の横軸と縦軸は、花のどの部分を測っていますか？</li>
+<li>kを2に戻し、境目が花弁の場合と似るか予想してから実行します。軸と境目を保存した花弁の図と比べましょう。</li>
 </ol>
 </div>
 <audio controls src="./voiceovers/slide_15.mp3" type="audio/mpeg" preload="none">
 </audio>
 <aside class="notes">
-sepalはがく片です。長さと幅に使う二つの列を両方切り替えると、同じ花でも座標が変わります。元の図を別名で控えてから試し、群数を固定して、入力の特徴だけが変わった条件を作ります。比較する対象が何かを一度に一つにすると、結果の違いに理由をつけやすくなります。
+sepalはがく片です。長さと幅に使う二つの列を両方切り替えると、同じ花でも座標が変わります。元の図を別名で控え、群数を固定して、境目がどう変わるか予想してから実行します。軸が何を測っているかも比べましょう。
 </aside>
 </section>
 <section class="slide level1">
