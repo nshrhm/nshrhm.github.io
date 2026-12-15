@@ -1,0 +1,148 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>稼働時間から電力量を予測しよう｜DSプログラミング入門 11</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f8;color:#142e47;font:17px/1.65 system-ui,"Yu Gothic",sans-serif}main{max-width:1190px;margin:auto;padding:20px 3%}header,nav,.row,.keys{display:flex;align-items:center;justify-content:space-between;gap:8px}header{color:#006e68;font-size:14px;font-weight:750;letter-spacing:.07em}h1{font-size:clamp(24px,3vw,36px);margin:6px 0}p{margin:6px 0 12px}button{font:inherit;font-weight:650;cursor:pointer;border:1px solid #c1d2de;color:#163550;background:white;padding:7px 14px;border-radius:9px}button:hover{background:#e1f4f1}button[aria-pressed=true],#next{background:#123955;color:white;border-color:#123955}nav{margin:16px 0 12px}nav button,.keys button{flex:1}section{display:grid;grid-template-columns:1.6fr 1fr;background:white;border:1px solid #d4e0e8;border-radius:16px;overflow:hidden}article,aside{padding:20px}article{min-width:0}aside{background:#e5f3f0;display:flex;flex-direction:column;gap:10px}h2{font-size:21px;margin:0}svg{display:block;width:100%;margin:auto;max-height:43vh}svg text{fill:#29465d;font:16px system-ui}small,.legend{font-size:14px;color:#425c72}.legend{display:flex;gap:14px;flex-wrap:wrap;font-weight:bold}.red{color:#bd3829}.teal{color:#00665d}output{font-size:26px;font-weight:bold}input{width:100%;accent-color:#007569;cursor:pointer;margin:0;height:26px}.answer{background:white;border-radius:10px;padding:12px 16px}.number{font-size:35px;font-weight:800;line-height:1.35}.keys button{padding:5px}#next{margin-top:auto}#story{min-height:3.3em}#hint{font-size:15px}details{margin-top:12px;padding:10px 16px;background:white;border-radius:10px}summary{cursor:pointer;font-weight:bold}code{overflow-wrap:anywhere;color:#00665d}button:focus-visible,input:focus-visible{outline:3px solid #e28a14} [hidden]{display:none!important}
+@media(max-width:810px){section{display:block}nav button{font-size:14px;padding:8px 2px}article,aside{padding:12px}body{font-size:16px}svg{max-height:none}.legend{gap:8px;font-size:12px}header{font-size:12px}svg text{font-size:20px}main{padding:12px 3%}}
+@media(min-width:811px) and (max-height:820px){main{padding-top:8px}aside,article{padding:14px}aside{gap:6px}nav{margin:8px 0}body{font-size:16px}.answer{padding:7px 12px}h1{font-size:29px;margin:0}} </style>
+<main><header>DSプログラミング入門　/　WEEK 11 <button id="reset">最初に戻る</button></header>
+<h1>設備を動かすと、何 kWh 使う？</h1>
+<p>電力計を見る前に、過去の記録から消費電力量を予想しよう。青い丸は設備の記録１件。右ほど長く動き、上ほど電気を多く使った。</p>
+<nav><button>① 前回の平均</button><button>② 単回帰で予測</button><button>③ 実測と比べる</button></nav>
+<section><article><div class="legend"><span style="color:#266ca6">● 実測 60件</span><span id="lineKey"></span><span class="red">✕ 予測</span><span id="extra"></span></div>
+<svg viewBox="0 0 600 370" role="img" aria-label="稼働時間と消費電力量の散布図"></svg>
+<div id="hint"></div></article>
+<aside><h2 id="question"></h2><div id="story"></div>
+<div class="row"><label for="hours">稼働時間</label><output id="time"></output></div>
+<input type="range" min="1" max="8" step=".1" value="2" id="hours">
+<div class="keys"><button>2時間</button><button>3時間</button><button>5時間</button><button>7時間</button></div>
+<div class="answer" aria-live="polite"><b class="red">✕ 予測した電力量</b><div class="number red"><span id="value"></span> <small>kWh</small></div><div id="formula"></div></div>
+<div id="feedback"></div><button id="next"></button></aside></section>
+<details><summary>単回帰分析って何？　「学習」と「予測」をコードで見分けよう</summary>
+<p><b>単回帰分析</b>は、１つの手がかり（稼働時間）と、知りたい数値（消費電力量）の関係を調べる方法。今回はその関係を１本の直線で表す。</p>
+<p><b>① 学習</b>　80件のうち訓練用の60件を使う。各丸と直線の縦の差を二乗し、その合計が最も小さくなるように切片と傾きを決める。残りの20件は後で確かめるために取っておく。<br>
+Python　<code>model.fit(x, y)</code><br>R　<code>lm(energy_kwh ~ operating_hours, data = train)</code></p>
+<p><b>② 予測</b>　求めた直線に時間を代入する。切片は直線を0時間まで延ばした高さ。傾きは1時間長くしたときの予測の増分。時間を変えても直線は同じ。<br>
+Python　<code>model.predict(queries[["operating_hours"]])</code><br>R　<code>predict(model, newdata = queries)</code></p>
+<p><b>実習に戻ろう</b>　predict.py の20行目を <code>[3, 5, 7]</code>、predict.R の17行目を <code>c(3, 5, 7)</code> に変更するのは、それぞれ時間の並びの部分だけ。保存して実行し、HOURS の5に対応する PRED を電卓で確かめよう。</p></details>
+<small>第11週 配布データ equipment.csv 使用　／　表示は四捨五入、計算は丸める前の値を使用</small></main>
+<script>
+const rows=`id,operating_hours,throughput_units,energy_kwh,split
+E001,5.5,36,27.52,train
+E002,1.4,62,22.14,train
+E003,7.8,32,37.44,train
+E004,3.7,26,20.72,validation
+E005,4.8,116,37.42,validation
+E006,4.1,24,23.88,train
+E007,2.8,37,18.84,train
+E008,7.3,100,43.7,train
+E009,5.2,72,33.74,train
+E010,1.4,36,14.22,train
+E011,3.6,29,25.18,validation
+E012,4.1,72,30.34,train
+E013,3.4,111,32.92,validation
+E014,4.8,59,27.48,validation
+E015,4.1,92,29.24,validation
+E016,7.5,87,41.14,train
+E017,7.9,91,44.52,validation
+E018,5.5,48,29.06,train
+E019,6.6,78,37.36,validation
+E020,4.8,94,31.78,train
+E021,2.8,33,18.86,validation
+E022,6.5,58,34.46,train
+E023,8.0,43,39.96,train
+E024,4.9,47,29.64,train
+E026,2.9,113,32.96,train
+E027,3.5,23,18.56,validation
+E028,1.9,20,15.3,validation
+E029,5.1,58,32.06,train
+E030,5.2,85,31.3,train
+E031,8.0,108,47.66,train
+E032,7.0,78,37.26,train
+E034,3.9,55,26.4,train
+E036,7.2,103,43.76,train
+E037,2.1,25,18.8,train
+E038,4.6,109,33.48,train
+E039,5.9,23,28.36,train
+E040,1.0,20,14.1,train
+E041,4.0,111,36.22,train
+E042,7.3,69,40.58,train
+E043,7.9,41,37.12,train
+E044,5.2,92,32.44,train
+E045,1.7,114,24.48,train
+E046,6.7,93,40.26,train
+E047,4.1,118,32.66,train
+E048,3.9,68,28.86,validation
+E050,7.6,77,41.84,train
+E051,6.0,43,33.06,train
+E052,1.3,119,27.48,train
+E054,5.7,35,26.7,train
+E055,4.4,68,28.66,validation
+E057,4.3,116,32.12,train
+E059,2.6,76,21.92,train
+E060,2.0,35,17.4,validation
+E062,3.7,24,22.08,train
+E063,7.2,78,40.76,train
+E064,4.1,72,31.54,train
+E065,3.2,24,22.48,validation
+E066,7.9,88,41.46,train
+E067,7.5,107,44.74,train
+E069,5.4,110,34.9,validation
+E070,2.0,91,26.62,train
+E071,3.2,112,32.34,train
+E072,7.2,114,44.78,train
+E073,7.9,51,38.62,train
+E074,2.2,22,17.04,train
+E075,2.1,94,25.98,train
+E077,2.1,77,26.24,train
+E078,5.2,60,31.4,train
+E081,7.9,50,39.1,train
+E082,6.1,24,29.88,validation
+E083,7.7,65,37.5,validation
+E084,2.3,69,21.38,train
+E086,2.0,52,21.04,train
+E087,5.4,94,33.78,train
+E089,1.8,62,17.84,train
+E090,4.2,20,23.9,train
+E092,7.2,103,40.46,validation
+E094,2.0,53,21.86,train
+E098,7.9,79,40.78,train
+E099,5.1,101,34.32,validation
+`.trim().split('\n').slice(1).map(s=>{let [id,x,_,y,g]=s.trim().split(',');return {id,x:+x,y:+y,g}})
+const train=rows.filter(r=>r.g==='train'),test=rows.find(r=>r.id==='E004'),avg=f=>train.reduce((s,r)=>s+f(r),0)/train.length,m=avg(r=>r.y),mx=avg(r=>r.x),b=avg(r=>(r.x-mx)*(r.y-m))/avg(r=>(r.x-mx)**2),a=m-b*mx
+const $=id=>document.getElementById(id),tabs=[...document.querySelectorAll('nav button')],slider=$('hours'),keys=[...document.querySelectorAll('.keys button')],svg=document.querySelector('svg'),X=x=>56+x*58,Y=y=>318-y*5.6,F=x=>x.toFixed(2)
+let stage=0,reveal=false,previous=2
+function draw(){
+let x=+slider.value,y=stage?a+b*x:m,check=stage===2
+$('time').textContent=x.toFixed(1)+' 時間'
+$('value').textContent=F(y)
+$('formula').innerHTML=stage?'切片 ＋ 傾き × 時間<br>'+a.toFixed(4)+' ＋ '+b.toFixed(4)+' × '+x:'60件の電力量の合計 ÷ 60'
+$('feedback').innerHTML=check?(reveal?'<b>◆ 実測 '+test.y+' kWh</b><br>実測 − 予測 ＝ '+F(test.y-y)+' kWh<br>予測が '+F(y-test.y)+' kWh 大きかった。１件だけで全体の良さは決められるかな？':'予測より多い？ 少ない？<br>電力計を見る前に考えよう。'):stage?'1時間長くすると、予測は約 <b>3.29 kWh</b> 増える。':'2時間と7時間を押してみよう。予測は変わった？'
+keys.forEach(k=>k.setAttribute('aria-pressed',parseFloat(k.textContent)===x))
+$('extra').textContent=check&&reveal?'◆ E004 の実測':stage?'┄ 前回の平均':''
+$('lineKey').textContent=stage?'━ 回帰直線':'━ 平均'
+let L=(x1,y1,x2,y2,c,w=1,d='')=>'<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+c+'" stroke-width="'+w+'" stroke-dasharray="'+d+'"/>',T=(x,y,t,align='middle')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+align+'">'+t+'</text>'
+let s=T(8,22,'消費電力量（kWh）','start')+T(570,365,'稼働時間（時間）','end')
+for(let i=0;i<=50;i+=10)s+=L(56,Y(i),578,Y(i),'#d7e3eb')+T(40,Y(i)+6,i,'end')
+for(let i=0;i<=9;i++)s+=L(X(i),38,X(i),318,'#e6edf3')+T(X(i),340,i)
+for(let r of train)s+='<circle cx="'+X(r.x)+'" cy="'+Y(r.y)+'" r="5" fill="#3079b7" fill-opacity=".75"><title>'+r.id+'　'+r.x+'時間　'+r.y+' kWh</title></circle>'
+s+=L(56,Y(m),578,Y(m),stage?'#778995':'#103853',stage?2:3,stage?'7 5':'')
+if(stage)s+=L(56,Y(a),578,Y(a+b*9),'#103853',3.5)
+let u=X(x),v=Y(y)
+s+=L(u,318,u,v,'#c3392a',2,'5 4')+L(56,v,u,v,'#c3392a',1.5,'5 4')
+if(check&&reveal){let z=Y(test.y);s+=L(u,v,u,z,'#a15c00',4)+'<path fill="#a15c00" d="M'+u+' '+(z-9)+'l9 9 -9 9 -9 -9Z"/>'+T(u+14,z+18,'E004','start')}
+for(let c of ['white','#bf3828'])for(let k of [-1,1])s+=L(u-9,v-k*9,u+9,v+k*9,c,c==='white'?9:5)
+svg.innerHTML=s;svg.setAttribute('aria-label','訓練60件。'+x+'時間の予測は'+F(y)+' kWh。'+$('extra').textContent)
+}
+function show(i){
+if(stage!==2)previous=+slider.value
+stage=i;reveal=false;slider.value=i===2?test.x:previous
+tabs.forEach((t,j)=>t.setAttribute('aria-pressed',i===j))
+slider.hidden=document.querySelector('.keys').hidden=i===2
+$('question').textContent=['時間が分からないとしたら？','時間を手がかりにしよう','赤い×は必ず当たる？'][i]
+$('story').textContent=['前回は、過去60件の平均を答えた。どの設備にも同じ値を使うと、予測の線は水平になる。','単回帰分析では、１つの手がかりから数値を予測する。今回は60件に直線を当てはめ、時間を入れて高さを読む。','直線を決めるときに使わなかった設備 E004 を調べよう。稼働時間は3.7時間。'][i]
+$('hint').innerHTML=['<b>図の読み方</b>　たとえば E001 は右へ5.5時間、上へ27.52 kWh の青い丸。青い丸全体は右に行くほどどうなる？','<b>赤い×を追おう。</b>　下の時間から上へ進み、直線にぶつかったら左へ。5時間の予測は、3時間と7時間の予測のちょうど真ん中かな？','<b>赤い×は式から計算した値。</b>　だから必ず直線上にある。予測が当たったかどうかは、実際に測った値と比べて初めて分かる。'][i]
+$('next').textContent=['同じ時間で単回帰を試す →','実測と比べる →','電力計を見る'][i];draw()
+}
+tabs.forEach((t,i)=>t.onclick=()=>show(i));keys.forEach(k=>k.onclick=()=>{slider.value=parseFloat(k.textContent);draw()});slider.oninput=draw
+$('reset').onclick=()=>{previous=slider.value=2;document.querySelector('details').open=false;show(0)}
+$('next').onclick=()=>{if(stage<2)show(stage+1);else if(!reveal){reveal=true;draw();$('next').textContent='5時間の予測に戻る'}else{previous=5;show(1)}};show(0)
+</script></html>
