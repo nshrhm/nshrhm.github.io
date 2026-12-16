@@ -48,6 +48,11 @@
         td,th {text-align:center; padding:.3rem .65rem; border:1px solid #99aaa8}
         td.changed {background:#fbe9bd; font-weight:700}
         .reading {font-size:1.25rem; font-weight:700; background:#ecf5f3; border:2px solid #24695f; border-radius:.5rem; padding:.5rem .9rem; display:inline-block}
+        #treasure {display:flex; align-items:center; flex-wrap:wrap; gap:.5rem; padding:.65rem; background:#edf6f4; border-radius:.6rem; color:#16324f; font-weight:bold}
+        #treasure svg {width:3rem; height:3rem}
+        #coins {display:grid; grid-template-columns:repeat(5,1.35rem); gap:.12rem}
+        #coins svg {width:1.35rem; height:1.35rem}
+        #coins:empty {display:none}
     </style>
 </head>
 <body>
@@ -114,9 +119,30 @@
         </label>
     </section>
     <section id="reward" hidden>
-        <h2>分かれ道とQ表</h2>
-        <p>入口で左なら4点で終了。右なら0点で分岐に着きます。分岐で左なら0点、右なら10点で終了です。左右を自分で選んで、学習する側に経験させましょう。</p>
-        <label>予想：右→右で10点を受け取ると、どのマスがいくつに変わる？
+        <h2>宝探しの分かれ道とQ表</h2>
+        <p>金貨をできるだけ多く集めましょう。金貨1枚で1点。ロボットには、開けた箱の中身だけが分かります。宝箱を一つ開けたら終了です。</p>
+        <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+            <defs>
+              <g id="bot" stroke="#16324f" stroke-width="3" stroke-linejoin="round">
+                <path d="M0-20V-34M-15 16v12m30-12v12" stroke-width="7"/>
+                <circle cy="-34" r="5" fill="#ffce61"/>
+                <rect x="-31" y="-22" width="62" height="45" rx="13" fill="#80d6c8"/>
+                <rect x="-23" y="-14" width="46" height="24" rx="9" fill="#16324f"/>
+                <path d="M-10-6v8M10-6v8" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+              </g>
+              <g id="box" stroke="#723c21" stroke-width="3" stroke-linejoin="round">
+                <path d="M-32 0v-21q0-9 9-9h46q9 0 9 9V0" fill="#cc743a"/>
+                <path d="M-26 0v-22h52V0" fill="#69392c"/>
+                <path d="M-36-4h72l-5 30h-62Z" fill="#dd8743"/>
+                <path d="M-36-4h72v8h-72ZM-6 1H6v13H-6Z" fill="#ffcf66"/>
+              </g>
+              <g id="gold">
+                <circle r="10" fill="#ffc941" stroke="#a9610e" stroke-width="2"/>
+                <path d="M-6 0a6 6 0 0 1 6-6" stroke="#fff3aa" stroke-width="3" fill="none"/>
+              </g>
+            </defs>
+        </svg>
+        <label>予想：右→右と進んだら、金貨は何枚？　Q表のどのマスがいくつに変わる？
             <textarea id="reward-prediction" rows="1"></textarea>
         </label>
         <div class="controls">
@@ -124,6 +150,14 @@
             <button type="button" id="right" class="primary">右</button>
             <button type="button" id="next">次の試行</button>
             <button type="button" data-reset="reward">最初に戻す</button>
+        </div>
+        <div id="treasure" aria-hidden="true">
+            <svg viewBox="-40 -40 80 80"><use href="#bot"/></svg>
+            入口
+            <span id="route"></span>
+            <svg id="chest" viewBox="-40 -40 80 80"><use href="#box"/></svg>
+            <span id="coins"></span>
+            <span id="loot"></span>
         </div>
         <output id="reward-result" aria-live="polite"></output>
         <table>
@@ -133,7 +167,7 @@
         </table>
         <p id="update-line"></p>
         <p>得点（報酬の列）は実際に受け取った結果、Q表は次に選ぶための見積もりです。終了なら今回の目標はその一手の報酬。途中なら、その報酬に「行き先の場面の高い方の見積もり × 0.9」を足します。選んだマスだけ、目標との差の半分を取り込みます。</p>
-        <p>「次の試行」はQ表を持ったまま入口へ戻ります。「最初に戻す」はQ表も0に戻します。</p>
+        <p>「次の試行」では各箱の金貨を元に戻し、Q表を持ったまま入口へ戻ります。「最初に戻す」はQ表も0に戻します。</p>
         <label>説明：二回目に入口で右を選んだとき、報酬とQ値はどうなりましたか。
             <textarea id="reward-reason" rows="2"></textarea>
         </label>
@@ -239,7 +273,21 @@
         get('left').disabled = get('right').disabled = done;
         get('next').disabled = !done;
         const total = rewards.reduce((sum,n) => sum+n,0);
-        get('reward-result').textContent = '試行 '+trial+'　現在：'+(done ? '終了' : names[place])+'。経路：'+(actions.join('→') || '未選択')+'。報酬の列：'+(rewards.join(' → ') || 'まだありません')+'。合計 '+total+' 点。';
+        const finding = !done ? (last ? '通路に金貨はありません。次の分岐です。' : 'まず左右を選びましょう。')
+            : total ? '宝箱から金貨'+total+'枚を獲得！' : '宝箱は空でした。金貨0枚です。';
+        get('route').textContent = actions.map((move,i) =>
+            '→ '+move+' → '+(i===0 && move==='右' ? '分岐' : '宝箱')).join(' ');
+        get('chest').style.display = done ? 'block' : 'none';
+        get('coins').replaceChildren(...Array.from({length:total}, () => {
+            const coin = document.createElementNS('http://www.w3.org/2000/svg','svg');
+            coin.setAttribute('viewBox','-12 -12 24 24');
+            const symbol = document.createElementNS(coin.namespaceURI,'use');
+            symbol.setAttribute('href','#gold');
+            coin.append(symbol);
+            return coin;
+        }));
+        get('loot').textContent = done ? '金貨 '+total+' 枚' : last ? '通路（0枚）' : '';
+        get('reward-result').textContent = '試行 '+trial+'　現在：'+(done ? '終了' : names[place])+'。経路：'+(actions.join('→') || '未選択')+'。報酬の列：'+(rewards.join(' → ') || 'まだありません')+'。合計 '+total+' 点。'+finding;
         get('q-table').replaceChildren(...q.map((row,i) => {
             const tr = document.createElement('tr');
             const label = document.createElement('th');
