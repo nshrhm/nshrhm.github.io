@@ -1,25 +1,36 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 206" role="img" aria-labelledby="title">
-<title id="title">車Aは1、Bは2、Cは5。進行方向は右。</title>
-<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="none" stroke="#28645e" stroke-width="1.2"/></marker></defs>
-<g font-family="sans-serif" fill="#16324f" stroke-linejoin="round">
-<text x="266" y="29" text-anchor="middle" font-size="20" font-weight="500">1</text>
-<text x="373" y="29" text-anchor="middle" font-size="20" font-weight="500">2</text>
-<text x="480" y="29" text-anchor="middle" font-size="20" font-weight="500">3</text>
-<text x="587" y="29" text-anchor="middle" font-size="20" font-weight="500">4</text>
-<text x="694" y="29" text-anchor="middle" font-size="20" font-weight="500">5</text>
-<text x="801" y="29" text-anchor="middle" font-size="20" font-weight="500">6</text>
-<text x="116" y="83" text-anchor="middle" font-size="27" font-weight="700">いま</text>
-<rect x="220" y="45" width="93" height="56" rx="8" fill="#fce9bb" stroke="#587287" stroke-width="2"/>
-<text x="266" y="82" text-anchor="middle" font-size="27" font-weight="700">A</text>
-<rect x="327" y="45" width="93" height="56" rx="8" fill="#fce9bb" stroke="#587287" stroke-width="2"/>
-<text x="373" y="82" text-anchor="middle" font-size="27" font-weight="700">B</text>
-<rect x="434" y="45" width="93" height="56" rx="8" fill="#f6f8fa" stroke="#587287" stroke-width="2"/>
-<text x="480" y="82" text-anchor="middle" font-size="27" font-weight="700">・</text>
-<rect x="541" y="45" width="93" height="56" rx="8" fill="#f6f8fa" stroke="#587287" stroke-width="2"/>
-<text x="587" y="82" text-anchor="middle" font-size="27" font-weight="700">・</text>
-<rect x="648" y="45" width="93" height="56" rx="8" fill="#fce9bb" stroke="#587287" stroke-width="2"/>
-<text x="694" y="82" text-anchor="middle" font-size="27" font-weight="700">C</text>
-<rect x="755" y="45" width="93" height="56" rx="8" fill="#f6f8fa" stroke="#587287" stroke-width="2"/>
-<text x="801" y="82" text-anchor="middle" font-size="27" font-weight="700">・</text>
-<text x="532" y="165" text-anchor="middle" font-size="25" font-weight="500">進行方向 →　　6の次は1</text></g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 174" role="img" aria-labelledby="title">
+<title id="title">一方通行の道路。右に進み、6の次は1</title>
+<defs>
+  <g id="road">
+    <path d="M166 0H1006v72H166Z" fill="#374b60"/>
+    <path d="M166 5H1006M166 67H1006" stroke="white" stroke-width="3"/>
+    <path d="M306 10v52M446 10v52M586 10v52M726 10v52M866 10v52" stroke="#c2cfdb" stroke-width="3" stroke-dasharray="8 6"/>
+    <path d="M1018 36h42m-16-16 16 16-16 16" fill="none" stroke="#28645e" stroke-width="7"/>
+  </g>
+  <g id="car">
+    <path d="M-34 0v-12h56l12 12" stroke="#101f30" stroke-width="9" stroke-dasharray="14 38"/>
+    <path d="M-50 8v-15q0-6 7-7l10-1 10-13h34l18 14 16 3q7 2 7 10v9Z" fill="#ffcf69"/>
+    <path d="M10-25l15 12H10ZM-27-13l8-12h7v12Z" fill="#24425a"/>
+    <path d="M44-6h8v7h-8Z" fill="white"/>
+    <g fill="#152739" stroke="#dce7f0" stroke-width="3"><circle cx="-32" cy="8" r="10"/><circle cx="32" cy="8" r="10"/></g>
+  </g>
+</defs>
+<g font-family="sans-serif" font-size="25" font-weight="bold" text-anchor="middle" fill="#16324f">
+  <text x="236" y="24">1</text>
+  <text x="376" y="24">2</text>
+  <text x="516" y="24">3</text>
+  <text x="656" y="24">4</text>
+  <text x="796" y="24">5</text>
+  <text x="936" y="24">6</text>
+  <g transform="translate(0 34)">
+    <text x="80" y="45">いま</text>
+    <use href="#road"/>
+    <g transform="translate(236 41)"><use href="#car"/><text y="6">A</text></g>
+    <g transform="translate(376 41)"><use href="#car"/><text y="6">B</text></g>
+    <g transform="translate(796 41)"><use href="#car"/><text y="6">C</text></g>
+  </g>
+  <path d="M936 110v32H236v-30m-12 13 12-13 12 13" stroke="#28645e" stroke-width="5" fill="none"/>
+  <rect x="468" y="118" width="236" height="52" fill="white"/>
+  <text x="586" y="151" fill="#28645e">6の次は1へ</text>
+</g>
 </svg>
