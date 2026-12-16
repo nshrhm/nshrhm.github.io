@@ -24,8 +24,18 @@
         label {display:block; margin:.9rem 0 .2rem; font-weight:650}
         textarea {width:100%; font:inherit; padding:.4rem; border:1px solid #859996; border-radius:.35rem}
         .road,.room {display:grid; gap:.22rem; max-width:38rem; margin:.35rem 0 .7rem}
-        .road {grid-template-columns:repeat(6,1fr)}
-        .before-start {grid-column:1 / -1}
+        .road {grid-template-columns:repeat(6,minmax(0,1fr)); gap:0; max-width:46rem; margin-bottom:0}
+        .road .cell {border:0; border-radius:0; padding:0; background:transparent}
+        .road small {font-size:1rem; font-weight:bold}
+        .lane {display:grid; place-items:center; position:relative; height:clamp(3rem,6vw,4.7rem); background:#374b60; box-shadow:inset 0 3px #374b60,inset 0 -3px #374b60,inset 0 5px white,inset 0 -5px white}
+        .cell + .cell .lane::before {content:""; position:absolute; left:0; inset-block:7px; border-left:2px dashed #c2cfdb}
+        .lane svg {width:94%; max-height:90%; fill:#16324f; font:bold 28px sans-serif}
+        .blocked .lane::after,.waited .lane::after {content:""; position:absolute; inset:5px 1px; border:3px solid #ffe58c; border-radius:.45rem}
+        .return {position:relative; margin:0 8.333% .85rem; height:1rem; border:solid #28645e; border-width:0 3px 3px; text-align:center; color:#1c5d56}
+        .return::before {content:""; position:absolute; top:2px; left:-7px; width:8px; height:8px; transform:rotate(45deg); border:solid; border-width:3px 0 0 3px}
+        .return span {background:white; padding:0 .6rem; font-weight:bold; font-size:.95rem}
+        #traffic .controls {margin:.65rem 0}
+        #traffic p {margin:.4rem 0}
         .room {grid-template-columns:repeat(5,1fr); max-width:22rem}
         .cell {padding:.2rem; text-align:center; background:#f2f5f6; border:1px solid #b5c4c5; border-radius:.3rem}
         .occupied,.beam {background:#fbe9bd}
@@ -37,8 +47,6 @@
         caption {white-space:nowrap; text-align:left}
         td,th {text-align:center; padding:.3rem .65rem; border:1px solid #99aaa8}
         td.changed {background:#fbe9bd; font-weight:700}
-        .cell.waited {outline:4px dashed #93551a; outline-offset:-4px}
-        .cell.blocked {outline:4px dashed #93551a; outline-offset:-4px; background:#fff3d6}
         .reading {font-size:1.25rem; font-weight:700; background:#ecf5f3; border:2px solid #24695f; border-radius:.5rem; padding:.5rem .9rem; display:inline-block}
     </style>
 </head>
@@ -53,20 +61,36 @@
     </nav>
     <section id="traffic">
         <h2>道路の一手</h2>
-        <p>右向きの環状道路です。6の次は1。各車は今の前のマスを見て、空いていれば一つ進みます。全車が同時に判断します。</p>
-        <label>予想：次に待つのはどの車？
+        <p>一方通行の道路を横に広げ、車1台分ずつ6つのマスに区切りました。車は右へ進み、6の次は1に戻ります。</p>
+        <p>3台とも<strong>動く前に</strong>すぐ前のマスを見ます。空いていれば1マス進み、車がいれば待ちます。全車が決めてから一斉に動くまでが「一手」です。</p>
+        <label>予想：「いまの配置」を見て、次に待つ車を考えましょう。
             <textarea id="traffic-prediction" rows="1"></textarea>
         </label>
-        <strong>一手前（3台が判断に使った配置）</strong>
-        <div id="road-before" class="road"></div>
+        <template id="road-car">
+            <svg viewBox="-60 -37 120 64" aria-hidden="true">
+                <path d="M-34 0v-12h56l12 12" stroke="#101f30" stroke-width="9" stroke-dasharray="14 38"/>
+                <path d="M-50 8v-15q0-6 7-7l10-1 10-13h34l18 14 16 3q7 2 7 10v9Z" fill="#ffcf69"/>
+                <path d="M10-25l15 12H10ZM-27-13l8-12h7v12Z" fill="#24425a"/>
+                <path d="M44-6h8v7h-8Z" fill="white"/>
+                <g fill="#152739" stroke="#dce7f0" stroke-width="3"><circle cx="-32" cy="8" r="10"/><circle cx="32" cy="8" r="10"/></g>
+                <text text-anchor="middle" y="6"></text>
+            </svg>
+        </template>
+        <div id="previous-step" hidden>
+            <strong>一手前（3台が判断に使った配置）　→</strong>
+            <div id="road-before" class="road"></div>
+        </div>
         <strong>いまの配置　進行方向 →</strong>
         <div id="road-now" class="road"></div>
+        <div class="road">
+            <div class="return" style="grid-column:1/-1"><span>6の次は1へ</span></div>
+        </div>
         <div class="controls">
             <button type="button" id="step" class="primary">一手進める</button>
             <button type="button" data-reset="traffic">最初に戻す</button>
         </div>
         <output id="traffic-result" aria-live="polite"></output>
-        <label>説明：待った車の前に、直前まで誰がいましたか。
+        <label>説明：動く前、どの車の前に誰がいましたか？　それでどう動きましたか？
             <textarea id="traffic-reason" rows="2"></textarea>
         </label>
     </section>
@@ -165,19 +189,32 @@
         tile.append(key,value);
         return tile;
     }
+    function drawRoad(id, positions, highlights, kind) {
+        get(id).replaceChildren(...positions.map((car, i) => {
+            const lane = document.createElement('span');
+            lane.className = 'lane';
+            if (car) {
+                const icon = get('road-car').content.firstElementChild.cloneNode(true);
+                icon.querySelector('text').textContent = car;
+                lane.append(icon);
+            }
+            const tile = cell(String(i+1), lane, highlights.includes(i) ? kind : '');
+            tile.setAttribute('role','img');
+            tile.setAttribute('aria-label',(i+1)+'番、'+(car ? '車'+car : '空き'));
+            return tile;
+        }));
+    }
     function renderRoad() {
         const waited = previous ? ['A','B','C'].filter(car => previous.indexOf(car) === road.indexOf(car)) : [];
         const blocked = waited.map(car => (previous.indexOf(car)+1) % previous.length);
-        get('road-now').replaceChildren(...road.map((v,i) => cell(String(i+1),v || '・',(v ? 'occupied' : '')+(waited.includes(v) ? ' waited' : ''))));
-        if (previous) get('road-before').replaceChildren(...previous.map((v,i) => cell(String(i+1),v || '・',(v ? 'occupied' : '')+(blocked.includes(i) ? ' blocked' : ''))));
-        else {
-            const initial = document.createElement('span');
-            initial.className = 'before-start';
-            initial.textContent = '開始前';
-            get('road-before').replaceChildren(initial);
-        }
+        drawRoad('road-now', road, waited.map(car => road.indexOf(car)), 'waited');
+        get('previous-step').hidden = !previous;
+        drawRoad('road-before', previous || [], blocked, 'blocked');
         const positions = ['A','B','C'].map(car => car+'＝'+(road.indexOf(car)+1));
-        const note = previous ? '。待った車：'+(waited.join('、') || 'なし')+'（点線）。上段の点線のマスが、その車の前でした。' : '';
+        const reasons = waited.map((car,i) => car+'が見た'+(blocked[i]+1)+'番には'+previous[blocked[i]]+'がいました。');
+        const note = !previous ? '。まず、Aのすぐ前を見てみましょう。'
+            : waited.length ? '。待った車：'+waited.join('、')+'。'+reasons.join('')+'黄色い枠は、上段が判断のときに見たマス、下段が待った車です。'
+            : '。待った車：なし。動く前、3台ともすぐ前が空いていました。';
         get('traffic-result').textContent = time+'手後　'+positions.join('、')+note;
     }
     function renderRobot() {
