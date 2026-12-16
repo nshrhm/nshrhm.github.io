@@ -1,23 +1,60 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 230" role="img" aria-labelledby="title">
-<title id="title">入口で左は4点で終了。入口で右は0点で分岐へ。分岐で左は0点、分岐で右は10点で終了。</title>
-<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="none" stroke="#28645e" stroke-width="1.2"/></marker></defs>
-<g font-family="sans-serif" fill="#16324f" stroke-linejoin="round">
-<rect x="14" y="84" width="145" height="56" rx="8" fill="#e8f3f2" stroke="#587287" stroke-width="2"/>
-<text x="86.5" y="121" text-anchor="middle" font-size="26" font-weight="700">入口</text>
-<rect x="381" y="132" width="160" height="56" rx="8" fill="#e8f3f2" stroke="#587287" stroke-width="2"/>
-<text x="461.0" y="169" text-anchor="middle" font-size="26" font-weight="700">分岐</text>
-<rect x="381" y="6" width="160" height="56" rx="8" fill="#e8f3f2" stroke="#587287" stroke-width="2"/>
-<text x="461.0" y="43" text-anchor="middle" font-size="26" font-weight="700">終了</text>
-<rect x="783" y="58" width="145" height="56" rx="8" fill="#e8f3f2" stroke="#587287" stroke-width="2"/>
-<text x="855.5" y="95" text-anchor="middle" font-size="26" font-weight="700">終了</text>
-<rect x="783" y="165" width="145" height="56" rx="8" fill="#e8f3f2" stroke="#587287" stroke-width="2"/>
-<text x="855.5" y="202" text-anchor="middle" font-size="26" font-weight="700">終了</text>
-<path d="M163 102 L374 40" fill="none" stroke="#28645e" stroke-width="3" marker-end="url(#arrow)"/>
-<text x="250" y="39" text-anchor="middle" font-size="24" font-weight="500">入口で左　4点</text>
-<path d="M162 118 L374 156" fill="none" stroke="#28645e" stroke-width="3" marker-end="url(#arrow)"/>
-<text x="250" y="179" text-anchor="middle" font-size="24" font-weight="500">入口で右　0点</text>
-<path d="M545 149 L774 87" fill="none" stroke="#28645e" stroke-width="3" marker-end="url(#arrow)"/>
-<text x="640" y="83" text-anchor="middle" font-size="24" font-weight="500">分岐で左　0点</text>
-<path d="M545 166 L774 191" fill="none" stroke="#28645e" stroke-width="3" marker-end="url(#arrow)"/>
-<text x="660" y="219" text-anchor="middle" font-size="24" font-weight="500">分岐で右　10点</text></g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 244" role="img" aria-labelledby="map-title">
+<title id="map-title">解説用の地図。入口で左は金貨4枚。右は通路で0枚。次の分岐で左は空の箱、右は10枚。箱を開けて終了。</title>
+<defs>
+  <g id="bot" stroke="#16324f" stroke-width="3" stroke-linejoin="round">
+    <path d="M0-20V-34M-15 16v12m30-12v12" stroke-width="7"/>
+    <circle cy="-34" r="5" fill="#ffce61"/>
+    <rect x="-31" y="-22" width="62" height="45" rx="13" fill="#80d6c8"/>
+    <rect x="-23" y="-14" width="46" height="24" rx="9" fill="#16324f"/>
+    <path d="M-10-6v8M10-6v8" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+  </g>
+  <g id="box" stroke="#723c21" stroke-width="3" stroke-linejoin="round">
+    <path d="M-32 0v-21q0-9 9-9h46q9 0 9 9V0" fill="#cc743a"/>
+    <path d="M-26 0v-22h52V0" fill="#69392c"/>
+    <path d="M-36-4h72l-5 30h-62Z" fill="#dd8743"/>
+    <path d="M-36-4h72v8h-72ZM-6 1H6v13H-6Z" fill="#ffcf66"/>
+  </g>
+  <g id="gold">
+    <circle r="10" fill="#ffc941" stroke="#a9610e" stroke-width="2"/>
+    <path d="M-6 0a6 6 0 0 1 6-6" stroke="#fff3aa" stroke-width="3" fill="none"/>
+  </g>
+  <marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5 0 10Z" fill="#28645e"/></marker>
+</defs>
+<g font-family="sans-serif" font-weight="bold" font-size="24" fill="#16324f">
+  <g fill="#fff8e7" stroke="#dbb674" stroke-width="2">
+    <rect x="302" y="6" width="268" height="91" rx="16"/>
+    <rect x="715" y="6" width="280" height="91" rx="16"/>
+    <rect x="715" y="146" width="280" height="91" rx="16"/>
+  </g>
+  <g fill="none" stroke="#28645e" stroke-width="5" marker-end="url(#head)">
+    <path d="M104 104L172 52H292"/>
+    <path d="M104 135L172 192H341"/>
+    <path d="M504 173L621 52H705"/>
+    <path d="M504 193H705"/>
+  </g>
+  <g text-anchor="middle">
+    <use href="#bot" x="55" y="111"/>
+    <text x="55" y="174">入口</text>
+    <text x="220" y="39">左</text>
+    <text x="231" y="177">右</text>
+    <text x="245" y="226" font-size="22">通路で 0点</text>
+    <rect x="350" y="157" width="152" height="72" rx="18" fill="#d9f3ec" stroke="#28645e" stroke-width="3"/>
+    <text x="426" y="201">分岐</text>
+    <text x="653" y="39">左</text>
+    <text x="632" y="178">右</text>
+  </g>
+  <use href="#box" x="350" y="53"/>
+  <use href="#box" x="763" y="53"/>
+  <use href="#box" x="763" y="193"/>
+  <text x="402" y="79">4枚 → 4点</text>
+  <text x="817" y="61">空箱 → 0点</text>
+  <text x="817" y="222">10枚 → 10点</text>
+  <g transform="translate(415 32)">
+    <use href="#gold"/><use href="#gold" x="26"/><use href="#gold" x="52"/><use href="#gold" x="78"/>
+  </g>
+  <g transform="translate(836 162)">
+    <use href="#gold"/><use href="#gold" x="26"/><use href="#gold" x="52"/><use href="#gold" x="78"/><use href="#gold" x="104"/>
+    <use href="#gold" y="22"/><use href="#gold" x="26" y="22"/><use href="#gold" x="52" y="22"/><use href="#gold" x="78" y="22"/><use href="#gold" x="104" y="22"/>
+  </g>
+</g>
 </svg>
