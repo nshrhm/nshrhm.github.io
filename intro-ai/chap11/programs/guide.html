@@ -24,29 +24,58 @@ li { margin: .35em 0; }
 </style></head>
 <body><main><h1>第13回 人工知能とゲーム：プログラムの保存と学び方</h1>
 <h2 id="目標と保存">目標と保存</h2>
-<p>本編をブラウザーで終えた後、同じ例をコードで試したい人向けです。最初の問いは「相手が選べる2点だけを6点に変えると、自分の一手はどう変わる？」です。実行部分はPython標準ライブラリのみを使います。</p>
+<p>本編をブラウザーで終えた後、同じ例をコードで試したい人向けです。上級AIがなぜ左から2個取ったのかを、自分の対戦履歴から説明しましょう。実行部分はPython標準ライブラリのみを使います。</p>
 <p><a href="../index.html">スライド</a> ／ <a href="../interactive.html">操作教材</a> ／ <a href="../interactive-guide.html">操作マニュアル</a></p>
 <p><a href="game_search.py" download>Pythonを保存</a> ／ <a href="game_search.ipynb" download>Notebookを保存</a> ／ <a href="game_search.zip" download>一式ZIPを保存</a></p>
 <ol type="1">
 <li>ZIPを保存・展開し、同梱guide.htmlを開きます。以下は同梱ファイルだけで実行手順をたどれます。</li>
 <li>VS Codeで展開先を開き、既存venvを有効化し、そのPythonインタープリターを選びます。Python 3.10以上を使い、制作環境の版をそのまま導入する必要はありません。</li>
-<li>ターミナルで次を実行します。</li>
+<li>Pythonで遊ぶ人はターミナルで次を実行します。Notebookだけで遊ぶ人はカーネル選択へ進みます。</li>
 </ol>
-<div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> game_search.py <span class="at">--demo</span></span></code></pre></div>
-<p>uvを既に使っている場合は <code>uv run python game_search.py --demo</code> でも実行できます。Notebookは既存のJupyter環境で開き、既存venvのカーネルを選びます。「カーネルを再起動」→「すべて実行」を選んでください。カーネルがない場合だけvenv内で <code>python -m pip install -r requirements.txt</code> を実行し、同じvenvを再選択します。システム全体へのインストールは不要です。</p>
-<p>成功の目印は固定木の値3・手A、ニムの値+1・手[0,1]（左から1個）、Notebook末尾の「基準入力・結果を保持しました」です。Notebookは同梱Pythonをimportしません。</p>
-<h2 id="最初の実験-bの2点だけを6点にする">最初の実験　Bの2点だけを6点にする</h2>
+<div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> game_search.py <span class="at">--play</span> 上級</span></code></pre></div>
+<p>uvを既に使っている場合は <code>uv run python game_search.py --play 上級</code> でも実行できます。Notebookは既存のJupyter環境で開き、既存venvのカーネルを選びます。「カーネルを再起動」→「すべて実行」を選んでください。カーネルがない場合だけvenv内で <code>python -m pip install -r requirements.txt</code> を実行し、同じvenvを再選択します。システム全体へのインストールは不要です。</p>
+<p>成功の目印は対戦で「あなたの番」、Notebook末尾の「基準入力・結果を保持しました」です。Notebookは同梱Pythonをimportしません。</p>
+<h2 id="まず一局遊ぶスライド810">1　まず一局遊ぶ（スライド8〜10）</h2>
+<p>左3個、右2個であなたが先手です。片方の山から1個以上取り、最後の石を取れば勝ちです。右から1個取ると相手はどう返すでしょう？</p>
+<p><strong>Pythonで遊ぶ場合</strong>　上のコマンドで対戦を始め、半角の数字を使って <code>右1</code> と入力します。次は <code>左1</code> を試します。対局後に <code>2</code> と入力すると、AIが最初に返した手を見直せます。空のままEnterで終了、対局中の中断は <code>q</code> です。次の一局では上級を中級か初級に変えてみましょう。</p>
+<p><strong>Notebookで遊ぶ場合</strong>　コピーを作り、全セル実行後に「1. AIと対戦」に戻ります。次の4行だけを編集し、同じセルをShift+Enterで実行します。</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>my_moves <span class="op">=</span> [<span class="st">&quot;右1&quot;</span>]</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>level <span class="op">=</span> <span class="st">&quot;上級&quot;</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>piles <span class="op">=</span> (<span class="dv">3</span>, <span class="dv">2</span>)</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>seed <span class="op">=</span> <span class="dv">13</span></span></code></pre></div>
+<ul>
+<li>自分の手だけを書きます。表に出た次の候補から選び、<code>my_moves = ["右1", "左1"]</code> のように末尾に追加します。毎回、初めからその手順を再現します。途中に戻るには、そこから先の手を消して実行します。</li>
+<li><code>["右1"]</code> に戻し、相手だけを変えてください。中級は左1、上級は左2。中級はAIとあなたの計2手で勝敗が決まらなければ「まだ不明」とします。同点なら左の山から少ない個数順に見て、最初の手を選びます。</li>
+<li>初級は取れる手からくじ引きします。PythonとNotebookは種を13にそろえて再現します。操作教材の初級は毎回抽選するので、同じ応手とは限りません。</li>
+</ul>
+<h2 id="実際に選んだ手からゲーム木を開くスライド1525">2　実際に選んだ手からゲーム木を開く（スライド15・25）</h2>
+<p>Notebookでは対戦セルの後に「2. 実戦の一手からゲーム木を読む」を再実行します。<code>turn</code> は相手の番も含む表の手順です。自分の初手が右1なら、<code>turn = 2</code> の出発点は左3・右1です。手順が存在しないときは表にある番号に直します。最初の一手で勝った場合は <code>turn = 1</code> です。</p>
+<p>「詳しい計算」を開きます。★は実戦の手です。枝を一段進むごとに手番が交代します。<code>mode</code> を「中級」「上級」「枝刈り」に切り替え、どの枝の先まで調べたかを比べます。上級が左2で左右1個ずつを渡すと、あなたがどちらを取ってもAIが最後を取れます。中級はその最後の一手まで届きません。</p>
+<p>初期配置のまま <code>turn = 1</code> にして表を比べます。上級は86か所、αβ枝刈りは51か所を訪れ、どちらも左1です。訪問数は別経路なら同じ配置も数えます。「省略」は手前の選択が変わらないので調べなかった枝です。途中で止めた「まだ不明」と区別しましょう。</p>
+<p>Pythonで見直す場合、対局後の番号指定では枝刈りの木を表示します。次のコードをPythonの対話画面で使えば、自分の手順で別の木も表示できます。</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> game_search <span class="im">import</span> lesson_play, lesson_review, print_report</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>game <span class="op">=</span> lesson_play(<span class="st">&quot;上級&quot;</span>, [<span class="st">&quot;右1&quot;</span>, <span class="st">&quot;左1&quot;</span>])</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>print_report(lesson_review(<span class="dv">2</span>, game, <span class="st">&quot;中級&quot;</span>))</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>print_report(lesson_review(<span class="dv">2</span>, game, <span class="st">&quot;上級&quot;</span>))</span></code></pre></div>
+<h2 id="必勝手を探して再戦するスライド3034">3　必勝手を探して再戦する（スライド30〜34）</h2>
+<p>Notebookの「3. 勝てる並びを探して再挑戦」または <code>python game_search.py --explain patterns</code> で、右2個の表を確認します。左が何個なら、両者が最善の手を選んだときに後手が勝つでしょう？ 予想してから「渡す配置」を比べます。</p>
+<p>右だけを1個に変えて試します。Notebookは <code>right = 1</code>、Pythonの対話画面は <code>from game_search import lesson_patterns</code> の後で <code>print_report(lesson_patterns(1))</code> です。右を2個に戻し、左3・右2で上級に再挑戦します。Pythonなら <code>python game_search.py --play 上級 --piles 3 2</code> です。</p>
+<p><strong>再戦後の答え合わせ</strong>　左1で左右をそろえた後、相手が取った数だけ反対側から取ると、必ず自分が最後を取れます。この上級との対局では自分の手が <code>["左1", "右1", "右1"]</code> なら勝ちです。初めから左右同数なら、相手が同じ方法を使えます。</p>
+<p><strong>振り返り</strong>　宝探しでは分岐で10点を得た経験がQ表に残り、次の「入口で右」の見積もりが0から2.25に変わりました。この上級は毎回ルールから先を読み、履歴は見直しに使います。盤面が大きく全部を読めないなら、過去の対戦から学んだ「詳しく読む手」と「途中の盤面の有利さ」の予測をどこで使えるでしょう？</p>
+<p>元に戻すには第1節の4行を上の例に、見直しを2手目・上級、右を2に戻して全セル実行します。ここから先は点数ゲームと探索の仕組みを詳しく調べる実験です。</p>
+<h2 id="発展-bの2点だけを6点にする">発展　Bの2点だけを6点にする</h2>
 <ol type="1">
 <li>保存したNotebookを全セル実行し、「葉の値を戻す順序」で基準の値3・手Aを確認します。Bで相手が選べるのは2点と9点です。</li>
 <li>自分用のコピーで <code>example_b1 = 2</code> の数を <code>6</code> に変え、そのセルを再実行します。Bから戻る点は6、根で選ぶ手はBです。「相手の番」と「自分の番」を使って理由を説明しましょう。</li>
 <li>数を2に戻し、同じセルを実行します。値3・手Aに戻れば復帰できました。</li>
 </ol>
 <p>Pythonで基準を見るには <code>python game_search.py --explain minimax</code> を実行します。2通りを並べるには、同じフォルダーで <code>python</code> を起動し、次を実行してください。</p>
-<div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> game_search <span class="im">import</span> lesson_minimax</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> points <span class="kw">in</span> (<span class="dv">2</span>, <span class="dv">6</span>):</span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    result <span class="op">=</span> lesson_minimax(points)[<span class="st">&quot;result&quot;</span>]</span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(points, result[<span class="st">&quot;value&quot;</span>], result[<span class="st">&quot;best_action&quot;</span>])</span></code></pre></div>
+<div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> game_search <span class="im">import</span> lesson_minimax</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> points <span class="kw">in</span> (<span class="dv">2</span>, <span class="dv">6</span>):</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    result <span class="op">=</span> lesson_minimax(points)[<span class="st">&quot;result&quot;</span>]</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(points, result[<span class="st">&quot;value&quot;</span>], result[<span class="st">&quot;best_action&quot;</span>])</span></code></pre></div>
 <p>出力は <code>2 3 A</code> と <code>6 6 B</code>。左からB1の入力、根で確保できる点、選ぶ入口です。入力は毎回コピーされます。</p>
 <h2 id="入力とコードを一段ずつ追うプログラム改訂版">入力とコードを一段ずつ追う（プログラム改訂版）</h2>
 <p>Notebookの先頭に、入力→途中計算→結果→一条件の変更を追う節を追加しました。初回は既存venvのカーネルで再起動→全セル実行。その後、一節ずつ予想してからShift+Enterで実行します。関数の定義セルは計算方法を登録し、次の短い実行セルが値を表示します。表示専用の補助コードは変更不要です。</p>
@@ -75,7 +104,7 @@ li { margin: .35em 0; }
 <p>結果確認：根の値3を保ち評価数が変わる。</p>
 <p>理由を説明：省略した葉は未計算である。</p>
 <p>復帰：example_reverse=Falseに戻して再実行します。</p>
-<p>Python版も<code>python game_search.py --explain all</code>で同じ入力・途中計算・結果を表示します。テーマごとの指定は<code>--explain moves</code>、<code>--explain minimax</code>、<code>--explain depth</code>、<code>--explain alphabeta</code>です。既存の基準実行とJSON出力は維持しています。</p>
+<p>Python版も<code>python game_search.py --explain all</code>で同じ入力・途中計算・結果を表示します。テーマごとの指定は<code>--explain play</code>、<code>--explain review</code>、<code>--explain patterns</code>、<code>--explain moves</code>、<code>--explain minimax</code>、<code>--explain depth</code>、<code>--explain alphabeta</code>です。既存の基準実行とJSON出力は維持しています。</p>
 <p>図表は実際の計算から得た値を表示し、小数の丸めは表示に限ります。見返すだけで元データを書き換えません。変更したセルを初期値へ戻して再実行し、実行順が分からなくなったらカーネルを再起動して全セル実行します。同梱Pythonをimportしない単独Notebookです。依存の初回導入を除き計算中の通信は不要です。</p>
 <h2 id="入力と結果の読み方">入力と結果の読み方</h2>
 <p>固定木は根MAX、A・B・CがMIN、葉[3,5,2,9,0,4]。根の深さ0、終端は2。打切り推定値は[根0,A1,B4,C2]。全利得はMAXの視点です。ニムは二山(3,2)、最後を取ると勝ち。手番1=MAX、−1=MINです。手は[山番号0または1,取る個数]。同点は探索順で最初の手を選びます。</p>
@@ -142,18 +171,18 @@ li { margin: .35em 0; }
 <li>復帰：該当セルを編集前に戻し、カーネルを再起動して全セル実行します。</li>
 </ul>
 <h2 id="基準を保持して自分で変更する">基準を保持して自分で変更する</h2>
-<div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> copy <span class="im">import</span> deepcopy</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>case <span class="op">=</span> experiment_configs()[<span class="st">&quot;leaf&quot;</span>]</span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>trial_config <span class="op">=</span> deepcopy(case[<span class="st">&quot;base&quot;</span>])</span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>trial_config[<span class="st">&quot;leaves&quot;</span>][<span class="dv">2</span>] <span class="op">=</span> <span class="dv">6</span></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>trial <span class="op">=</span> search_tree(trial_config)</span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(summary(trial))</span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> copy <span class="im">import</span> deepcopy</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>case <span class="op">=</span> experiment_configs()[<span class="st">&quot;leaf&quot;</span>]</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>trial_config <span class="op">=</span> deepcopy(case[<span class="st">&quot;base&quot;</span>])</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>trial_config[<span class="st">&quot;leaves&quot;</span>][<span class="dv">2</span>] <span class="op">=</span> <span class="dv">6</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>trial <span class="op">=</span> search_tree(trial_config)</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(summary(trial))</span></code></pre></div>
 <p>上はNotebookの定義セルを実行した後に新しいセルで試します。<code>.py</code>で試す場合は自分用にコピーを作り、同じ関数定義の後にこのコードを追加します。配布された基準ファイルは残します。基準入力・基準結果は上書きしません。</p>
 <h2 id="困ったとき">困ったとき</h2>
 <p>ファイルが見つからない場合は展開先とターミナルの場所を確認します。NameErrorならカーネルを再起動して全セル実行します。出力が違う場合は深さ・探索順・方式・手番と変更箇所を確認し、未変更のファイルへ戻します。ValueErrorなら、空欄、小数、山の合計6超過、不正な手を直します。終端では手がNoneになり、<code>apply_move</code>へ渡してはいけません。</p>
-<p>固定木の利得・推定値は−100〜100の整数、深さ0〜2、山0〜4・合計6以下。乱数・学習・キャッシュは使いません。同じ局面への別経路は別の節点です。勝敗値が−1でも、相手の間違いまで禁止しているわけではありません。ミニマックスは双方が最善を選ぶ仮定で解釈します。</p>
+<p>固定木の利得・推定値は−100〜100の整数、深さ0〜2、山0〜4・合計6以下。初級だけ乱数を使います。対戦中の学習はありません。同じ局面への別経路は別の節点です。勝敗値が−1でも、相手の間違いまで禁止しているわけではありません。ミニマックスは双方が最善を選ぶ仮定で解釈します。</p>
 <h2 id="段階表示とコードを対応させる">段階表示とコードを対応させる</h2>
 <p>操作教材の「計算の内訳・確かめること」を開き、入力と同じ順序で途中の値を比較します。説明の前後移動では計算は進みません。プログラム側では同じ固定入力と条件でセルを実行し、表示の丸めによる末尾の差と、計算条件の違いを区別してください。</p>
 <p>探索履歴のenter・evaluate・update・prune・returnを図の節点IDへ対応付けます。未探索の枝を値0として補わず、upper／lowerとexactを区別します。学習ではなく、固定した規則と評価による探索です。</p>
-<p>Python／Notebookの計算コード・固定データ・期待値は変更していません。変更実験は元データのコピーで行い、再実行前には説明済みの初期化手順を使います。</p>
+<p>従来の固定入力と期待値は維持しています。変更実験は元データのコピーで行い、再実行前には説明済みの初期化手順を使います。</p>
 </main></body></html>

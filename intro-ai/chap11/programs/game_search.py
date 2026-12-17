@@ -1,4 +1,4 @@
-"""第13回：ゲーム木とニム。実行: python game_search.py --demo
+"""第13回：ゲーム木とニム。対戦: python game_search.py --play 上級
 
 利得は常にMAXから見た値。探索は学習ではなく、入力を変更しない。
 同じ局面への別経路も別節点として数え、キャッシュは使用しない。
@@ -6,6 +6,7 @@
 import argparse
 from copy import deepcopy
 import json
+from random import Random
 
 TREE_BASE = {"leaves": [3, 5, 2, 9, 0, 4], "heuristics": [0, 1, 4, 2],
              "depth": 2, "reverse": False, "algorithm": "minimax", "player": 1}
@@ -71,7 +72,7 @@ def _config(config, kind):
     return c
 
 
-def _search(c, kind):
+def _search(c, kind, nim_limit=float("inf")):
     """深さ優先探索。履歴中の±無限大はJSONで明示できる文字列にする。"""
     trace, pruned = [], []
     stats = {"visited_nodes": 0, "evaluations": 0, "terminal_evaluations": 0,
@@ -86,10 +87,11 @@ def _search(c, kind):
         trace.append({"event": "enter", "id": node_id, "player": player, "depth": depth,
                       "alpha": bound_number(alpha), "beta": bound_number(beta)})
         terminal = len(state) == 2 if kind == "tree" else sum(state) == 0
-        cutoff = kind == "tree" and not terminal and depth >= c["depth"]
+        limit = c["depth"] if kind == "tree" else nim_limit
+        cutoff = not terminal and depth >= limit
         if terminal or cutoff:
             if kind == "nim":
-                value = -player  # 手番側は合法手がないので負け。
+                value = -player if terminal else 0  # 途中の未決着は引き分けではない。
             elif terminal:
                 value = c["leaves"]["ABC".index(state[0]) * 2 + int(state[1]) - 1]
             else:
@@ -179,12 +181,191 @@ def demo():
             "cutoff": summary(search_tree({"depth": 1})), "nim": summary(search_nim()), "changes": changes}
 
 
+def move_name(action):
+    """左の山を0、右を1としているので、数字を画面の名前に戻す。"""
+    return "左右"[action[0]] + str(action[1])
+
+
+def read_ahead(piles, player, mode):
+    """同じ局面を2手、最後まで、枝刈り付きのいずれかで読む。"""
+    if mode not in ("中級", "上級", "枝刈り"):
+        raise ValueError("読み方は中級・上級・枝刈りから選びます")
+    config = _config({"piles": list(piles), "player": player,
+                      "algorithm": "alphabeta" if mode == "枝刈り" else "minimax"}, "nim")
+    return _search(config, "nim", nim_limit=2 if mode == "中級" else float("inf"))
+
+
+def lesson_play(level="上級", moves=("右1",), piles=(3, 2), seed=13):
+    """自分の手を順番に再生する。各手の後でAIが応じ、手が尽きたら次の候補を示す。"""
+    if level not in ("初級", "中級", "上級"):
+        raise ValueError("相手は初級・中級・上級から選びます")
+    validate_piles(piles)
+    if not sum(piles):
+        raise ValueError("最初は石を1個以上置きます")
+    if isinstance(moves, str):
+        raise ValueError('手は ["右1"] のように角括弧で囲みます')
+    rng = Random(seed)
+    board = list(piles)
+    history = []
+    rows = []
+    message = ""
+    for name in moves:
+        options = {move_name(a): a for a in legal_moves(board)}
+        if name not in options:
+            message = f"「{name}」は取れません。ここから入力を直しましょう。"
+            break
+        for player in (1, -1):
+            if player == 1:
+                action = options[name]
+            elif level == "初級":
+                action = rng.choice(legal_moves(board))
+            else:
+                action = read_ahead(board, player, level)["best_action"]
+            history.append((board, player, action))
+            board = apply_move(board, action)
+            who = "あなた" if player == 1 else level + "AI"
+            rows.append((len(history), who, move_name(action), *board))
+            if not sum(board):
+                message = who + "の勝ち"
+                break
+        if not sum(board):
+            break
+    if sum(board):
+        message += "あなたの番。選べる手：" + "、".join(map(move_name, legal_moves(board)))
+    return dict(title="石取り対戦", question="相手はどう返す？",
+                input=f"左{piles[0]}・右{piles[1]}、{level}、初級の種={seed}",
+                columns=["手順", "手番", "取った手", "残り左", "残り右"],
+                rows=rows or [(0, "開始", "―", *board)], history=history, level=level,
+                result=message, comparison="初手をそろえて、相手だけを変えよう。",
+                explanation="片方から1個以上取ります。最後の石を取った人の勝ちです。",
+                reset="上級、左3・右2、自分の手は右1だけに戻します。")
+
+
+def tree_rows(board, player, action, run):
+    """実際に訪れた枝だけを展開する。省略した枝には勝敗を書き込まない。"""
+    events = {e["id"]: e for e in run["trace"] if e["event"] in ("evaluate", "return")}
+    skipped = set(run["pruned"])
+    rows = []
+
+    def walk(piles, turn, node, prefix, label):
+        left, right = piles
+        if node in skipped:
+            rows.append((prefix + label, f"({left},{right})", "省略・未探索"))
+            return
+        event = events[node]
+        value = event["value"]
+        bound = {"upper": "以下", "lower": "以上", "exact": ""}[event.get("bound", "exact")]
+        result = {1: "あなたの勝ち", -1: "AIの勝ち", 0: "まだ不明"}[value]
+        if bound:
+            result = f"{value:+d}{bound}"
+        rows.append((prefix + label, f"({left},{right})", result))
+        if event["event"] == "return":
+            # 次の段も兄弟の枝が続く列だけ縦線を引く。
+            indent = "" if not label else ("　" if label.startswith("└") else "│")
+            choices = legal_moves(piles)
+            for i, choice in enumerate(choices):
+                last = i == len(choices) - 1
+                branch = "└" if last else "├"
+                star = "★" if node == "R" and choice == action else ""
+                who = "あなた" if turn == 1 else "AI"
+                child = node + f"/{choice[0]}:{choice[1]}"
+                walk(apply_move(piles, choice), -turn, child,
+                     prefix + indent,
+                     branch + star + who + " " + move_name(choice))
+
+    walk(board, player, "R", "", "")
+    rows[0] = ("出発点", *rows[0][1:])
+    return rows
+
+
+def lesson_review(turn=2, game=None, mode="上級"):
+    """手を取る直前の石数と手番を復元し、実戦と仮の読みを比較する。"""
+    if game is None:
+        game = lesson_play()
+    history = game["history"]
+    if not history:
+        raise ValueError("まず取れる手を一つ選んで対戦してください")
+    integer(turn, 1, len(history), "対局履歴の手順")
+    board, player, actual = history[turn - 1]
+    runs = {k: read_ahead(board, player, k) for k in ("中級", "上級", "枝刈り")}
+    if mode not in runs:
+        raise ValueError("木の表示は中級・上級・枝刈りから選びます")
+    outcomes = {1: "あなたの勝ち", -1: "AIの勝ち", 0: "まだ不明"}
+    rows = [(k, move_name(r["best_action"]), outcomes[r["value"]], r["visited_nodes"],
+             r["terminal_evaluations"], r["cutoff_evaluations"]) for k, r in runs.items()]
+    tree = tree_rows(board, player, actual, runs[mode])
+    who = "あなた" if player == 1 else game["level"] + "AI"
+    return dict(title="対局履歴からゲーム木を開く", question="どこまで読むと勝敗が分かる？",
+                input=f"{turn}手目、左{board[0]}・右{board[1]}、{who}の番",
+                columns=["読み方", "選ぶ手", "予測", "訪問", "終局", "途中で停止"], rows=rows,
+                tables=[(mode + "のゲーム木", ["枝と手（★実戦）", "左・右", "予測・境界"], tree)],
+                result=f"実戦は{who}が{move_name(actual)}。初級はくじ引きで、表の探索は比較用です。",
+                comparison="同じ手順で上級と枝刈りの予測と訪問数を比べます。同じ盤面も別経路なら再び数えます。",
+                explanation="中級は2手で止め、未決着は0。あなたの勝ちは+1、AIの勝ちは−1。"
+                            "以下・以上は判断できた範囲です。省略した枝を0とは数えません。",
+                reset="上級との対局で2手目を選び、上級の木に戻します。")
+
+
+def lesson_patterns(right=2):
+    """右の山を固定し、左だけを増やす。勝敗は毎回、最後まで読んで求める。"""
+    integer(right, 0, 4, "右の石数")
+    rows = []
+    for left in range(1, min(4, 6 - right) + 1):
+        piles = [left, right]
+        run = search_nim({"piles": piles})
+        winning = run["value"] == 1
+        action = run["best_action"]
+        rows.append((left, right, "先手" if winning else "後手",
+                     move_name(action) if winning else "なし",
+                     apply_move(piles, action) if winning else "―", run["visited_nodes"]))
+    return dict(title="勝てる並びを探す", question="先手が勝てないのはどんなとき？",
+                input=f"右を{right}個に固定。左は1〜4個、合計6個まで。",
+                columns=["左", "右", "最善同士の勝者", "先手の必勝手", "渡す配置", "訪問"], rows=rows,
+                result="「なし」は、相手が最善を選ぶと先手が勝てない場合です。",
+                comparison="右の数だけを変え、相手に渡す配置の共通点を探しましょう。",
+                explanation="前回の宝探しは経験からQ表を更新しました。ここでは毎回、今の配置から先を読みます。"
+                            "学習した見積もりを使えば、複雑なゲームでどの手を詳しく読むかの手掛かりになります。",
+                reset="右を2個に戻します。")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--demo", action="store_true", help="基準例と6変更を実行")
     parser.add_argument("--json", action="store_true", help="検査用JSONを出力")
     parser.add_argument("--trace", action="store_true", help="基準木とニムの完全な探索履歴も出力")
+    parser.add_argument("--play", choices=["初級", "中級", "上級"], help="対戦する相手")
+    parser.add_argument("--piles", type=int, nargs=2, default=[3, 2], metavar=("左", "右"))
+    parser.add_argument("--seed", type=int, default=13, help="初級のくじ引きの種")
     args = parser.parse_args()
+    if args.play:
+        moves = []
+        while True:
+            try:
+                game = lesson_play(args.play, moves, args.piles, args.seed)
+            except ValueError as error:
+                parser.error(str(error))
+            for row in game["rows"][2 * max(0, len(moves)-1):]:
+                print(*row[:3], "→ 左", row[3], "右", row[4])
+            print(game["result"])
+            if game["result"].endswith("の勝ち"):
+                break
+            if len(game["history"]) < 2 * len(moves):
+                moves.pop()
+            name = input("左1 などを入力（終了は q）> ").strip()
+            if name == "q":
+                return
+            moves.append(name)
+        while True:
+            choice = input("見直す手順の番号（終了は Enter）> ").strip()
+            if not choice:
+                return
+            try:
+                turn = int(choice)
+                report = lesson_review(turn, game, "枝刈り")
+            except ValueError:
+                print("表示された手順の番号を入れてください。")
+                continue
+            print_report(report)
     result = demo()
     if args.trace:
         result["full_searches"] = {"tree": search_tree(), "nim": search_nim(),
@@ -258,27 +439,31 @@ def lesson_alphabeta(reverse=False):
             'explanation':'upperは上限、lowerは下限、exactは確定値。枝刈りの返却値をすべて厳密値と読まない。-inf/+infはまだ制約のない境界。',
             'reset':'reverse=Falseで再実行。探索履歴も初めから作る。'}
 
-STUDY_THEMES = {'moves': lesson_moves, 'minimax': lesson_minimax, 'depth': lesson_depth, 'alphabeta': lesson_alphabeta}
+STUDY_THEMES = {'play': lesson_play, 'review': lesson_review, 'patterns': lesson_patterns, 'moves': lesson_moves, 'minimax': lesson_minimax, 'depth': lesson_depth, 'alphabeta': lesson_alphabeta}
 
 def explain_lesson(theme='all'):
     """表示は丸めても、計算には元の値を使う。"""
     functions = STUDY_THEMES if theme == 'all' else {theme: STUDY_THEMES[theme]}
-    for name, function in functions.items():
+    for function in functions.values():
         report = function()
-        print('\nテーマ:', report['title'])
-        print('問い:', report['question'])
-        print('入力:', report['input'])
-        print(' | '.join(report['columns']))
-        for row in report['rows']:
+        print_report(report)
+
+
+def print_report(report):
+    print('\nテーマ:', report['title'])
+    print('問い:', report['question'])
+    print('入力:', report['input'])
+    print(' | '.join(report['columns']))
+    for row in report['rows']:
+        print(' | '.join(str(value) for value in row))
+    for title, columns, rows in report.get('tables', []):
+        print(title, ' | '.join(columns))
+        for row in rows:
             print(' | '.join(str(value) for value in row))
-        for title, columns, rows in report.get('tables', []):
-            print(title, ' | '.join(columns))
-            for row in rows:
-                print(' | '.join(str(value) for value in row))
-        print('結果:', report['result'])
-        print('一つ変える:', report['comparison'])
-        print('読み取り:', report['explanation'])
-        print('戻す:', report['reset'])
+    print('結果:', report['result'])
+    print('一つ変える:', report['comparison'])
+    print('読み取り:', report['explanation'])
+    print('戻す:', report['reset'])
 
 
 def study_cli():
