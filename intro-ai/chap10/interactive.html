@@ -48,8 +48,39 @@
         td,th {text-align:center; padding:.3rem .65rem; border:1px solid #99aaa8}
         td.changed {background:#fbe9bd; font-weight:700}
         .reading {font-size:1.25rem; font-weight:700; background:#ecf5f3; border:2px solid #24695f; border-radius:.5rem; padding:.5rem .9rem; display:inline-block}
-        #treasure {display:flex; align-items:center; flex-wrap:wrap; gap:.5rem; padding:.65rem; background:#edf6f4; border-radius:.6rem; color:#16324f; font-weight:bold}
-        #treasure svg {width:3rem; height:3rem}
+        #reward {font-variant-numeric:tabular-nums}
+        #reward .controls {margin:.6rem 0}
+        #reward button[aria-pressed=true] {background:#16324f; color:white}
+        #reward button.suggest {outline:3px solid #eaaa31; outline-offset:1px}
+        #reward button:focus-visible {outline:4px solid #973366; outline-offset:3px}
+        #hint {background:#edf6f4; border-left:5px solid #28645e; padding:.55rem .8rem; margin:.5rem 0}
+        #treasure {width:100%; max-height:17rem; display:block; background:#f5f8f7; border-radius:.7rem}
+        #treasure text {font:bold 27px sans-serif; fill:#16324f; text-anchor:middle}
+        #paths path {fill:none; stroke:#96aaa9; stroke-width:5; stroke-dasharray:10 7}
+        #paths .taken {stroke:#137168; stroke-width:9; stroke-dasharray:none}
+        #traveller {transition:transform .35s ease}
+        @media (prefers-reduced-motion:reduce) { #traveller {transition:none} }
+        #reward-result {font-size:1rem; padding:.35rem .6rem}
+        .pair {display:grid; grid-template-columns:1fr 1fr; gap:.6rem; margin:.7rem 0}
+        .pair > div {padding:.55rem .8rem; border:1px solid #b8ceca; border-radius:.6rem}
+        .pair strong {display:block; font-size:1.3rem}
+        #reward .estimate, #reward td.changed, #steps li:last-child {background:#fff0c7; color:#63380b}
+        #reward td.changed {box-shadow:inset 0 0 0 3px #97531c}
+        #reward table {width:100%; margin:.4rem 0}
+        #reward caption {white-space:normal; font-weight:bold}
+        #reward th,#reward td {padding:.3rem}
+        #steps {margin:.4rem 0; padding-left:1.6rem}
+        #steps li {padding:.14rem .3rem}
+        #log-wrap {max-height:17rem; overflow:auto}
+        #log-wrap thead th {position:sticky; top:0; background:#e5f2ef}
+        #log-wrap tbody tr:last-child {background:#fff0c7}
+        #log-wrap table {font-size:1rem}
+        #log-wrap td {white-space:nowrap}
+        @media(max-width:620px) {
+            .pair {grid-template-columns:1fr}
+            #reward .controls button {flex:1 1 43%; padding:.4rem .15rem}
+            #log-wrap table {font-size:.9rem}
+        }
         #coins {display:grid; grid-template-columns:repeat(5,1.35rem); gap:.12rem}
         #coins svg {width:1.35rem; height:1.35rem}
         #coins:empty {display:none}
@@ -142,35 +173,72 @@
               </g>
             </defs>
         </svg>
-        <label>予想：右→右と進んだら、金貨は何枚？　Q表のどのマスがいくつに変わる？
+        <div class="controls" role="group" aria-label="学び方">
+            <button id="guided" type="button" aria-pressed="true">ガイド付き学習</button>
+            <button id="free" type="button" aria-pressed="false">自由に宝探し</button>
+        </div>
+        <label>予想：右→右と進んだら金貨は何枚？　Q表はどう変わる？
             <textarea id="reward-prediction" rows="1"></textarea>
         </label>
+        <svg id="treasure" viewBox="0 0 700 250" role="img" aria-labelledby="map-title">
+            <title id="map-title">入口で左は箱、右は分岐。分岐の左右に箱。点線は未選択、実線は今回の道。</title>
+            <g id="paths">
+                <path d="M65 116L138 53H286"/>
+                <path d="M65 116L138 183H286"/>
+                <path d="M320 183L460 53H565"/>
+                <path d="M320 183H565"/>
+            </g>
+            <text x="56" y="177">入口</text>
+            <text x="317" y="239">分岐</text>
+            <text x="156" y="36">左</text><text x="197" y="137">右</text>
+            <text x="462" y="37">左</text><text x="437" y="137">右</text>
+            <circle cx="56" cy="116" r="14" fill="#28645e"/>
+            <circle cx="317" cy="183" r="14" fill="#28645e"/>
+            <g id="boxes">
+                <g transform="translate(319 53)"><use href="#box"/><text y="60">？</text></g>
+                <g transform="translate(600 53)"><use href="#box"/><text y="60">？</text></g>
+                <g transform="translate(600 183)"><use href="#box"/><text y="60">？</text></g>
+            </g>
+            <use id="traveller" href="#bot" x="0" y="0"/>
+        </svg>
+        <p id="hint" aria-live="polite"></p>
         <div class="controls">
             <button type="button" id="left" class="primary">左</button>
             <button type="button" id="right" class="primary">右</button>
             <button type="button" id="next">次の試行</button>
             <button type="button" data-reset="reward">最初に戻す</button>
         </div>
-        <div id="treasure" aria-hidden="true">
-            <svg viewBox="-40 -40 80 80"><use href="#bot"/></svg>
-            入口
-            <span id="route"></span>
-            <svg id="chest" viewBox="-40 -40 80 80"><use href="#box"/></svg>
-            <span id="coins"></span>
-            <span id="loot"></span>
-        </div>
         <output id="reward-result" aria-live="polite"></output>
+        <div class="pair">
+            <div>この一手の報酬<strong id="loot"></strong><span id="coins" aria-hidden="true"></span></div>
+            <div class="estimate">次の判断に使う見積もり（Q値）<strong id="estimate"></strong></div>
+        </div>
         <table>
             <caption>行動の価値の見積もり（Q表）</caption>
             <thead><tr><th scope="col">状態</th><th scope="col">左</th><th scope="col">右</th></tr></thead>
             <tbody id="q-table"></tbody>
         </table>
-        <p id="update-line"></p>
-        <p>得点（報酬の列）は実際に受け取った結果、Q表は次に選ぶための見積もりです。終了なら今回の目標はその一手の報酬。途中なら、その報酬に「行き先の場面の高い方の見積もり × 0.9」を足します。選んだマスだけ、目標との差の半分を取り込みます。</p>
-        <p>「次の試行」では各箱の金貨を元に戻し、Q表を持ったまま入口へ戻ります。「最初に戻す」はQ表も0に戻します。</p>
-        <label>説明：二回目に入口で右を選んだとき、報酬とQ値はどうなりましたか。
+        <details open>
+            <summary>Q値はどう変わった？</summary>
+            <p id="update-line"></p>
+            <ol id="steps"></ol>
+            <small>先でもらう点を今の点より少し小さく数えるため、このゲームでは一手先の見込みを9割にします。1回の結果で全部を書き換えず、目標に半分ずつ近づけます。表示は小数第4位まで。計算には丸める前の値を使います。</small>
+        </details>
+        <div id="log-wrap" tabindex="0" role="region" aria-label="学習履歴">
+            <table>
+                <caption>学習履歴（1行が一手）</caption>
+                <thead><tr><th scope="col">試行</th><th scope="col">状態</th><th scope="col">行動</th><th scope="col">報酬</th><th scope="col">Q更新前</th><th scope="col">Q更新後</th></tr></thead>
+                <tbody id="history-rows"></tbody>
+            </table>
+        </div>
+        <p>「次の試行」は箱の中身を戻し、Q表と履歴を引き継ぎます。「最初に戻す」はQ表と履歴を消し、記入欄を残します。</p>
+        <label>説明：入口で右を選ぶと、2回とも報酬は0点。なぜ2回目にはQ値が上がったのでしょう？
             <textarea id="reward-reason" rows="2"></textarea>
         </label>
+        <details>
+            <summary>自分の説明を例と比べる</summary>
+            <p>入口で右を選ぶと通路に着くので、金貨は毎回0枚です。ガイドの1回目に奥の箱で10枚を見つけ、分岐の右のQ値が5になりました。2回目はその見込みを使えるので、入口の右も0から2.25に上がります。</p>
+        </details>
     </section>
 </main>
 <script id="overview-model">
@@ -201,11 +269,15 @@
     ];
     function takeAction(q, place, action) {
         const {place:destination, points} = routes[place][action];
-        const target = destination === null ? points : points + 0.9 * Math.max(...q[destination]);
+        const future = destination === null ? null : Math.max(...q[destination]);
+        const discounted = future === null ? 0 : 0.9 * future;
+        const target = points + discounted;
         const old = q[place][action];
-        const value = old + 0.5 * (target - old);
+        const difference = target - old;
+        const adjustment = 0.5 * difference;
+        const value = old + adjustment;
         q[place][action] = value;
-        return {destination, points, target, old, value, place, action};
+        return {destination, points, future, discounted, target, difference, adjustment, old, value, place, action};
     }
 </script>
 <script>
@@ -268,16 +340,72 @@
         get('robot-reading').textContent = 'ロボットが受け取る観測：'+visible.length;
         get('robot-result').textContent = '上から見ると '+coordinate(x,y)+'・'+['東','南','西','北'][heading]+'向き。正面の空き '+visible.length+' マス。測ったマス：'+(visible.map(([a,b]) => coordinate(a,b)).join(' → ') || 'なし（すぐ前が壁か部屋の端）');
     }
+    let guided = true;
+    const hints = [
+        '① 入口で「右」を押しましょう。通路に金貨はあるでしょうか？',
+        '② 入口の右は報酬もQ値も0です。分岐で「右」を押し、金貨の枚数とQ値を比べましょう。',
+        '③ 金貨は10枚。Q値は0と10の中間の5です。「次の試行」を押して、何が残るか見ましょう。',
+        '④ 分岐の右に5が残りました。もう一度、入口で「右」を押してください。',
+        '⑤ 履歴の1行目と3行目を比べましょう。同じ0点で、なぜ今回はQ値が上がったのでしょう？　下の説明欄に書き、「自由に宝探し」で続きを試しましょう。'
+    ];
+    function renderMap(done,total) {
+        const second = actions.length === 2;
+        const box = !done ? -1 : !second ? 0 : last.action+1;
+        const edges = [box===0, actions[0]==='右', box===1, box===2];
+        [...get('paths').children].forEach((path,i)=>path.classList.toggle('taken',edges[i]));
+        [...get('boxes').children].forEach((group,i)=>{
+            group.querySelector('text').textContent = i===box ? (total ? total+'枚' : '空箱') : '？';
+        });
+        const [cx,cy] = done ? [[250,53],[528,53],[528,183]][box] : place===1 ? [317,183] : [56,116];
+        get('traveller').style.transform = 'translate('+cx+'px,'+cy+'px)';
+    }
+    function renderSteps() {
+        const steps = get('steps');
+        steps.replaceChildren();
+        get('estimate').textContent = last ? names[last.place]+'で'+choices[last.action]+'　'+number(last.old)+' → '+number(last.value) : '更新前';
+        get('update-line').textContent = last ? names[last.place]+'で'+choices[last.action]+'の目標は '+number(last.target)+'、更新後のQ値は '+number(last.value)+' です。' : '左右を選ぶと、直前の一手の計算がここに出ます。';
+        if (!last) return;
+        function line(text) {
+            const li=document.createElement('li');
+            li.textContent=text;
+            steps.append(li);
+        }
+        const {old,points,future,discounted,target,difference,adjustment,value}=last;
+        line('更新前のQ値は '+number(old)+'。今回の報酬は '+points+' 点。');
+        if (future===null) {
+            line('箱を開けて終了。次の行動がないので、今回の報酬 '+points+' がそのまま目標です。');
+        } else {
+            line('次の分岐で高い方のQ値は '+number(future)+'。一手先なので '+number(future)+' × 0.9 ＝ '+number(discounted));
+            line('目標は、今の報酬と先の見込みの合計。'+points+' ＋ '+number(discounted)+' ＝ '+number(target));
+        }
+        line('目標との差　'+number(target)+' − '+number(old)+' ＝ '+number(difference));
+        line('差の半分　'+number(difference)+' ÷ 2 ＝ '+number(adjustment));
+        line('更新後のQ値　'+number(old)+' ＋ '+number(adjustment)+' ＝ '+number(value));
+    }
+    function recordAction() {
+        const row=get('history-rows').insertRow();
+        for(const v of [trial,names[last.place],choices[last.action],last.points,number(last.old),number(last.value)]) {
+            row.insertCell().textContent=v;
+        }
+        const wrap=get('log-wrap');
+        wrap.scrollTop=wrap.scrollHeight;
+    }
     function renderReward() {
         const done = place === null;
-        get('left').disabled = get('right').disabled = done;
+        const step = trial===1 ? actions.length : 3+actions.length;
+        get('guided').setAttribute('aria-pressed',String(guided));
+        get('free').setAttribute('aria-pressed',String(!guided));
+        get('hint').textContent = guided ? hints[step] : done ? '「次の試行」で別の道も試しましょう。' : names[place]+'で左右を選び、前の試行と比べましょう。';
+        get('left').disabled = done || guided;
+        get('right').disabled = done || (guided && step===4);
         get('next').disabled = !done;
+        for (const id of ['right','next','free']) {
+            get(id).classList.toggle('suggest',guided && id===(step===4?'free':done?'next':'right'));
+        }
         const total = rewards.reduce((sum,n) => sum+n,0);
-        const finding = !done ? (last ? '通路に金貨はありません。次の分岐です。' : 'まず左右を選びましょう。')
+        const finding = !done ? (last ? '通路に金貨はありません。次の分岐です。' : '入口から出発します。')
             : total ? '宝箱から金貨'+total+'枚を獲得！' : '宝箱は空でした。金貨0枚です。';
-        get('route').textContent = actions.map((move,i) =>
-            '→ '+move+' → '+(i===0 && move==='右' ? '分岐' : '宝箱')).join(' ');
-        get('chest').style.display = done ? 'block' : 'none';
+        renderMap(done,total);
         get('coins').replaceChildren(...Array.from({length:total}, () => {
             const coin = document.createElementNS('http://www.w3.org/2000/svg','svg');
             coin.setAttribute('viewBox','-12 -12 24 24');
@@ -286,7 +414,7 @@
             coin.append(symbol);
             return coin;
         }));
-        get('loot').textContent = done ? '金貨 '+total+' 枚' : last ? '通路（0枚）' : '';
+        get('loot').textContent = last ? '金貨 '+last.points+' 枚 → '+last.points+' 点' : 'まだ選んでいません';
         get('reward-result').textContent = '試行 '+trial+'　現在：'+(done ? '終了' : names[place])+'。経路：'+(actions.join('→') || '未選択')+'。報酬の列：'+(rewards.join(' → ') || 'まだありません')+'。合計 '+total+' 点。'+finding;
         get('q-table').replaceChildren(...q.map((row,i) => {
             const tr = document.createElement('tr');
@@ -300,16 +428,20 @@
             });
             return tr;
         }));
-        const why = !last ? '' : last.destination === null
-            ? '目標は、受け取った報酬 '+number(last.points)+'（終了なので先はない）。'
-            : '目標＝その場の報酬 '+number(last.points)+'＋0.9×行き先の'+names[last.destination]+'の高い方の見積もり '+number(Math.max(...q[last.destination]))+'。';
-        get('update-line').textContent = last ? '選んだマス：'+names[last.place]+'で'+choices[last.action]+'。以前 '+number(last.old)+'、目標 '+number(last.target)+'、更新後 '+number(last.value)+'。'+why+'更新後＝以前＋(目標−以前)÷2。' : '左右のいずれかを選ぶと、更新したマスが分かります。';
+        renderSteps();
     }
+    get('free').onclick = () => { guided=false; renderReward(); };
+    get('guided').onclick = () => {
+        if (guided) return;
+        if (get('history-rows').rows.length && !confirm('Q表と学習履歴を消してガイドを最初から始めますか？　予想と説明は残ります。')) return;
+        guided=true;
+        reset('reward');
+    };
     function startTrial() { place=0; actions=[]; rewards=[]; last=null; trial++; renderReward(); }
     function reset(id) {
         if (id==='traffic') { road=[...roadStart]; previous=null; time=0; renderRoad(); }
         if (id==='robot') { x=1; y=1; heading=0; renderRobot(); }
-        if (id==='reward') { q=[[0,0],[0,0]]; trial=0; startTrial(); }
+        if (id==='reward') { q=[[0,0],[0,0]]; trial=0; get('history-rows').replaceChildren(); startTrial(); }
     }
     get('step').onclick = () => { previous=road; road=advanceRoad(road); time++; renderRoad(); };
     get('turn').onclick = () => { heading=(heading+1)%4; renderRobot(); };
@@ -318,7 +450,7 @@
         get(id).onclick = () => {
             if (place===null) return;
             last=takeAction(q,place,action); actions.push(choices[action]); rewards.push(last.points);
-            place=last.destination; renderReward();
+            place=last.destination; recordAction(); renderReward();
         };
     }
     get('next').onclick = startTrial;
