@@ -23,6 +23,31 @@ li { margin: .35em 0; }
 @media print { main { max-width: none; } a { color: inherit; } pre { white-space: pre-wrap; } }
 </style></head>
 <body><main><h1>第13回 人工知能とゲーム：プログラムの保存と学び方</h1>
+<h2 id="目標と保存">目標と保存</h2>
+<p>本編をブラウザーで終えた後、同じ例をコードで試したい人向けです。最初の問いは「相手が選べる2点だけを6点に変えると、自分の一手はどう変わる？」です。実行部分はPython標準ライブラリのみを使います。</p>
+<p><a href="../index.html">スライド</a> ／ <a href="../interactive.html">操作教材</a> ／ <a href="../interactive-guide.html">操作マニュアル</a></p>
+<p><a href="game_search.py" download>Pythonを保存</a> ／ <a href="game_search.ipynb" download>Notebookを保存</a> ／ <a href="game_search.zip" download>一式ZIPを保存</a></p>
+<ol type="1">
+<li>ZIPを保存・展開し、同梱guide.htmlを開きます。以下は同梱ファイルだけで実行手順をたどれます。</li>
+<li>VS Codeで展開先を開き、既存venvを有効化し、そのPythonインタープリターを選びます。Python 3.10以上を使い、制作環境の版をそのまま導入する必要はありません。</li>
+<li>ターミナルで次を実行します。</li>
+</ol>
+<div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> game_search.py <span class="at">--demo</span></span></code></pre></div>
+<p>uvを既に使っている場合は <code>uv run python game_search.py --demo</code> でも実行できます。Notebookは既存のJupyter環境で開き、既存venvのカーネルを選びます。「カーネルを再起動」→「すべて実行」を選んでください。カーネルがない場合だけvenv内で <code>python -m pip install -r requirements.txt</code> を実行し、同じvenvを再選択します。システム全体へのインストールは不要です。</p>
+<p>成功の目印は固定木の値3・手A、ニムの値+1・手[0,1]（左から1個）、Notebook末尾の「基準入力・結果を保持しました」です。Notebookは同梱Pythonをimportしません。</p>
+<h2 id="最初の実験-bの2点だけを6点にする">最初の実験　Bの2点だけを6点にする</h2>
+<ol type="1">
+<li>保存したNotebookを全セル実行し、「葉の値を戻す順序」で基準の値3・手Aを確認します。Bで相手が選べるのは2点と9点です。</li>
+<li>自分用のコピーで <code>example_b1 = 2</code> の数を <code>6</code> に変え、そのセルを再実行します。Bから戻る点は6、根で選ぶ手はBです。「相手の番」と「自分の番」を使って理由を説明しましょう。</li>
+<li>数を2に戻し、同じセルを実行します。値3・手Aに戻れば復帰できました。</li>
+</ol>
+<p>Pythonで基準を見るには <code>python game_search.py --explain minimax</code> を実行します。2通りを並べるには、同じフォルダーで <code>python</code> を起動し、次を実行してください。</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> game_search <span class="im">import</span> lesson_minimax</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> points <span class="kw">in</span> (<span class="dv">2</span>, <span class="dv">6</span>):</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    result <span class="op">=</span> lesson_minimax(points)[<span class="st">&quot;result&quot;</span>]</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(points, result[<span class="st">&quot;value&quot;</span>], result[<span class="st">&quot;best_action&quot;</span>])</span></code></pre></div>
+<p>出力は <code>2 3 A</code> と <code>6 6 B</code>。左からB1の入力、根で確保できる点、選ぶ入口です。入力は毎回コピーされます。</p>
 <h2 id="入力とコードを一段ずつ追うプログラム改訂版">入力とコードを一段ずつ追う（プログラム改訂版）</h2>
 <p>Notebookの先頭に、入力→途中計算→結果→一条件の変更を追う節を追加しました。初回は既存venvのカーネルで再起動→全セル実行。その後、一節ずつ予想してからShift+Enterで実行します。関数の定義セルは計算方法を登録し、次の短い実行セルが値を表示します。表示専用の補助コードは変更不要です。</p>
 <p>成功の目印：固定木は値3・手A。ニム(3,2)はMAXの勝ち。αβも根の値3を保つ。</p>
@@ -52,18 +77,6 @@ li { margin: .35em 0; }
 <p>復帰：example_reverse=Falseに戻して再実行します。</p>
 <p>Python版も<code>python game_search.py --explain all</code>で同じ入力・途中計算・結果を表示します。テーマごとの指定は<code>--explain moves</code>、<code>--explain minimax</code>、<code>--explain depth</code>、<code>--explain alphabeta</code>です。既存の基準実行とJSON出力は維持しています。</p>
 <p>図表は実際の計算から得た値を表示し、小数の丸めは表示に限ります。見返すだけで元データを書き換えません。変更したセルを初期値へ戻して再実行し、実行順が分からなくなったらカーネルを再起動して全セル実行します。同梱Pythonをimportしない単独Notebookです。依存の初回導入を除き計算中の通信は不要です。</p>
-<h2 id="目標と保存">目標と保存</h2>
-<p>ミニマックスとαβの値・手・計数を照合し、一項目変更の結果を説明します。前提はリスト、辞書、関数、最大・最小です。実行部分はPython標準ライブラリのみを使います。</p>
-<p><a href="../index.html">スライド</a> ／ <a href="../interactive.html">操作教材</a> ／ <a href="../interactive-guide.html">操作マニュアル</a></p>
-<p><a href="game_search.py" download>Pythonを保存</a> ／ <a href="game_search.ipynb" download>Notebookを保存</a> ／ <a href="game_search.zip" download>一式ZIPを保存</a></p>
-<ol type="1">
-<li>ZIPを保存・展開し、同梱guide.htmlを開きます。以下は同梱ファイルだけで実行手順をたどれます。</li>
-<li>VS Codeで展開先を開き、既存venvを有効化し、そのPythonインタープリターを選びます。Python 3.10以上を使い、制作環境の版をそのまま導入する必要はありません。</li>
-<li>ターミナルで次を実行します。</li>
-</ol>
-<div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> game_search.py <span class="at">--demo</span></span></code></pre></div>
-<p>uvを既に使っている場合は <code>uv run python game_search.py --demo</code> でも実行できます。Notebookは既存のJupyter環境で開き、既存venvのカーネルを選びます。「カーネルを再起動」→「すべて実行」を選んでください。カーネルがない場合だけvenv内で <code>python -m pip install -r requirements.txt</code> を実行し、同じvenvを再選択します。システム全体へのインストールは不要です。</p>
-<p>成功の目印は固定木の値3・手A、ニムの値+1・手[0,1]（左から1個）、Notebook末尾の「基準入力・結果を保持しました」です。Notebookは同梱Pythonをimportしません。</p>
 <h2 id="入力と結果の読み方">入力と結果の読み方</h2>
 <p>固定木は根MAX、A・B・CがMIN、葉[3,5,2,9,0,4]。根の深さ0、終端は2。打切り推定値は[根0,A1,B4,C2]。全利得はMAXの視点です。ニムは二山(3,2)、最後を取ると勝ち。手番1=MAX、−1=MINです。手は[山番号0または1,取る個数]。同点は探索順で最初の手を選びます。</p>
 <ul>
@@ -129,12 +142,12 @@ li { margin: .35em 0; }
 <li>復帰：該当セルを編集前に戻し、カーネルを再起動して全セル実行します。</li>
 </ul>
 <h2 id="基準を保持して自分で変更する">基準を保持して自分で変更する</h2>
-<div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> copy <span class="im">import</span> deepcopy</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>case <span class="op">=</span> experiment_configs()[<span class="st">&quot;leaf&quot;</span>]</span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>trial_config <span class="op">=</span> deepcopy(case[<span class="st">&quot;base&quot;</span>])</span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>trial_config[<span class="st">&quot;leaves&quot;</span>][<span class="dv">2</span>] <span class="op">=</span> <span class="dv">6</span></span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>trial <span class="op">=</span> search_tree(trial_config)</span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(summary(trial))</span></code></pre></div>
+<div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> copy <span class="im">import</span> deepcopy</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>case <span class="op">=</span> experiment_configs()[<span class="st">&quot;leaf&quot;</span>]</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>trial_config <span class="op">=</span> deepcopy(case[<span class="st">&quot;base&quot;</span>])</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>trial_config[<span class="st">&quot;leaves&quot;</span>][<span class="dv">2</span>] <span class="op">=</span> <span class="dv">6</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>trial <span class="op">=</span> search_tree(trial_config)</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(summary(trial))</span></code></pre></div>
 <p>上はNotebookの定義セルを実行した後に新しいセルで試します。<code>.py</code>で試す場合は自分用にコピーを作り、同じ関数定義の後にこのコードを追加します。配布された基準ファイルは残します。基準入力・基準結果は上書きしません。</p>
 <h2 id="困ったとき">困ったとき</h2>
 <p>ファイルが見つからない場合は展開先とターミナルの場所を確認します。NameErrorならカーネルを再起動して全セル実行します。出力が違う場合は深さ・探索順・方式・手番と変更箇所を確認し、未変更のファイルへ戻します。ValueErrorなら、空欄、小数、山の合計6超過、不正な手を直します。終端では手がNoneになり、<code>apply_move</code>へ渡してはいけません。</p>
