@@ -1,0 +1,1533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="generator" content="pandoc">
+  <title>ACDSA 2027 · Paper 1172 · Perfect Affect Recognition Does Not Guarantee Correct Intervention</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
+  <link rel="stylesheet" href="_reveal/dist/reset.css">
+  <link rel="stylesheet" href="_reveal/dist/reveal.css">
+  <style>
+    .reveal .sourceCode {  /* see #7635 */
+      overflow: visible;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <link rel="stylesheet" href="_reveal/dist/theme/white.css" id="theme">
+  <link rel="stylesheet" href="style.css"/>
+  <meta name="description" content="Perfect Affect Recognition Does Not Guarantee Correct Intervention: A Minimal Decision-Theoretic Model. Presented by Naruki Shirahama.">
+  <link rel="icon" href="data:,">
+</head>
+<body>
+  <div class="reveal">
+    <div class="slides">
+
+
+<section class="slide level1">
+
+<div class="slide-body title-slide full-title" data-paper-page="1">
+<p class="eyebrow">
+ACDSA 2027 · Paper 1172 · Main talk
+</p>
+<h2
+id="perfect-affect-recognition-does-not-guarantee-correct-intervention-a-minimal-decision-theoretic-model">Perfect
+Affect Recognition Does Not Guarantee Correct Intervention: A Minimal
+Decision-Theoretic Model</h2>
+<p class="authors">
+<strong>Naruki Shirahama</strong>
+</p>
+<p class="affiliations">
+Shimonoseki City University<br>Shimonoseki, Yamaguchi, Japan
+</p>
+<p class="presenter-line">
+ACDSA 2027 · Paper 1172
+</p>
+<p class="detail-line">
+Affect recognition → desired intervention → decision
+</p>
+<p class="takeaway">
+Correct recognition and correct intervention are distinct tasks.
+</p>
+<p class="source-line">
+Source: Approved camera-ready title and author block.
+</p>
+</div>
+<aside class="notes">
+<p data-caption>
+Hello. I am Naruki Shirahama from Shimonoseki City University. This talk
+asks why correct affect recognition may still leave an intervention
+decision unresolved.
+</p>
+</aside>
+</section>
+<section class="slide level1">
+
+<div class="slide-body talk-slide" data-paper-page="2">
+<p class="eyebrow">
+ACDSA 2027 · Paper 1172 · Main talk
+</p>
+<h2 id="sadness-is-recognized.-what-should-the-agent-do">Sadness is
+recognized. What should the agent do?</h2>
+<div class="content-grid">
+<div class="content-card">
+<h3 id="the-recognized-affect">The recognized affect</h3>
+<ul>
+<li>The person is sad.</li>
+<li>Recognition is assumed perfect.</li>
+<li>There is no recognition error to repair.</li>
+</ul>
+</div>
+<div class="content-card">
+<h3 id="the-desired-intervention">The desired intervention</h3>
+<ul>
+<li>Offer comfort?</li>
+<li>Leave the person alone?</li>
+<li>The current desire may remain unknown.</li>
+</ul>
+</div>
+</div>
+<p class="takeaway">
+If affect does not determine desire, an information gap remains.
+</p>
+<p class="source-line">
+Source: Section I: motivating example and information restriction.
+</p>
+</div>
+<aside class="notes">
+<p data-caption>
+Imagine an agent that correctly recognizes sadness. It must still decide
+whether to offer comfort or leave the person alone.
+</p>
+<p data-caption>
+These are two mutually exclusive interventions in our model. We do not
+assume that either is typical of sadness.
+</p>
+<p data-caption>
+Our question is conditional: if affect does not determine the desired
+intervention, what information is still missing?
+</p>
+<p data-caption>
+The example motivates the model. It is not an observation about how
+people actually respond.
+</p>
+</aside>
+</section>
+<section class="slide level1">
+
+<div class="slide-body talk-slide" data-paper-page="3">
+<p class="eyebrow">
+ACDSA 2027 · Paper 1172 · Main talk
+</p>
+<h2 id="a-minimal-formulation-of-the-recognition-to-action-gap">A
+minimal formulation of the recognition-to-action gap</h2>
+<div class="content-grid">
+<div class="content-card">
+<h3 id="what-we-isolate">What we isolate</h3>
+<ul>
+<li>Perfect affect recognition</li>
+<li>A known preference distribution</li>
+<li>A still-latent current desire</li>
+<li>One ACT-versus-ASK decision</li>
+</ul>
+</div>
+<div class="content-card">
+<h3 id="what-we-contribute">What we contribute</h3>
+<ul>
+<li>Make the missing information explicit</li>
+<li>Derive its decision consequences</li>
+<li>Separate response reliability and loss asymmetry</li>
+<li>Apply established expected-loss reasoning</li>
+</ul>
+</div>
+</div>
+<p class="takeaway">
+The contribution is the formulation, not a new general decision rule.
+</p>
+<p class="source-line">
+Source: Section I: contribution; Howard (1966), Horvitz (1999).
+</p>
+</div>
+<aside class="notes">
+<p data-caption>
+Value-of-information theory already compares the benefit of information
+with its cost.
+</p>
+<p data-caption>
+Our contribution is to make the affect-to-intervention information gap
+explicit under a small, transparent set of assumptions.
+</p>
+<p data-caption>
+We first derive the primary decision boundary, then consider two
+separate extensions.
+</p>
+<p data-caption>
+This is not a new optimization algorithm or an empirical validation of
+affective agents.
+</p>
+</aside>
+</section>
+<section class="slide level1">
+
+<div class="slide-body figure-slide" data-paper-page="4">
+<p class="eyebrow">
+ACDSA 2027 · Paper 1172 · Planned slide 4
+</p>
+<h2 id="knowing-the-feeling-need-not-reveal-the-desired-action">Knowing
+the feeling need not reveal the desired action</h2>
+<div class="figure-layout">
+<div class="figure-panel">
+<img class="scientific-figure" src="fig/f1_information.png" alt="The agent observes affect and knows the distribution of desired interventions. ACT uses this information; ASK observes a response and follows it. The current desire D remains latent before ACT and is used separately to evaluate loss.">
+</div>
+<div class="reading-guide">
+<h3 id="three-distinct-resources">Three distinct resources</h3>
+<ul>
+<li><strong>Affect:</strong> recognized perfectly</li>
+<li><strong>Preference distribution:</strong> known exactly</li>
+<li><strong>Current desire:</strong> unobserved before ACT</li>
+</ul>
+<p class="detail-line">
+ASK obtains a response, then performs a terminal intervention.
+</p>
+<p class="detail-line">
+The model keeps the current desire fixed during either path.
+</p>
+</div>
+</div>
+<p class="takeaway">
+Knowing the distribution need not reveal the current desire.
+</p>
+<p class="source-line">
+Source: Section II-A and Fig. 1. Conceptual information structure, not a
+causal DAG.
+</p>
+</div>
+<aside class="notes">
+<p data-caption>
+This diagram separates what the agent knows from what the person
+currently wants.
+</p>
+<p data-caption>
+The agent recognizes sadness perfectly. It also knows the probability
+distribution of desired interventions.
+</p>
+<p data-caption>
+But it does not observe this person's current desire. In this model, no
+additional signal about that desire is available before direct action.
+</p>
+<p data-caption>
+Follow the left branch. ACT selects an intervention using only the
+information already available.
+</p>
+<p data-caption>
+Follow the right branch. ASK obtains a response and then performs the
+intervention indicated by that response.
+</p>
+<p data-caption>
+The desired intervention stays fixed during either path. In the primary
+model, clarification reveals it perfectly.
+</p>
+<p data-caption>
+At the bottom, we compare the terminal action with the desired
+intervention to evaluate loss. This comparison does not give ACT an
+extra observation.
+</p>
+</aside>
+</section>
+<section class="slide level1">
+
+<div class="slide-body talk-slide" data-paper-page="5">
+<p class="eyebrow">
+ACDSA 2027 · Paper 1172 · Main talk
+</p>
+<h2 id="compare-expected-losses-on-the-same-scale">Compare expected
+losses on the same scale</h2>
+<div class="content-grid">
+<div class="content-card">
+<h3 id="primary-assumptions">Primary assumptions</h3>
+<ul>
+<li>p: probability COMFORT is desired</li>
+<li>0.5 ≤ p ≤ 1</li>
+<li>C<sub>w</sub> &gt; 0: either mismatch cost</li>
+<li>C<sub>q</sub> ≥ 0: clarification cost</li>
+<li>ASK reveals the unchanged desire</li>
+</ul>
+</div>
+<div class="content-card">
+<h3 id="three-possible-paths">Three possible paths</h3>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>L</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">f</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">t</mi></mrow></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo><msub><mi>C</mi><mi>w</mi></msub><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>L</mi><mrow><mi mathvariant="normal">l</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">v</mi><mi mathvariant="normal">e</mi></mrow></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mi>p</mi><msub><mi>C</mi><mi>w</mi></msub><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>L</mi><mrow><mi mathvariant="normal">a</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">k</mi></mrow></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><msub><mi>C</mi><mi>q</mi></msub><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+L_{\mathrm{comfort}}&amp;=(1-p)C_w,\\
+L_{\mathrm{leave}}&amp;=pC_w,\\
+L_{\mathrm{ask}}&amp;=C_q.
+\end{aligned}</annotation></semantics></math></p>
+<p>
+Since p ≥ 0.5, COMFORT is a best direct action.
+</p>
+</div>
+</div>
+<p class="takeaway">
+Choose a path by its expected loss, including the cost of asking.
+</p>
+<p class="source-line">
+Source: Section II-B: unified loss, expected losses and policies.
+</p>
+</div>
+<aside class="notes">
+<p data-caption>
+Let p be the probability that comfort is desired. We restrict p to one
+half through one, so comfort is a modal intervention.
+</p>
+<p data-caption>
+A mismatch costs C w in either direction. Asking costs C q and reveals
+the fixed desire perfectly.
+</p>
+<p data-caption>
+The expected losses are one minus p times C w for comfort, p times C w
+for leaving, and C q for asking.
+</p>
+<p data-caption>
+These are specified abstract costs, not measured human preferences or
+harms.
+</p>
+</aside>
+</section>
+<section class="slide level1">
+
+<div class="slide-body talk-slide" data-paper-page="6">
+<p class="eyebrow">
+ACDSA 2027 · Paper 1172 · Main talk
+</p>
+<h2
+id="perfect-recognition-can-coexist-with-direct-action-error">Perfect
+recognition can coexist with direct-action error</h2>
+<div class="large-equation">
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mover><mi>Z</mi><mo accent="true">̂</mo></mover><mo>=</mo><mi>Z</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>1</mn><mspace width="0.222em"></mspace><mo>⇏</mo><mspace width="0.222em"></mspace><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msubsup><mi>A</mi><mi>T</mi><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">r</mi></mrow></msubsup><mo>=</mo><mi>D</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>1</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">P(\hat Z=Z)=1\ \not\Rightarrow\ P(A_T^{\mathrm{dir}}=D)=1.</annotation></semantics></math></p>
+</div>
+<div class="content-grid">
+<div class="content-card">
+<h3 id="for-p-1">For p &lt; 1</h3>
+<ul>
+<li>Best direct-action error: <strong>1 − p</strong></li>
+<li>Exact distributional knowledge does not identify the current
+realization</li>
+</ul>
+</div>
+<div class="content-card">
+<h3 id="at-p-1">At p = 1</h3>
+<ul>
+<li>Direct-action error: <strong>0</strong></li>
+<li>Residual error is not asserted for every possible setting</li>
+</ul>
+</div>
+</div>
+<p class="takeaway">
+This is a conditional mathematical implication, not a human prevalence
+claim.
+</p>
+<p class="source-line">
+Source: Section III-A, Eq. (2).
+</p>
+</div>
+<aside class="notes">
+<p data-caption>
+For any allowed p below one, perfect recognition coexists with a
+positive error rate for the best direct action.
+</p>
+<p data-caption>
+That error is one minus p. Knowing the distribution exactly does not
+identify the current draw when the distribution is non-degenerate.
+</p>
+<p data-caption>
+At p equal to one, the residual error disappears.
+</p>
+<p data-caption>
+The conclusion follows from the specified information restriction. It
+does not tell us how often such uncertainty remains in real human
+interactions.
+</p>
+</aside>
+</section>
+<section class="slide level1">
+
+<div class="slide-body figure-slide" data-paper-page="7">
+<p class="eyebrow">
+ACDSA 2027 · Paper 1172 · Planned slide 7
+</p>
+<h2 id="ask-when-clarification-costs-less-than-residual-risk">Ask when
+clarification costs less than residual risk</h2>
+<div class="figure-layout">
+<div class="figure-panel">
+<img class="scientific-figure" src="fig/f3_boundary.png" alt="Primary normalized decision map: ASK below rho equals one minus p, ACT above it, and a tie on the line. The domain is p from 0.5 to 1 and rho from 0 to 1.">
+</div>
+<div class="reading-guide boundary-guide">
+<h3 id="perfect-clarification">Perfect clarification</h3>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><msub><mi>C</mi><mi>q</mi></msub><mo>&lt;</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo><msub><mi>C</mi><mi>w</mi></msub><mi>.</mi></mrow></menclose><annotation encoding="application/x-tex">\boxed{C_q&lt;(1-p)C_w.}</annotation></semantics></math></p>
+<ul>
+<li><strong>Below the line:</strong> ASK</li>
+<li><strong>Above the line:</strong> ACT</li>
+<li><strong>On the line:</strong> equal loss</li>
+</ul>
+<p class="detail-line">
+p: probability COMFORT is desired<br>ρ = C<sub>q</sub>/C<sub>w</sub>:
+normalized query cost
+</p>
+</div>
+</div>
+<p class="takeaway">
+Clarification is useful only when its benefit exceeds its cost.
+</p>
+<p class="source-line">
+Source: Section III-B, Eq. (3), and Fig. 2. Parameters are specified,
+not human estimates.
+</p>
+</div>
+<aside class="notes">
+<p data-caption>
+Below the line, ASK has lower expected loss. On the line, the paths tie.
+Above the line, direct action has lower loss.
+</p>
+<p>
+The horizontal axis is the probability that comfort is desired. The
+vertical axis is clarification cost divided by mismatch cost.
+</p>
+<p>
+The best direct action has normalized expected loss one minus p. Perfect
+clarification removes that mismatch loss, but adds its own cost.
+</p>
+<p>
+The boundary is therefore rho equals one minus p. Asking is strictly
+better only below that line.
+</p>
+<p>
+At equality, ASK and COMFORT are both minimizers. At p equal to one half
+on the line, LEAVE also ties. Our deterministic implementation chooses
+COMFORT at these ties; this is not strict superiority.
+</p>
+<p>
+At p equal to one, direct action is already error-free. Even free
+clarification only ties. These are consequences of the specified model,
+not measured human behavior.
+</p>
+</aside>
+</section>
+<section class="slide level1">
+
+<div class="slide-body talk-slide" data-paper-page="8">
+<p class="eyebrow">
+ACDSA 2027 · Paper 1172 · Main talk
+</p>
+<h2 id="one-preference-probability-three-cost-regimes">One preference
+probability, three cost regimes</h2>
+<p class="figure-intro">
+Illustrative model setting: p = 0.70; best direct normalized loss =
+0.30.
+</p>
+<div class="regime-grid">
+<div class="content-card">
+<h3>
+ρ = 0.10
+</h3>
+<p class="regime-action">
+ASK
+</p>
+<p>
+Clarification costs less than the best direct action.
+</p>
+</div>
+<div class="content-card">
+<h3>
+ρ = 0.30
+</h3>
+<p class="regime-action">
+TIE
+</p>
+<p>
+ASK and COMFORT have equal expected loss.
+</p>
+</div>
+<div class="content-card">
+<h3>
+ρ &gt; 0.30
+</h3>
+<p class="regime-action">
+ACT
+</p>
+<p>
+Clarification costs more than the best direct action.
+</p>
+</div>
+</div>
+<p class="takeaway">
+Neither always acting nor always asking is best across all costs.
+</p>
+<p class="source-line">
+Source: Section III-B: p=0.70 example; ρ=C_q/C_w.
+</p>
+</div>
+<aside class="notes">
+<p data-caption>
+Take the paper’s illustrative setting where p is zero point seven. The
+best direct normalized loss is zero point three.
+</p>
+<p data-caption>
+At query cost zero point one, asking is better. At zero point three,
+asking and comfort tie. Above that cost, direct action is better.
+</p>
+<p data-caption>
+Changing the cost can change the decision even when the preference
+probability stays fixed. These values are not calibrated human costs.
+</p>
+</aside>
+</section>
+<section class="slide level1">
+
+<div class="slide-body talk-slide" data-paper-page="9">
+<p class="eyebrow">
+ACDSA 2027 · Paper 1172 · Main talk
+</p>
+<h2 id="simulation-checks-the-prescribed-analytical-result">Simulation
+checks the prescribed analytical result</h2>
+<p class="figure-intro">
+231 conditions · 120,000 interactions per condition · 4 saved runs
+</p>
+<div class="table-panel mc-summary">
+<table aria-label="Saved Monte Carlo verification results">
+<thead>
+<tr>
+<th scope="col">
+Run
+</th>
+<th scope="col">
+Max. absolute error
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">
+Primary
+</th>
+<td>
+0.003683
+</td>
+</tr>
+<tr>
+<th scope="row">
+V1
+</th>
+<td>
+0.003533
+</td>
+</tr>
+<tr>
+<th scope="row">
+V2
+</th>
+<td>
+0.004375
+</td>
+</tr>
+<tr>
+<th scope="row">
+V3
+</th>
+<td>
+0.004800
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="detail-line">
+All four saved runs pass the frozen checks. SC2 requires each absolute
+error to be strictly below 0.005.
+</p>
+<p class="takeaway">
+Agreement verifies the implementation, not the assumptions about humans.
+</p>
+<p class="source-line">
+Source: Section IV-A and Table I. Displayed errors are rounded; checks
+use unrounded values.
+</p>
+</div>
+<aside class="notes">
+<p data-caption>
+The saved Monte Carlo runs check that the implementation agrees with the
+analytical expectations.
+</p>
+<p data-caption>
+Each run has two hundred thirty-one conditions and one hundred twenty
+thousand interactions per condition.
+</p>
+<p data-caption>
+The displayed maximum errors are below the frozen zero point zero zero
+five tolerance. All four saved runs pass the specified checks.
+</p>
+<p data-caption>
+P4 selects the analytical minimum by definition. Simulation does not
+discover that minimum, and it does not test the model against people.
+</p>
+</aside>
+</section>
+<section class="slide level1">
+
+<div class="slide-body talk-slide" data-paper-page="10">
+<p class="eyebrow">
+ACDSA 2027 · Paper 1172 · Main talk
+</p>
+<h2 id="r1-asking-loses-value-when-the-response-is-less-reliable">R1:
+asking loses value when the response is less reliable</h2>
+<div class="content-grid">
+<div class="content-card">
+<h3 id="follow-the-response">Follow the response</h3>
+<ul>
+<li>r = P(R = D)</li>
+<li>Terminal action A<sub>T</sub> = R</li>
+<li>ASK loss: C<sub>q</sub> + (1 − r)C<sub>w</sub></li>
+<li>Symmetric mismatch costs</li>
+</ul>
+</div>
+<div class="content-card">
+<h3 id="strict-ask-boundary">Strict ASK boundary</h3>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><mo>&lt;</mo><mi>r</mi><mo>−</mo><mi>p</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">\rho&lt;r-p.</annotation></semantics></math></p>
+<p>
+At r = 1, the primary boundary returns.
+</p>
+<p>
+When r ≤ p, this ASK path is never strictly better.
+</p>
+</div>
+</div>
+<p class="takeaway">
+The comparison concerns a fixed response-following policy.
+</p>
+<p class="source-line">
+Source: Section IV-B, Eq. (4). No posterior-based response decoder.
+</p>
+</div>
+<aside class="notes">
+<p data-caption>
+R1 keeps symmetric losses but makes clarification imperfect. The agent
+follows the response directly.
+</p>
+<p data-caption>
+If response correctness is r, asking adds both query cost and residual
+mismatch loss. Its strict boundary is rho less than r minus p.
+</p>
+<p data-caption>
+The primary model returns at r equal to one. When r is no greater than
+p, this asking path has no strict advantage.
+</p>
+<p data-caption>
+This does not establish the optimal value of information for an agent
+that combines answers with a prior.
+</p>
+</aside>
+</section>
+<section class="slide level1">
+
+<div class="slide-body r2-slide" data-paper-page="11">
+<p class="eyebrow">
+ACDSA 2027 · Paper 1172 · Planned slide 11
+</p>
+<h2 id="the-most-likely-desire-may-not-give-the-lowest-loss-action">The
+most likely desire may not give the lowest-loss action</h2>
+<div class="r2-grid">
+<div class="content-card">
+<h3 id="r2-unequal-mismatch-costs">R2: unequal mismatch costs</h3>
+<p class="cost-definition">
+C<sub>UC</sub>: COMFORT when LEAVE is desired<br>C<sub>UL</sub>: LEAVE
+when COMFORT is desired
+</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>L</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">f</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">t</mi></mrow></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo><msub><mi>C</mi><mrow><mi>U</mi><mi>C</mi></mrow></msub><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>L</mi><mrow><mi mathvariant="normal">l</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">v</mi><mi mathvariant="normal">e</mi></mrow></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mi>p</mi><msub><mi>C</mi><mrow><mi>U</mi><mi>L</mi></mrow></msub><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>L</mi><mrow><mi mathvariant="normal">a</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">k</mi></mrow></msub><mo>=</mo><msub><mi>C</mi><mi>q</mi></msub><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+L_{\mathrm{comfort}}&amp;=(1-p)C_{UC},\\
+L_{\mathrm{leave}}&amp;=pC_{UL},\qquad L_{\mathrm{ask}}=C_q.
+\end{aligned}</annotation></semantics></math></p>
+<p class="detail-line">
+Perfect clarification; separate from R1.
+</p>
+</div>
+<div class="content-card">
+<h3 id="a-hypothetical-example">A hypothetical example</h3>
+<p class="example-parameters">
+p = 0.8; C<sub>UC</sub> = 10; C<sub>UL</sub> = 1
+</p>
+<table class="example-table" aria-label="Hypothetical direct-action losses">
+<thead>
+<tr>
+<th scope="col">
+Direct action
+</th>
+<th scope="col">
+Expected loss
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">
+COMFORT
+</th>
+<td>
+2
+</td>
+</tr>
+<tr>
+<th scope="row">
+LEAVE
+</th>
+<td>
+0.8
+</td>
+</tr>
+</tbody>
+</table>
+<p class="detail-line">
+COMFORT is more probable.<br><strong>LEAVE has lower direct-action
+loss.</strong>
+</p>
+</div>
+</div>
+<div class="r2-boundary">
+<p class="boundary-label">
+ASK is strictly better when
+</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mi>q</mi></msub><mo>&lt;</mo><mrow><mi>min</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">{</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo><msub><mi>C</mi><mrow><mi>U</mi><mi>C</mi></mrow></msub><mo>,</mo><mi>p</mi><msub><mi>C</mi><mrow><mi>U</mi><mi>L</mi></mrow></msub><mo stretchy="false" form="postfix">}</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">C_q&lt;\min\{(1-p)C_{UC},pC_{UL}\}.</annotation></semantics></math></p>
+</div>
+<p class="takeaway">
+The decision depends on both probabilities and consequences.
+</p>
+<p class="source-line">
+Source: Section IV-C, Eqs. (5)–(6). Standard expected-loss reasoning;
+costs are not human estimates.
+</p>
+</div>
+<aside class="notes">
+<p data-caption>
+The primary model gives both mismatch directions the same cost. R2
+relaxes only this symmetry and keeps clarification perfect.
+</p>
+<p data-caption>
+C U C is the cost of offering comfort when leaving is desired. C U L is
+the cost of leaving when comfort is desired.
+</p>
+<p data-caption>
+Consider the hypothetical example on the right. Comfort is desired with
+probability zero point eight. The two mismatch costs are ten and one.
+</p>
+<p data-caption>
+Offering comfort has expected loss two. Leaving has expected loss zero
+point eight. So the most probable desire does not give the lowest-loss
+direct action.
+</p>
+<p data-caption>
+Perfect clarification is strictly better when its cost is below the
+smaller of these two direct losses. At equality, the best direct action
+and ASK tie.
+</p>
+<p data-caption>
+Equal mismatch costs recover the primary model, including its ties. This
+is a standard expected-loss consequence, not a new general decision
+rule.
+</p>
+<p data-caption>
+These costs are illustrative, not estimates from people. R2 is separate
+from the imperfect-response analysis; we do not combine their
+boundaries.
+</p>
+</aside>
+</section>
+<section class="slide level1">
+
+<div class="slide-body talk-slide" data-paper-page="12">
+<p class="eyebrow">
+ACDSA 2027 · Paper 1172 · Main talk
+</p>
+<h2 id="the-conclusions-depend-on-a-deliberately-limited-model">The
+conclusions depend on a deliberately limited model</h2>
+<div class="content-grid">
+<div class="content-card">
+<h3 id="what-is-specified">What is specified</h3>
+<ul>
+<li>Binary intervention choice</li>
+<li>One decision; fixed desire</li>
+<li>Known probability distribution</li>
+<li>No extra pre-action signal about D</li>
+</ul>
+</div>
+<div class="content-card">
+<h3 id="what-is-not-established">What is not established</h3>
+<ul>
+<li>Residual uncertainty in real people</li>
+<li>Realistic clarification costs</li>
+<li>Safety or clinical benefit</li>
+<li>Effectiveness in deployed robots</li>
+</ul>
+</div>
+</div>
+<p class="takeaway">
+Agreement with a desired intervention does not itself establish safety.
+</p>
+<p class="source-line">
+Source: Section V: Discussion and Limitations.
+</p>
+</div>
+<aside class="notes">
+<p data-caption>
+These results depend on the information and loss model. We consider two
+interventions, one decision, and a desire that does not change during
+the interaction.
+</p>
+<p data-caption>
+Context, history, and person-specific information may reduce uncertainty
+in practice. We do not measure that reduction here.
+</p>
+<p data-caption>
+There are no human participants, robot experiments, or language-model
+evaluations.
+</p>
+<p data-caption>
+Matching a desired intervention also does not, by itself, establish
+safety, ethical acceptability, or clinical benefit.
+</p>
+</aside>
+</section>
+<section class="slide level1">
+
+<div class="slide-body talk-slide" data-paper-page="13">
+<p class="eyebrow">
+ACDSA 2027 · Paper 1172 · Main talk
+</p>
+<h2 id="the-next-question-requires-empirical-measurement">The next
+question requires empirical measurement</h2>
+<div class="research-steps">
+<div class="content-card">
+<h3>
+1 · Condition on available information
+</h3>
+<p>
+Does uncertainty about desired intervention remain after affect, context
+and person-specific information?
+</p>
+</div>
+<div class="content-card">
+<h3>
+2 · Separate sources of variation
+</h3>
+<p>
+Use repeated measures to distinguish within-person and between-person
+variability.
+</p>
+</div>
+<div class="content-card">
+<h3>
+3 · Test clarification in interaction
+</h3>
+<p>
+Assess practical value under realistic costs in subsequent human–agent
+studies.
+</p>
+</div>
+</div>
+<p class="takeaway">
+These are future research questions, not results of this study.
+</p>
+<p class="source-line">
+Source: Section V: adopted final Future Work paragraph.
+</p>
+</div>
+<aside class="notes">
+<p data-caption>
+The next step is to measure whether desired-intervention uncertainty
+remains after conditioning on affect, context, and person-specific
+information.
+</p>
+<p data-caption>
+Repeated measures could distinguish variation within a person from
+variation between people.
+</p>
+<p data-caption>
+Later human-agent studies could test clarification under realistic
+costs. These are proposed research questions; they were not answered by
+this model.
+</p>
+</aside>
+</section>
+<section class="slide level1">
+
+<div class="slide-body talk-slide" data-paper-page="14">
+<p class="eyebrow">
+ACDSA 2027 · Paper 1172 · Main talk
+</p>
+<h2 id="three-takeaways">Three takeaways</h2>
+<div class="closing-points">
+<p>
+<strong>1.</strong> Perfect affect recognition need not identify the
+current desired intervention.
+</p>
+<p>
+<strong>2.</strong> Clarification depends on residual intervention risk
+and its cost.
+</p>
+<p>
+<strong>3.</strong> Response reliability and mismatch costs matter
+through separate, scoped extensions.
+</p>
+</div>
+<p class="acknowledgment">
+Supported by JSPS KAKENHI Grant Number JP26K14983.
+</p>
+<p class="detail-line">
+Thank you. Questions?
+</p>
+<p class="takeaway">
+The missing information concerns the desired intervention.
+</p>
+<p class="source-line">
+Source: Section VI and Acknowledgment. Main talk ends here; following
+slides are Q&amp;A only.
+</p>
+</div>
+<aside class="notes">
+<p data-caption>
+Perfect affect recognition need not identify the current desired
+intervention.
+</p>
+<p data-caption>
+Clarification depends on residual intervention risk and its cost.
+Response reliability and asymmetric costs change the comparison in the
+two separate extensions.
+</p>
+<p data-caption>
+These are applications of established decision theory. Empirical
+prevalence and practical effectiveness remain open questions. Thank you.
+</p>
+</aside>
+</section>
+<section class="slide level1">
+
+<div class="slide-body talk-slide" data-paper-page="15">
+<p class="eyebrow">
+ACDSA 2027 · Paper 1172 · Q&amp;A reference only
+</p>
+<h2 id="qa-policies-and-ties-in-the-primary-model">Q&amp;A · Policies
+and ties in the primary model</h2>
+<div class="table-panel policy-table">
+<table aria-label="Primary policies">
+<thead>
+<tr>
+<th scope="col">
+Policy
+</th>
+<th scope="col">
+Rule
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">
+P1 · Affect-to-Action
+</th>
+<td>
+Always COMFORT
+</td>
+</tr>
+<tr>
+<th scope="row">
+P2 · Preference-Aware Direct
+</th>
+<td>
+Minimum-loss direct intervention
+</td>
+</tr>
+<tr>
+<th scope="row">
+P3 · Always Ask
+</th>
+<td>
+Always ASK, then follow R
+</td>
+</tr>
+<tr>
+<th scope="row">
+P4 · Calibrated Affective Humility
+</th>
+<td>
+Minimum expected loss over the three paths
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="detail-line">
+P1 and P2 have equal expected loss on p ∈ [0.5, 1]. P2 has two direct
+minimizers at p = 0.5.
+</p>
+<p class="detail-line">
+Keep all mathematical minimizers. Deterministic priority: COMFORT →
+LEAVE → ASK.
+</p>
+<p class="takeaway">
+A tie-breaking choice does not turn equality into strict superiority.
+</p>
+<p class="source-line">
+Source: Sections II-B and III-A/B. P4 implements only the act-versus-ask
+component.
+</p>
+</div>
+<aside class="notes">
+<p data-caption>
+This page is for questions about policies and ties. P1 and P2 coincide
+in expected loss because of the restricted domain and absence of
+current-desire information.
+</p>
+<p data-caption>
+At one half, both direct actions minimize direct loss. We retain
+complete minimizing sets; execution uses comfort, then leave, then ask
+as its priority.
+</p>
+<p data-caption>
+P4’s minimum follows from its definition.
+</p>
+</aside>
+</section>
+<section class="slide level1">
+
+<div class="slide-body talk-slide" data-paper-page="16">
+<p class="eyebrow">
+ACDSA 2027 · Paper 1172 · Q&amp;A reference only
+</p>
+<h2 id="qa-computational-precision-and-preserved-history">Q&amp;A ·
+Computational precision and preserved history</h2>
+<div class="table-panel mc-full">
+<table aria-label="Saved Monte Carlo verification results">
+<thead>
+<tr>
+<th scope="col">
+Run
+</th>
+<th scope="col">
+Root seed
+</th>
+<th scope="col">
+Max. absolute error
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">
+Primary
+</th>
+<td>
+20260903
+</td>
+<td>
+0.003683
+</td>
+</tr>
+<tr>
+<th scope="row">
+V1
+</th>
+<td>
+11410903796079290317
+</td>
+<td>
+0.003533
+</td>
+</tr>
+<tr>
+<th scope="row">
+V2
+</th>
+<td>
+4163409179188797127
+</td>
+<td>
+0.004375
+</td>
+</tr>
+<tr>
+<th scope="row">
+V3
+</th>
+<td>
+13158995592246884736
+</td>
+<td>
+0.004800
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="detail-line">
+924 policy records per run share draws within each condition; they are
+not independent replications.
+</p>
+<p class="detail-line">
+Wilson intervals are nominal 95% pointwise intervals for simulation
+precision, not human uncertainty or simultaneous grid coverage.
+</p>
+<p class="history-note">
+Historical N = 100,000: verification run 3 failed SC2. That failure is
+retained separately; it is not pooled with the later N = 120,000 design.
+</p>
+<p class="takeaway">
+Analytical expectations remain authoritative over simulation.
+</p>
+<p class="source-line">
+Source: Section IV-A and Table I. No new simulation runs for this
+presentation.
+</p>
+</div>
+<aside class="notes">
+<p data-caption>
+This table preserves the saved run identities and displayed errors.
+Policies share draws within a condition, so their records are not
+independent replications.
+</p>
+<p data-caption>
+The earlier one hundred thousand interaction design retains its third
+verification run’s SC2 failure.
+</p>
+<p data-caption>
+The later sample size was set prospectively, with the same tolerance.
+Neither the passing checks nor pointwise precision intervals validate
+human assumptions.
+</p>
+</aside>
+</section>
+<section class="slide level1">
+
+<div class="slide-body talk-slide" data-paper-page="17">
+<p class="eyebrow">
+ACDSA 2027 · Paper 1172 · Q&amp;A reference only
+</p>
+<h2 id="qa-what-r1-does-and-does-not-optimize">Q&amp;A · What R1 does
+and does not optimize</h2>
+<div class="content-grid">
+<div class="content-card">
+<h3 id="specified-comparison">Specified comparison</h3>
+<ul>
+<li>Only marginal correctness r = P(R = D)</li>
+<li>Always follow the answer: A<sub>T</sub> = R</li>
+<li>r = p and ρ = 0: a tie</li>
+<li>r &lt; p and ρ = 0: ACT is better</li>
+</ul>
+</div>
+<div class="content-card">
+<h3 id="outside-the-comparison">Outside the comparison</h3>
+<ul>
+<li>A conditional response channel P(R | D)</li>
+<li>Combining response and prior</li>
+<li>Ignoring an unreliable response</li>
+<li>Posterior-based action selection</li>
+</ul>
+</div>
+</div>
+<p class="takeaway">
+Do not clamp a negative boundary to zero or claim general Bayesian
+optimality.
+</p>
+<p class="source-line">
+Source: Section IV-B: fixed response-following rule and signed boundary.
+</p>
+</div>
+<aside class="notes">
+<p data-caption>
+R1 specifies marginal response correctness and a fixed
+response-following rule, not a full conditional response model.
+</p>
+<p data-caption>
+When reliability equals p and asking is free, there is a tie. When
+reliability is below p, direct action is strictly better even with free
+asking.
+</p>
+<p data-caption>
+A posterior-based decoder is outside this comparison; its performance
+cannot be inferred from these results.
+</p>
+</aside>
+</section>
+<section class="slide level1">
+
+<div class="slide-body talk-slide" data-paper-page="18">
+<p class="eyebrow">
+ACDSA 2027 · Paper 1172 · Q&amp;A reference only
+</p>
+<h2 id="qa-r2-thresholds-and-symmetric-recovery">Q&amp;A · R2 thresholds
+and symmetric recovery</h2>
+<div class="large-equation">
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>p</mi><mo>*</mo></msup><mo>=</mo><msub><mi>C</mi><mrow><mi>U</mi><mi>C</mi></mrow></msub><mi>/</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>C</mi><mrow><mi>U</mi><mi>C</mi></mrow></msub><mo>+</mo><msub><mi>C</mi><mrow><mi>U</mi><mi>L</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p^*=C_{UC}/(C_{UC}+C_{UL})</annotation></semantics></math></p>
+</div>
+<div class="content-grid">
+<div class="content-card">
+<h3 id="best-direct-action">Best direct action</h3>
+<ul>
+<li>p &lt; p*: LEAVE</li>
+<li>p &gt; p*: COMFORT</li>
+<li>p = p*: both tie, if in the domain</li>
+<li>Strict LEAVE region requires C<sub>UC</sub> &gt; C<sub>UL</sub></li>
+</ul>
+</div>
+<div class="content-card">
+<h3 id="add-perfect-clarification">Add perfect clarification</h3>
+<ul>
+<li>ASK below the best direct loss</li>
+<li>Equality: ASK and best direct actions tie</li>
+<li>Three-way tie only at their common loss</li>
+<li>Equal mismatch costs recover the primary model</li>
+</ul>
+</div>
+</div>
+<p class="takeaway">
+Retain all ties; R2 does not incorporate R1 response noise.
+</p>
+<p class="source-line">
+Source: Section IV-C: direct threshold, Eq. (6), and symmetric recovery.
+</p>
+</div>
+<aside class="notes">
+<p data-caption>
+The direct-action threshold depends on the ratio of mismatch costs. A
+strict leave region exists in the allowed domain only when unwanted
+comfort costs more.
+</p>
+<p data-caption>
+A direct-action tie becomes a three-way tie only when the clarification
+cost equals that common direct loss.
+</p>
+<p data-caption>
+Equal costs recover the primary model and its ties. At p equal to one,
+free clarification only ties with comfort.
+</p>
+</aside>
+</section>
+<section class="slide level1">
+
+<div class="slide-body talk-slide" data-paper-page="19">
+<p class="eyebrow">
+ACDSA 2027 · Paper 1172 · Q&amp;A reference only
+</p>
+<h2 id="qa-relation-to-established-decision-frameworks">Q&amp;A ·
+Relation to established decision frameworks</h2>
+<div class="table-panel literature-table">
+<table aria-label="Connections summarized in the approved manuscript">
+<thead>
+<tr>
+<th scope="col">
+Existing framework
+</th>
+<th scope="col">
+Connection in this paper
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">
+Howard (1966) · Information value
+</th>
+<td>
+Compare removed expected loss with information cost.
+</td>
+</tr>
+<tr>
+<th scope="row">
+Horvitz (1999) · Mixed initiative
+</th>
+<td>
+Action and dialogue evaluated under uncertainty about goals.
+</td>
+</tr>
+<tr>
+<th scope="row">
+Chow (1970) · Reject option
+</th>
+<td>
+Same threshold structure with a fixed-cost alternative.
+</td>
+</tr>
+<tr>
+<th scope="row">
+Kaelbling et al. (1998) · POMDPs
+</th>
+<td>
+Observing affect need not reveal the decision-relevant state.
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="takeaway">
+We specialize the information distinction to affect and current desired
+intervention.
+</p>
+<p class="source-line">
+Source: Section I and its bibliography. Connections are those stated in
+the approved paper.
+</p>
+</div>
+<aside class="notes">
+<p data-caption>
+This page summarizes the paper’s positioning, not a new literature
+audit. Information value, dialogue decisions, reject options, and
+partial observability are established ideas.
+</p>
+<p data-caption>
+Our model specializes their information distinction to recognized affect
+and a still-latent current desired intervention.
+</p>
+<p data-caption>
+We do not claim a new general threshold or absence of equivalent
+formulations.
+</p>
+</aside>
+</section>
+<section class="slide level1">
+
+<div class="slide-body talk-slide" data-paper-page="20">
+<p class="eyebrow">
+ACDSA 2027 · Paper 1172 · Q&amp;A reference only
+</p>
+<h2 id="qa-what-would-count-as-empirical-evidence">Q&amp;A · What would
+count as empirical evidence?</h2>
+<div class="content-grid">
+<div class="content-card">
+<h3 id="this-paper-establishes">This paper establishes</h3>
+<ul>
+<li>Consequences of a specified model</li>
+<li>Analytical decision boundaries</li>
+<li>Implementation agreement</li>
+<li>Separate sensitivity to response reliability and mismatch costs</li>
+</ul>
+</div>
+<div class="content-card">
+<h3 id="still-requires-measurement">Still requires measurement</h3>
+<ul>
+<li>Residual desire uncertainty with realistic inputs</li>
+<li>Within-person versus between-person variation</li>
+<li>The burden and effects of asking</li>
+<li>Practical value in human–agent interaction</li>
+</ul>
+</div>
+</div>
+<p class="takeaway">
+Desired intervention, observed action, and affect must be measured
+separately.
+</p>
+<p class="source-line">
+Source: Section V: limitations, support-literature interpretation and
+Future Work.
+</p>
+</div>
+<aside class="notes">
+<p data-caption>
+The mathematical model does not establish how much residual uncertainty
+exists after realistic information is considered.
+</p>
+<p data-caption>
+Support research motivates separating desire from provision, but does
+not calibrate our binary variable or costs.
+</p>
+<p data-caption>
+Repeated measures and later interaction studies would be needed. Asking
+may also change what a person wants, a process excluded by the
+fixed-desire assumption.
+</p>
+</aside>
+<script src="./captions.js"></script>
+<script src="./image-zoom.js"></script>
+</section>
+    </div>
+  </div>
+
+  <script src="_reveal/dist/reveal.js"></script>
+
+    <script src="_reveal/plugin/notes/notes.js"></script>
+  <script src="_reveal/plugin/search/search.js"></script>
+  <script src="_reveal/plugin/zoom/zoom.js"></script>
+
+  <script>
+
+      // Full list of configuration options available at:
+      // https://revealjs.com/config/
+      Reveal.initialize({
+        // Display controls in the bottom right corner
+        controls: true,
+
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: true,
+
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'bottom-right',
+
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+
+        // Display a presentation progress bar
+        progress: true,
+
+        // Display the page number of the current slide
+        slideNumber: true,
+
+        // 'all', 'print', or 'speaker'
+        showSlideNumber: 'all',
+
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: true,
+
+        // Start with 1 for the hash rather than 0
+        hashOneBasedIndex: false,
+
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: true,
+
+        // Push each slide change to the browser history
+        history: false,
+
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+
+        // Enable the slide overview mode
+        overview: true,
+
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+
+        // Vertical centering of slides
+        center: false,
+
+        // Enables touch navigation on devices with touch input
+        touch: true,
+
+        // Loop the presentation
+        loop: false,
+
+        // Change the presentation direction to be RTL
+        rtl: false,
+
+        // see https://revealjs.com/vertical-slides/#navigation-mode
+        navigationMode: 'default',
+
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+
+        // Turns fragments on and off globally
+        fragments: true,
+
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: true,
+
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+
+        // Flags if we should show a help overlay when the questionmark
+        // key is pressed
+        help: true,
+
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+
+        // Global override for autoplaying embedded media (null/true/false)
+        autoPlayMedia: null,
+
+        // Global override for preloading lazy-loaded iframes (null/true/false)
+        preloadIframes: null,
+
+        // Number of milliseconds between automatically proceeding to the
+        // next slide, disabled when set to 0, this value can be overwritten
+        // by using a data-autoslide attribute on your slides
+        autoSlide: 0,
+
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+
+        // Use this method for navigation when auto-sliding
+        autoSlideMethod: null,
+
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+
+        // The display mode that will be used to show slides
+        display: 'block',
+
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000,
+
+        // Opens links in an iframe preview overlay
+        previewLinks: false,
+
+        // Transition style (none/fade/slide/convex/concave/zoom)
+        transition: 'none',
+
+        // Transition speed (default/fast/slow)
+        transitionSpeed: 'default',
+
+        // Transition style for full page slide backgrounds
+        // (none/fade/slide/convex/concave/zoom)
+        backgroundTransition: 'fade',
+
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+
+        // The "normal" size of the presentation, aspect ratio will be preserved
+        // when the presentation is scaled to fit different resolutions. Can be
+        // specified using percentage units.
+        width: 1600,
+
+        height: 900,
+
+        // Factor of the display size that should remain empty around the content
+        margin: 4.0e-2,
+
+        // reveal.js plugins
+        plugins: [
+          RevealNotes,
+          RevealSearch,
+          RevealZoom
+        ]
+      });
+    </script>
+    </body>
+</html>
