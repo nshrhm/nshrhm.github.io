@@ -5,64 +5,81 @@
 <meta name="description" content="言葉の抽選、星の明るさ、江戸の料理本からAIの今を考える第14回の実験教材。">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>人工知能の今後の動向｜人工知能概論 第14回</title>
-<style>:root{--ink:#132c42;--sea:#006d64;--paper:#f6f6ef;--line:#ccd8d3;--sun:#ffcd74;font:18px/1.75 system-ui,sans-serif;color:var(--ink);background:var(--paper);scroll-padding-top:6rem}
+<style>:root{--ink:#102951;--accent:#1354bf;--surface:#f3f8ff;--line:#cedff6;font:18px/1.75 system-ui,"Noto Sans CJK JP","Yu Gothic",sans-serif;color:var(--ink);background:var(--surface);scroll-padding-top:6rem}
 *{box-sizing:border-box}
 body,h1,h2,h3,p,figure{margin:0}
-a{color:var(--sea);text-underline-offset:.2em}
-button,select,input,textarea{font:inherit;color:inherit;accent-color:var(--sea)}
-button,select,.action{cursor:pointer;display:inline-block;border:1px solid #9ab3b1;background:white;border-radius:.55rem;text-decoration:none;padding:.38em .85em;min-height:44px}
-button:hover,select:hover,summary:hover{background:#ecf6f1}
-:focus-visible{outline:4px solid #cb6716;outline-offset:3px}
-.primary,.action,button[aria-pressed=true]{background:var(--sea);border-color:var(--sea);color:white}
-.primary:hover,.action:hover{background:#045349}
+a{color:var(--accent);text-underline-offset:.2em}
+button,select,input,textarea{font:inherit;color:inherit;accent-color:var(--accent)}
+button,select,.action{cursor:pointer;display:inline-block;border:1px solid #adc8ed;background:white;border-radius:.55rem;text-decoration:none;padding:.38em .85em;min-height:44px}
+button:hover,select:hover,summary:hover{background:#e8f3ff}
+:focus-visible{outline:4px solid #7352db;outline-offset:3px}
+.primary,.action,button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:white}
+.primary:hover,.action:hover{background:#073d9b}
 header{position:fixed;inset:0 0 auto;z-index:5;background:#fffffff7;border-bottom:1px solid var(--line)}
 .bar,main,footer{max-width:1180px;margin:auto;padding:0 3vw}
 .bar,.row{display:flex;align-items:center;gap:.6em;flex-wrap:wrap}
 .bar{padding-block:.55rem;font-size:.88rem}
 .bar strong{margin-right:auto}
-#meter{height:4px;background:var(--sea)}
+#meter{height:4px;background:var(--accent)}
 nav{top:100%;left:4%;max-height:65vh;overflow:auto;padding:1rem;position:absolute;background:white;box-shadow:0 12px 25px #15334822;border-radius:1em}
 nav a{display:block;padding:.4em}
 [hidden]{display:none!important}
 main{padding-block:1.4rem}
 section{margin-bottom:3rem;scroll-margin-top:1rem}
-.hero{position:relative;isolation:isolate;overflow:hidden;background:var(--ink);color:white;padding:clamp(1.3rem,4vw,3.3rem);border-radius:1.2rem}
-.hero svg{position:absolute;right:0;top:0;width:44%;height:100%;z-index:-1}
-.hero p{max-width:58%;margin-block:.9em}
-.hero b,.hero a{color:var(--sun)}
-.hero .action{background:var(--sun);color:var(--ink);font-weight:bold;border:0}
+.hero{display:flex;align-items:center;position:relative;isolation:isolate;overflow:hidden;padding:2rem 4%;min-height:clamp(20rem,31vw,25rem);border:1px solid #bfd9ff;border-radius:1rem;background:linear-gradient(106deg,#fff 15%,#eef7ff 65%,#dff4ff)}
+.hero:before{content:"";position:absolute;inset:0;z-index:-2;background:radial-gradient(#7aabe463 1px,transparent 1.2px) 0 0/19px 19px;mask-image:linear-gradient(90deg,transparent 26%,black)}
+.hero .city{position:absolute;right:1%;width:46%;height:100%;z-index:-1}
+.intro{width:58%}
+.hero b{display:inline-flex;align-items:center;gap:.7em;color:#1358bf;font-size:.95em;letter-spacing:.09em}
+.hero b:before{content:"";width:2em;height:.22em;background:linear-gradient(90deg,#1f61da,#00c7de)}
+.hero h1{margin:.45em 0;letter-spacing:-.035em;font-size:clamp(1.7rem,3.65vw,2.65rem)}
+.hero p{font-size:1.12em;line-height:1.8;margin-bottom:1.1em;text-wrap:pretty}
+#how h2{font-size:1.38em}
+#list{gap:.6em 1em}
+#list a,nav a{display:flex;justify-content:space-between;align-items:center;gap:.6em;text-decoration:none;font-weight:600;border:1px solid #c9defb;border-radius:.55em;padding:.62em .9em;background:#f6faff}
+#list a:after,nav a:after{content:"→";color:#1a61db}
+#list a:hover,nav a:hover{background:#e7f4ff;border-color:#3983ed}
+#resume{display:inline-block}
+nav{max-width:92%;border:1px solid var(--line)}
+nav a{margin:.24em 0}
+.watch{background:#f1f7ff;padding:1em;border-radius:.6em;border:1px solid var(--line)}
+.watch a{font-weight:700}
+.watch p+p{margin-top:.5em}
 h1,h2{font-size:clamp(1.55rem,3.4vw,2.35rem);line-height:1.38;text-wrap:balance}
 h3{font-size:1.24em;line-height:1.5}
-.kicker{font-size:.85em;font-weight:bold;letter-spacing:.09em;color:var(--sea);margin-bottom:.45em}
+.kicker{font-size:.85em;font-weight:bold;letter-spacing:.09em;color:var(--accent);margin-bottom:.45em}
 .panel{background:white;border:1px solid var(--line);border-radius:1rem;padding:clamp(.85rem,2.4vw,1.6rem);margin:1em 0}
 .panel>*+*,footer>*+*,details>*+*,article>*+*{margin-top:.8em}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2em;align-items:start}
-.note,output{display:block;padding:.85em 1em;border-radius:.5em;background:#e5f4ec;border-left:4px solid var(--sea)}
-.question{padding:.7em 1em;background:#fff3d9;border-radius:.55em}
+.note,output{display:block;padding:.85em 1em;border-radius:.5em;background:#eaf4ff;border-left:4px solid var(--accent)}
+.question{padding:.7em 1em;background:#efedff;border-radius:.55em}
 details{border-top:1px solid var(--line);padding-block:.65em}
-summary{cursor:pointer;font-weight:bold;color:var(--sea)}
+summary{cursor:pointer;font-weight:bold;color:var(--accent)}
 label{display:block}
 input[type=range],textarea,svg,img{width:100%}
-textarea{display:block;resize:vertical;border:1px solid #91a9aa;border-radius:.45rem;padding:.55em}
-small,.ref{font-size:.84em;color:#405867}
-.chart{background:#102d45;border-radius:.75em;padding:.6em;color:white}
+textarea{display:block;resize:vertical;border:1px solid #9dbbe4;border-radius:.45rem;padding:.55em}
+small,.ref{font-size:.84em;color:#415c80}
+.chart{background:#f0f7ff;border-radius:.75em;padding:.6em;color:var(--ink)}
 .chart svg{display:block}
 .bars{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:.4em .7em;font-size:.92em;font-variant-numeric:tabular-nums}
-.bars i{display:block;height:.65em;background:#047b70;border-radius:0 .25em .25em 0}
-.bars i+i{background:#dc792b;margin-top:.18em}
-.book{background:black;overflow:hidden;border-radius:.7em}
+.bars i{display:block;height:.65em;background:#185dd3;border-radius:0 .25em .25em 0}
+.bars i+i{background:#8845c5;margin-top:.18em}
+.book{background:#eaf2ff;overflow:hidden;border-radius:.7em}
 .book img{display:block}
 .book.zoom img{width:335%;margin:-45% 0 -45% -49%}
 footer{padding-bottom:5rem}
 .teach main{font-size:1.16rem}
 .teach .panel{padding:1rem}
 .teach section{margin-bottom:.5rem}
-.teach #controls{position:sticky;bottom:0;padding:.6em;background:var(--paper);border-top:1px solid var(--line);z-index:2}
+.teach #controls{position:sticky;bottom:0;padding:.6em;background:var(--surface);border-top:1px solid var(--line);z-index:2}
 #controls{justify-content:space-between}
 @media(max-width:800px){
 .grid{grid-template-columns:1fr}
-.hero p{max-width:100%}
-.hero svg{opacity:.16;width:100%}
+.hero{flex-direction:column-reverse;align-items:start;padding-bottom:.25rem}
+.hero .city{position:static;width:100%;height:clamp(10rem,48vw,15rem)}
+.intro{width:100%}
+.hero p{font-size:1em;margin-bottom:.65em}
+.hero:before{mask-image:linear-gradient(transparent 30%,black)}
 .bar{gap:.3em;font-size:.78rem}
 .bar button{padding:.28em .55em}
 #screen{display:none}
@@ -87,23 +104,28 @@ footer{padding-bottom:5rem}
 <main>
 <section id="start" data-title="はじめに">
 <div class="hero">
-<svg viewBox="0 0 460 410" aria-hidden="true">
-<defs><radialGradient id="star"><stop stop-color="#fff7d5"/><stop offset="1" stop-color="#ffb95c"/></radialGradient></defs>
-<g fill="none" stroke="#7cc8be" opacity=".56"><circle cx="250" cy="196" r="173" stroke-dasharray="2 8"/><ellipse cx="250" cy="196" rx="222" ry="64" transform="rotate(-25 250 196)"/></g>
-<circle cx="250" cy="196" r="108" fill="url(#star)"/><circle cx="197" cy="171" r="25" fill="#132c42"/>
-<path d="M15 320h62l10 28h24l10-28h94l10 28h24l10-28h94l10 28h24l10-28h48" fill="none" stroke="#89e7d4" stroke-width="4"/>
+<svg class="city" viewBox="0 0 540 420" role="img" aria-label="立体的な街の交差点を右に曲がる青い経路">
+<defs>
+<linearGradient id="ice" x2="0" y2="1"><stop stop-color="#f3feff"/><stop offset="1" stop-color="#b2dcff"/></linearGradient>
+<linearGradient id="azure" x2="0" y2="1"><stop stop-color="#20d6ee"/><stop offset="1" stop-color="#3671ed"/></linearGradient>
+</defs>
+<g fill="none" stroke="#8cb7f3" stroke-width="1">
+<circle cx="270" cy="210" r="195" stroke-dasharray="2 7"/>
+<path d="M19 141h54l46 46M521 105h-60l-55 55M120 352H60m356 0h58" />
+</g>
+<g id="city" stroke-linejoin="round"></g>
 </svg>
+<div class="intro">
 <b>人工知能概論　／　第14回</b>
 <h1>人工知能の今後の動向</h1>
-<p>皆さんが大学を卒業する頃、AIはどこまで進化しているでしょうか？</p>
-<p>江戸の料理本を読む。星の光から惑星を探す。あなたなら、どちらを試してみたいですか？</p>
-<div class="row"><a class="action" href="#now">最初の問いへ →</a><a href="#discovery">星と古典籍から試す</a></div>
-<p>2027年1月7日（木）　白濵 成希</p>
+<p>皆さんが大学を卒業する頃、<br>AIはどこまで進化しているでしょうか？</p>
+<small>2027年1月7日（木）　白濵 成希</small>
+</div>
 </div>
 <div class="panel" id="how">
-<h3>この授業でできるようになること</h3>
+<h2>本日の学習内容</h2>
 <p>最近のAIの例を一つ選び、どんなデータを使い、何を人が確かめるのか、自分の言葉で説明しましょう。</p>
-<div id="list" class="grid"></div>
+<div id="list" class="grid" aria-label="各節の目次"></div>
 <details open><summary>使い方と途中からの参加</summary>
 <p>予想してからボタンを押し、図や数字を見比べます。思った通りにいかなければ「節をリセット」でその節だけ最初に戻せます。途中からでも目次で先生と同じ番号を選べます。</p>
 <p>教室モードでは「次へ」で実験や解説を順に開きます。入力欄の外では左右キーも使えます。自習モードでは下にスクロールします。モードを変えても操作結果は残ります。</p>
@@ -127,7 +149,12 @@ footer{padding-bottom:5rem}
 <p>文章や画像などを新たに作る仕組みを<strong>生成AI</strong>と呼びます。写真を見せて文章で質問するように、種類の違う情報を一緒に扱うのが<strong>マルチモーダルAI</strong>です。</p>
 <p>第11回の画像の特徴を探す処理を思い出しましょう。「道がある」と読み取ることと、曲がった先の景色を作ることは違う課題です。</p>
 <p class="note">見た目が自然でも、実際の道順と一致するかは地図や現地で確かめる必要があります。</p>
-<a href="https://blog.google/innovation-and-ai/models-and-research/google-deepmind/genie-4-now-available-project-genie/">Googleの発表と映像を見る</a>
+<div class="watch">
+<a href="https://www.youtube.com/watch?v=IsQH0xzLqLM">世界モデルの仕組みを動画で見る（Genie 3）</a>
+<p class="ref">テックナビ ／ 9分18秒 ／ 日本語自動字幕あり</p>
+<p>動画は一つ前の世代の解説です。操作に応じて景色が変わる点に注目しましょう。Genie 4では、探索の途中で言葉を使って世界を変えられます。</p>
+</div>
+<a class="ref" href="https://blog.google/innovation-and-ai/models-and-research/google-deepmind/genie-4-now-available-project-genie/">出典　GoogleによるGenie 4の発表記事（英語）</a>
 </div>
 </section>
 <section id="words" data-title="言葉を選ぶ仕組み">
@@ -142,7 +169,7 @@ footer{padding-bottom:5rem}
 <div class="row"><button type="button" id="once">1回選ぶ</button><button type="button" class="primary" id="hundred">100回試す</button></div>
 <output id="sample" aria-live="polite"></output>
 </article>
-<article><p>上段・緑は選ばれる確率<br>下段・橙は今回選ばれた割合</p><div class="bars" id="bars"></div></article>
+<article><p>上段・青は選ばれる確率<br>下段・紫は今回選ばれた割合</p><div class="bars" id="bars"></div></article>
 </div>
 <small>教材用の架空の分布。温度変更で回数を戻します。再現できるように抽選の出発点を固定しています。</small>
 </div>
@@ -291,6 +318,54 @@ function score(rain) {return (100-rain)*.9 + rain*.5;}
 if(typeof module!=='undefined') module.exports={distribution,sample,light,score};
 if(typeof document!=='undefined') {
 const $=id=>document.getElementById(id);
+// A small isometric city. Project each roof and façade onto the same street grid.
+function drawCity(){
+  const point=(x,y,h=0)=>[270+35*(x-y),130+17.5*(x+y)-h].join(',');
+  const line=(points,color,width=1,extras='')=>
+    '<polyline points="'+points.map(v=>point(...v)).join(' ')+'" fill="none" stroke="'+color+'" stroke-width="'+width+'" '+extras+'/>';
+  const face=(points,color,stroke='#659ce2')=>
+    '<polygon points="'+points.map(v=>point(...v)).join(' ')+'" fill="'+color+'" stroke="'+stroke+'" stroke-width=".8"/>';
+  let svg='';
+  const plate=z=>[[0,0,z],[7,0,z],[7,7,z],[0,7,z]];
+  svg+=face(plate(-16),'#d9ebff')+face(plate(-8),'#afdafb')+face(plate(0),'#f8fdff');
+  for(let i=0;i<=7;i++){
+    svg+=line([[i,0],[i,7]],'#9fc8fd')+line([[0,i],[7,i]],'#9fc8fd');
+  }
+  // The highlighted route turns at a crossing.
+  const route=[[3.5,7],[3.5,3.5],[7,3.5]];
+  svg+=line(route,'#8bedff',12)+line(route,'#006ffc',4);
+  for(const [x,y] of route) {
+    const [cx,cy]=point(x,y).split(',');
+    svg+='<ellipse cx="'+cx+'" cy="'+cy+'" rx="9" ry="5" fill="white" stroke="#006ffc" stroke-width="3"/>';
+  }
+  function tower(x,y,w,h,dark=false){
+    const a=x+w,b=y+w;
+    svg+=face([[x,b],[a,b],[a,b,h],[x,b,h]],dark?'url(#azure)':'url(#ice)');
+    svg+=face([[a,b],[a,y],[a,y,h],[a,b,h]],dark?'#2364d9':'#8dbdfa');
+    svg+=face([[x,y,h],[a,y,h],[a,b,h],[x,b,h]],'#ffffff');
+    for(let z=7;z<h;z+=8){
+      svg+=line([[x,b,z],[a,b,z],[a,y,z]],dark?'#9be4ff':'#e1fbff',1.4);
+    }
+    if(h>90){
+      const cx=x+w/2,cy=y+w/2;
+      svg+=line([[cx,cy,h],[cx,cy,h+24]],'#1855c8',1.8);
+      const [u,v]=point(cx,cy,h+24).split(',');
+      svg+='<circle cx="'+u+'" cy="'+v+'" r="9" fill="#2cdafa" opacity=".24"/><circle cx="'+u+'" cy="'+v+'" r="4" fill="#1466ff"/>';
+    }
+  }
+  for(const block of [
+    [.2,.2,.64,63],[1.25,.15,.68,50],[.15,1.2,.7,80],
+    [1.25,1.2,1.5,145,true],[.1,2.1,.8,33],[2.1,.15,.8,31],
+    [4.1,.2,1.6,79],[6.12,.12,.76,45,true],[.18,4.18,1.5,47],
+    [4.15,2.12,.72,49,true],[2.15,4.16,.65,41],[.14,6.14,.72,24,true],
+    [1.18,6.17,.68,33],[5.2,2.1,1.56,107],[2.2,5.15,.63,23],
+    [4.26,4.27,.6,12],[5.17,4.26,.72,15,true],[6.13,4.25,.73,14],
+    [4.18,5.2,.66,19],[5.25,5.25,1.43,32]
+  ]) tower(...block);
+  $('city').innerHTML=svg;
+}
+drawCity();
+
 const header=document.querySelector("header");
 function fitHeader(){
   document.body.style.paddingTop=header.offsetHeight+"px";
@@ -345,7 +420,7 @@ try{
   const id=localStorage.getItem('ai14-section');
   if($(id)&&id!=='start'&&sections.includes($(id))){
     const link=document.createElement('a');link.href='#'+id;link.textContent='続きから　'+$(id).dataset.title;
-    document.querySelector('.hero .row').append(link);
+    $('list').after(link);link.id='resume';
   }
 }catch{}
 $('menu').onclick=()=>menu($('toc').hidden);
@@ -415,15 +490,15 @@ function sky(){
   const p=Number($('period').value),noise=Number($('noise').value),data=light(noise);
   const x=i=>53+i*14.8,y=v=>22+(106-v)*12;
   $('pv').textContent=p+'日';$('nv').textContent='±'+noise+'以内';
-  let plot='<g fill="#fff" font-size="16"><text x="6" y="15">明るさ</text><text x="432" y="255">日目</text>';
-  for(const v of [105,100,95,90])plot+='<text x="8" y="'+(y(v)+5)+'">'+v+'</text><path stroke="#66889b" d="M50 '+y(v)+'h436"/>';
+  let plot='<g fill="#193456" font-size="16"><text x="6" y="15">明るさ</text><text x="432" y="255">日目</text>';
+  for(const v of [105,100,95,90])plot+='<text x="8" y="'+(y(v)+5)+'">'+v+'</text><path stroke="#b5cbea" d="M50 '+y(v)+'h436"/>';
   const marks=[];
   for(let i=0;i<30;i++){
     if(!i||(i+1)%5===0)plot+='<text text-anchor="middle" x="'+x(i)+'" y="235">'+(i+1)+'</text>';
-    if(overlay && i%p===2){plot+='<path stroke="#ffc572" stroke-width="2" stroke-dasharray="4 3" d="M'+x(i)+' 22v190"/>';marks.push(i+1)}
+    if(overlay && i%p===2){plot+='<path stroke="#9335c7" stroke-width="2" stroke-dasharray="4 3" d="M'+x(i)+' 22v190"/>';marks.push(i+1)}
   }
-  plot+='</g><polyline fill="none" stroke="#9ae8dc" stroke-width="2" points="'+data.map((v,i)=>x(i)+','+y(v)).join(' ')+'"/>';
-  $('sky').innerHTML=plot+data.map((v,i)=>'<circle fill="white" cx="'+x(i)+'" cy="'+y(v)+'" r="3"/>').join('');
+  plot+='</g><polyline fill="none" stroke="#1f61da" stroke-width="2" points="'+data.map((v,i)=>x(i)+','+y(v)).join(' ')+'"/>';
+  $('sky').innerHTML=plot+data.map((v,i)=>'<circle fill="#104bad" cx="'+x(i)+'" cy="'+y(v)+'" r="3"/>').join('');
   $('values').textContent=data.map((v,i)=>(i+1)+'日目 '+v.toFixed(2)).join(' ／ ');
   $('match').textContent=overlay?'予想は'+marks.join('、')+'日目。'+(p===6?'教材で設定した谷と一致しました。':'ばらつきを0にして、すべての谷と線が重なるか比べましょう。'):'3日目を起点にします。';
   $('compare').textContent=overlay?'線を消す':'予想の位置に線を重ねる';
