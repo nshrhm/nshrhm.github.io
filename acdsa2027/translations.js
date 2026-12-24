@@ -39,6 +39,10 @@ window.ACDSA_BILINGUAL_DATA = {
     {
       "en": "This is not a new optimization algorithm or an empirical validation of affective agents.",
       "ja": "新しい最適化アルゴリズムの提案や、感情を扱うエージェントの実証的な検証は行っていません。"
+    },
+    {
+      "en": "Now, let me introduce our model.",
+      "ja": "それでは、今回のモデルを紹介します。"
     }
   ],
   "4": [
@@ -91,6 +95,10 @@ window.ACDSA_BILINGUAL_DATA = {
   ],
   "6": [
     {
+      "en": "Let's now look at the main result.",
+      "ja": "ここで、主要な結果を見てみましょう。"
+    },
+    {
       "en": "For any allowed p below one, perfect recognition coexists with a positive error rate for the best direct action.",
       "ja": "対象範囲のどの p でも、p が 1 未満なら、感情を完全に認識して最善の直接行動を選んでも誤りが生じる確率は正です。"
     },
@@ -128,6 +136,10 @@ window.ACDSA_BILINGUAL_DATA = {
     }
   ],
   "9": [
+    {
+      "en": "Next, let's see how we verified these results through simulation.",
+      "ja": "次に、シミュレーションによる検証を見てみましょう。"
+    },
     {
       "en": "The saved Monte Carlo runs check that the implementation agrees with the analytical expectations.",
       "ja": "保存したモンテカルロ法の実行結果を使い、実装が解析的に求めた期待値と整合するかを確認します。"
@@ -195,6 +207,10 @@ window.ACDSA_BILINGUAL_DATA = {
   ],
   "12": [
     {
+      "en": "So, what does this mean for Physical AI?",
+      "ja": "では、これはPhysical AIにとって何を意味するのでしょうか。"
+    },
+    {
       "en": "These results depend on the information and loss model. We consider two interventions, one decision, and a desire that does not change during the interaction.",
       "ja": "結果は情報と損失のモデルに依存します。介入は二択、意思決定は一度で、やり取りの間に本人の希望は変わらないとします。"
     },
@@ -226,6 +242,14 @@ window.ACDSA_BILINGUAL_DATA = {
     }
   ],
   "14": [
+    {
+      "en": "Let me conclude with one key message.",
+      "ja": "最後に、一つだけお伝えしたいことがあります。"
+    },
+    {
+      "en": "Perfect affect recognition does not guarantee correct intervention.",
+      "ja": "感情を完全に認識できても、正しく介入できるとは限りません。"
+    },
     {
       "en": "Perfect affect recognition need not identify the current desired intervention.",
       "ja": "感情を完全に認識できても、本人が今望む介入を特定できるとは限りません。"
